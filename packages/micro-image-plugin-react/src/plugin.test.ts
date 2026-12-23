@@ -1,0 +1,56 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { rolldown } from "rolldown";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import microImageReact from "./vite";
+
+let root: string;
+
+beforeAll(async () => {
+  root = await mkdtemp(join(tmpdir(), "micro-image-react-"));
+});
+
+afterAll(async () => {
+  await rm(root, { recursive: true, force: true });
+});
+
+async function bundle(code: string) {
+  const input = join(root, "page.tsx");
+  await writeFile(input, code);
+  const build = await rolldown({
+    input,
+    external: () => true,
+    transform: { jsx: "preserve" },
+    plugins: [microImageReact() as never],
+  });
+  const { output } = await build.generate({ format: "esm" });
+  await build.close();
+  return output[0].code;
+}
+
+describe("in a bundler", () => {
+  it("rewrites a TypeScript file through the bundler's own parser", async () => {
+    const code = await bundle(`import Image from "@micro-image/image";
+export const hero = (alt: string) => <Image src="./hero.jpg" alt={alt} />;`);
+
+    expect(code).toContain(`./hero.jpg?micro"`);
+    expect(code).not.toMatch(/src="\.\/hero\.jpg"/);
+  });
+
+  it("still resolves a shadowed name, which needs Babel", async () => {
+    const code = await bundle(`import Image from "@micro-image/image";
+export const hero = <Image src="./hero.jpg" />;
+export const other = (Image: any) => <Image src="./other.jpg" />;`);
+
+    expect(code).toContain(`./hero.jpg?micro"`);
+    expect(code).not.toContain("./other.jpg?micro");
+  });
+
+  it("leaves a file that does not name the package as written", async () => {
+    const code = await bundle(`import Image from "next/image";
+export const hero = <Image src="./hero.jpg" />;`);
+
+    expect(code).not.toContain("?micro");
+  });
+});
