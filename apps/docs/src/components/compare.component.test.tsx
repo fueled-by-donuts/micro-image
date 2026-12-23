@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, act, cleanup, screen } from "@testing-library/react";
+import { render, act, cleanup, fireEvent, screen } from "@testing-library/react";
 import Compare from "./compare.component";
 
 const ORIGINAL = "https://example.com/cat.jpg";
@@ -26,6 +26,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 /** Renders Compare wrapping a single img the effect will attach to. */
@@ -58,7 +59,7 @@ describe("Compare — current behaviour", () => {
     const { target } = renderCompare();
 
     await act(async () => {
-      target().onload?.(new Event("load") as never);
+      fireEvent.load(target());
     });
 
     expect(screen.getByText("97.7 kB")).toBeDefined();
@@ -70,7 +71,7 @@ describe("Compare — current behaviour", () => {
     const { target } = renderCompare();
 
     await act(async () => {
-      target().onload?.(new Event("load") as never);
+      fireEvent.load(target());
     });
 
     expect(screen.getByText("(75.0% smaller)")).toBeDefined();
@@ -85,84 +86,77 @@ describe("Compare — current behaviour", () => {
     const { target } = renderCompare();
 
     await act(async () => {
-      target().onload?.(new Event("load") as never);
+      fireEvent.load(target());
     });
 
     expect(screen.getAllByText("loading...")).toHaveLength(2);
   });
 });
 
-describe("Compare — onload ownership [BUG-12]", () => {
-  it("clobbers a handler already set on the img", async () => {
-    stubMetaFetch(META);
-    const previous = vi.fn();
+describe("Compare — load handling", () => {
+  it("measures an image that finished before the effect ran", async () => {
+    const fetchMock = stubMetaFetch(META);
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(300);
 
-    const { container } = render(
-      <Compare originalSrc={ORIGINAL}>
-        <img
-          src="http://localhost:4000/cache?image=cat.jpg"
-          alt=""
-          ref={(el) => {
-            if (el) el.onload = previous;
-          }}
-        />
-      </Compare>
-    );
-
-    const img = container.querySelector("img") as HTMLImageElement;
     await act(async () => {
-      img.onload?.(new Event("load") as never);
+      renderCompare();
     });
 
-    // the effect overwrote the ref's handler outright
-    expect(previous).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("24.4 kB")).toBeDefined();
   });
 
-  it("leaves the handler attached after unmount", () => {
-    stubMetaFetch(META);
-    const { target, unmount } = renderCompare();
-    const img = target();
-
-    unmount();
-
-    // the effect returns no cleanup function
-    expect(img.onload).not.toBeNull();
-  });
-
-  it("fires a stale handler when originalSrc changes before the image loads", async () => {
+  it("does not measure an image that failed before the effect ran", async () => {
     const fetchMock = stubMetaFetch(META);
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
+
+    await act(async () => {
+      renderCompare();
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores a response for the previous originalSrc", async () => {
+    let answer = (_body: unknown) => {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ json: () => new Promise((resolve) => (answer = resolve)) }))
+    );
     const { target, rerender } = renderCompare();
-    const img = target();
+    await act(async () => {
+      fireEvent.load(target());
+    });
 
     rerender(
       <Compare originalSrc="https://example.com/dog.jpg">
         <img src="http://localhost:4000/cache?image=dog.jpg&width=300" alt="" />
       </Compare>
     );
-
     await act(async () => {
-      img.onload?.(new Event("load") as never);
+      answer(META);
     });
 
-    // only the newest handler survives, so the in-flight load for the previous
-    // src resolves against the new one — one load, one request, wrong pairing
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(String(fetchMock.mock.calls[0]![0])).toContain(encodeURIComponent("dog.jpg"));
+    expect(screen.getAllByText("loading...")).toHaveLength(2);
   });
 });
 
 describe("bug ledger", () => {
-  it.fails("BUG-12: unmount should detach the load handler", () => {
-    stubMetaFetch(META);
+  it("BUG-12: unmount should detach the load handler", () => {
+    const fetchMock = stubMetaFetch(META);
     const { target, unmount } = renderCompare();
     const img = target();
 
     unmount();
+    fireEvent.load(img);
 
     expect(img.onload).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.fails("BUG-12: the effect should attach with addEventListener, not assignment", async () => {
+  it("BUG-12: the effect should attach with addEventListener, not assignment", async () => {
     stubMetaFetch(META);
     const previous = vi.fn();
 
@@ -180,7 +174,7 @@ describe("bug ledger", () => {
 
     const img = container.querySelector("img") as HTMLImageElement;
     await act(async () => {
-      img.onload?.(new Event("load") as never);
+      fireEvent.load(img);
     });
 
     expect(previous).toHaveBeenCalled();
@@ -194,7 +188,7 @@ describe("bug ledger", () => {
     const { target } = renderCompare();
 
     await act(async () => {
-      target().onload?.(new Event("load") as never);
+      fireEvent.load(target());
     });
 
     expect(screen.queryAllByText("loading...")).toHaveLength(0);
