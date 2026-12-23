@@ -883,6 +883,45 @@ describe("GET /cache — source cache", () => {
   });
 });
 
+describe("GET /cache — revalidation", () => {
+  const request = (headers: Record<string, string> = {}) =>
+    server().inject({
+      method: "GET",
+      url: "/cache",
+      query: { image: `${origin!.url}/cat.jpg`, width: "100" },
+      headers,
+    });
+
+  beforeEach(async () => {
+    const jpeg = await makeJpeg({ width: 400, height: 300 });
+    origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
+  });
+
+  it("answers a matching If-None-Match with an empty 304 that keeps the policy", async () => {
+    const first = await request();
+    const etag = first.headers.etag as string;
+
+    expect(etag).toMatch(/^"[\w-]+"$/);
+
+    for (const value of [etag, `W/${etag}`, `"other", ${etag}`, "*"]) {
+      const res = await request({ "if-none-match": value });
+
+      expect({ value, status: res.statusCode }).toEqual({ value, status: 304 });
+      expect(res.rawPayload.byteLength).toBe(0);
+      expect(res.headers.etag).toBe(etag);
+      expect(res.headers["cache-control"]).toBe(first.headers["cache-control"]);
+      expect(res.headers.vary).toBe(first.headers.vary);
+    }
+  });
+
+  it("sends the body when the tag does not match", async () => {
+    const res = await request({ "if-none-match": '"stale"' });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.rawPayload.byteLength).toBeGreaterThan(0);
+  });
+});
+
 describe("GET /cache — parameter limits", () => {
   it("resizes a fractional width instead of caching the original under it", async () => {
     countResponseMisses();
