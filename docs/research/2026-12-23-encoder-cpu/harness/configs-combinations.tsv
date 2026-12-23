@@ -1,0 +1,13 @@
+cb-base	fork	aom	42,46,50,54,58	AOMSF=none=0	speed=6 
+cb-W	fork	aom	42,46,50,54,58	AOMSF=fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7	speed=6 
+cb-A	fork	aom	42,46,50,54,58	AOMSF=fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7:use_square_partition_only_threshold=3	speed=6 
+cb-Aq	fork	aom	42,46,50,54,58	AOMSF=fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7:use_square_partition_only_threshold=3:cdef_pick_method=6	speed=6 
+cb-Aqf	fork	aom	42,46,50,54,58	AOMSF=fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7:use_square_partition_only_threshold=3:cdef_pick_method=6:prune_filter_intra_level=1	speed=6 
+cb-Aq8	fork	aom	42,46,50,54,58	AOMSF=fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7:use_square_partition_only_threshold=3:cdef_pick_method=6:prune_sub_8x8_partition_level=2	speed=6 
+cb-Adct	fork	aom	42,46,50,54,58	AOMSF=prune_winner_mode_eval_level=0:perform_coeff_opt=7:use_square_partition_only_threshold=3:prune_filter_intra_level=1:multi_winner_mode_type=1	speed=6 aom:use-intra-dct-only=1
+cb-V7	fork	aom	42,46,50,54,58	AOMSF=partition_search_type=2:var_part_split_threshold_shift=7:fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7	speed=6 
+cb-V8	fork	aom	42,46,50,54,58	AOMSF=partition_search_type=2:var_part_split_threshold_shift=8:fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7	speed=6 
+cb-V6	fork	aom	42,46,50,54,58	AOMSF=partition_search_type=2:var_part_split_threshold_shift=6:fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7	speed=6 
+cb-V5	fork	aom	42,46,50,54,58	AOMSF=partition_search_type=2:var_part_split_threshold_shift=5:fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7	speed=6 
+cb-V7m	fork	aom	42,46,50,54,58	AOMSF=partition_search_type=2:var_part_split_threshold_shift=7:fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7:prune_filter_intra_level=1:multi_winner_mode_type=1:top_intra_model_count_allowed=3	speed=6 
+cb-V6m	fork	aom	42,46,50,54,58	AOMSF=partition_search_type=2:var_part_split_threshold_shift=6:fast_intra_tx_type_search=1:prune_winner_mode_eval_level=0:perform_coeff_opt=7:prune_filter_intra_level=1:multi_winner_mode_type=1:top_intra_model_count_allowed=3	speed=6 

@@ -1,0 +1,26 @@
+aom314-s6-iq	aom-o3	aom	35,42,46,50,54,58,65	-	speed=6
+aom314-s7-iq	aom-o3	aom	35,42,46,50,54,58,65	-	speed=7
+aom314-s8-iq	aom-o3	aom	35,42,46,50,54,58,65	-	speed=8
+aom314-s9-iq	aom-o3	aom	35,42,46,50,54,58,65	-	speed=9
+aommain-s4-iq	aommain	aom	35,42,46,50,54,58,65	-	speed=4
+aommain-s5-iq	aommain	aom	35,42,46,50,54,58,65	-	speed=5
+aommain-s6-iq	aommain	aom	35,42,46,50,54,58,65	-	speed=6
+aommain-s7-iq	aommain	aom	35,42,46,50,54,58,65	-	speed=7
+aommain-s8-iq	aommain	aom	35,42,46,50,54,58,65	-	speed=8
+aommain-s9-iq	aommain	aom	35,42,46,50,54,58,65	-	speed=9
+aommain-s6-ssim	aommain	aom	20,30,40,50,60,70,80	-	speed=6 tune=ssim
+aommain-s7-ssim	aommain	aom	20,30,40,50,60,70,80	-	speed=7 tune=ssim
+aommain-s9-ssim	aommain	aom	20,30,40,50,60,70,80	-	speed=9 tune=ssim
+svt-m2-iq	aommain	svt	20,30,40,50,60,70,80	-	speed=2 tune=iq
+svt-m4-iq	aommain	svt	20,30,40,50,60,70,80	-	speed=4 tune=iq
+svt-m5-iq	aommain	svt	20,30,40,50,60,70,80	-	speed=5 tune=iq
+svt-m6-iq	aommain	svt	20,30,40,50,60,70,80	-	speed=6 tune=iq
+svt-m7-iq	aommain	svt	20,30,40,50,60,70,80	-	speed=7 tune=iq
+svt-m8-iq	aommain	svt	20,30,40,50,60,70,80	-	speed=8 tune=iq
+svt-m9-iq	aommain	svt	20,30,40,50,60,70,80	-	speed=9 tune=iq
+svt-m10-iq	aommain	svt	20,30,40,50,60,70,80	-	speed=10 tune=iq
+svt-m4-msssim	aommain	svt	20,30,40,50,60,70,80	-	speed=4 tune=ms-ssim
+svt-m6-msssim	aommain	svt	20,30,40,50,60,70,80	-	speed=6 tune=ms-ssim
+svt-m8-msssim	aommain	svt	20,30,40,50,60,70,80	-	speed=8 tune=ms-ssim
+svt-m6-ssim	aommain	svt	20,30,40,50,60,70,80	-	speed=6 tune=ssim
+svt-m6-psnr	aommain	svt	20,30,40,50,60,70,80	-	speed=6 tune=psnr

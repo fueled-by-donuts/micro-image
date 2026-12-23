@@ -1,0 +1,12 @@
+stock t1 cpus=4	CONC=1 MALLOC_ARENA_MAX=2		4
+stock t4 cpus=4	CONC=4 MALLOC_ARENA_MAX=2		4
+stock t12 cpus=4	CONC=12 MALLOC_ARENA_MAX=2		4
+stock t1 cpus=4-7	CONC=1 MALLOC_ARENA_MAX=2		4-7
+stock t2 cpus=4-7	CONC=2 MALLOC_ARENA_MAX=2		4-7
+stock t4 cpus=4-7	CONC=4 MALLOC_ARENA_MAX=2		4-7
+main t1 cpus=4	LD_PRELOAD=/w/lib/main.so CONC=1 MALLOC_ARENA_MAX=2		4
+main t4 cpus=4	LD_PRELOAD=/w/lib/main.so CONC=4 MALLOC_ARENA_MAX=2		4
+main t12 cpus=4	LD_PRELOAD=/w/lib/main.so CONC=12 MALLOC_ARENA_MAX=2		4
+main t1 cpus=4-7	LD_PRELOAD=/w/lib/main.so CONC=1 MALLOC_ARENA_MAX=2		4-7
+main t2 cpus=4-7	LD_PRELOAD=/w/lib/main.so CONC=2 MALLOC_ARENA_MAX=2		4-7
+main t4 cpus=4-7	LD_PRELOAD=/w/lib/main.so CONC=4 MALLOC_ARENA_MAX=2		4-7
