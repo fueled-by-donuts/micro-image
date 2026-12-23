@@ -18,6 +18,7 @@
     "@micro-image/image": "*",
     "@unpic/react": "1.0.2",
     "classnames": "^2.5.1",
+    "micro-image-cache": "*",
     "next": "^16.2.12",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

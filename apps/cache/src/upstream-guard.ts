@@ -1,8 +1,9 @@
-import axios from "axios";
+import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
 import dns from "dns";
 import http from "http";
 import https from "https";
 import net from "net";
+import { Readable } from "stream";
 
 /**
  * The IANA special-purpose ranges (RFC 6890): nothing globally routable, plus
@@ -209,53 +210,77 @@ export interface UpstreamOptions {
 }
 
 export function createUpstream({ trustedOrigins, timeoutMs, maxBytes }: UpstreamOptions) {
+  async function request<T>(url: string, config: AxiosRequestConfig<T>): Promise<AxiosResponse<T>> {
+    // One deadline for the whole chain, so redirects cannot stretch the limit.
+    const deadline = Date.now() + timeoutMs;
+
+    let target = url;
+
+    for (let redirects = 0; ; redirects++) {
+      const response = await axios<T>(target, {
+        ...config,
+        ...agentsFor(target, trustedOrigins),
+        timeout: Math.max(1, deadline - Date.now()),
+        // This loop follows redirects, so every hop goes back through agentsFor.
+        maxRedirects: 0,
+        // A forward proxy would resolve hostnames out of reach of the check.
+        proxy: false,
+        validateStatus: (status) => (status >= 200 && status < 300) || redirectStatuses.has(status),
+      });
+
+      if (!redirectStatuses.has(response.status)) {
+        return response;
+      }
+
+      // An unread stream would hold its socket open. A buffered body is done.
+      if (response.data instanceof Readable) {
+        response.data.destroy();
+      }
+
+      const location = response.headers.location as string | undefined;
+
+      if (!location) {
+        throw new Error("redirect without a location");
+      }
+
+      if (redirects === MAX_REDIRECTS) {
+        throw new Error(`more than ${MAX_REDIRECTS} redirects`);
+      }
+
+      target = new URL(location, target).href;
+    }
+  }
+
   return {
     /** Throws an `UpstreamError` for a malformed URL or a blocked IP literal. */
     check(url: string): void {
       agentsFor(url, trustedOrigins);
     },
 
-    async fetch(url: string) {
-      // One deadline for the whole chain, so redirects cannot stretch the limit.
-      const deadline = Date.now() + timeoutMs;
+    fetch(url: string) {
+      return request<Buffer>(url, {
+        // "arraybuffer" resolves to a Buffer under Node's adapter, which lets the
+        // route use the body directly without a copy.
+        responseType: "arraybuffer",
+        // axios tracks the running total and destroys the stream once it is
+        // passed, so an oversized body is refused rather than fully buffered.
+        maxContentLength: maxBytes,
+        maxBodyLength: maxBytes,
+      });
+    },
 
-      let target = url;
-
-      for (let redirects = 0; ; redirects++) {
-        // responseType "arraybuffer" resolves to a Buffer under Node's adapter,
-        // which lets the route use the body directly without a copy.
-        const response = await axios<Buffer>(target, {
-          ...agentsFor(target, trustedOrigins),
-          responseType: "arraybuffer",
-          timeout: Math.max(1, deadline - Date.now()),
-          // axios tracks the running total and destroys the stream once it is
-          // passed, so an oversized body is refused rather than fully buffered.
-          maxContentLength: maxBytes,
-          maxBodyLength: maxBytes,
-          // This loop follows redirects, so every hop goes back through agentsFor.
-          maxRedirects: 0,
-          // A forward proxy would resolve hostnames out of reach of the check.
-          proxy: false,
-          validateStatus: (status) =>
-            (status >= 200 && status < 300) || redirectStatuses.has(status),
-        });
-
-        if (!redirectStatuses.has(response.status)) {
-          return response;
-        }
-
-        const location = response.headers.location as string | undefined;
-
-        if (!location) {
-          throw new Error("redirect without a location");
-        }
-
-        if (redirects === MAX_REDIRECTS) {
-          throw new Error(`more than ${MAX_REDIRECTS} redirects`);
-        }
-
-        target = new URL(location, target).href;
-      }
+    /**
+     * The response headers alone. A HEAD would do it too, but some origins refuse
+     * the method (picsum answers 405) and the retry costs a round trip.
+     */
+    async headers(url: string) {
+      const response = await request<Readable>(url, {
+        responseType: "stream",
+        decompress: false,
+        headers: { Accept: "*/*" },
+      });
+      response.data.destroy();
+      return response.headers;
     },
   };
 }

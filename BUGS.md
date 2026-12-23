@@ -66,8 +66,8 @@ passes `width` and `blur`. The ledger entry lives in `server.test.ts`.
 **BUG-13 does not produce `NaN` on a missing header.** `Headers.get` returns
 `null` when the header is absent, and `Number(null)` is `0`, not `NaN`. The real
 symptom is worse: `Compare` renders `props.contentLength ? … : "loading..."`, and
-`0` is falsy, so the panel sits on "loading…" forever. `NaN` appears only when
-the header is present but non-numeric.
+`0` is falsy, so the panel sits on "loading…" forever. A header that is present
+but non-numeric never arrives: Node's HTTP parser refuses the response.
 
 **BUG-18 is far more severe than "theoretically possible".** The report said
 non-GIF input "happens to fall through to `delayTime = 0`". It does not. Byte 10

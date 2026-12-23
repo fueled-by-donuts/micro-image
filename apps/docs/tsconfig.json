@@ -2,7 +2,7 @@
   "exclude": ["node_modules"],
   "extends": "@micro-image/tsconfig/nextjs.json",
   "compilerOptions": {
-    "rootDir": "src",
+    "rootDir": "..",
     "outDir": "dist",
     "incremental": true
   },
