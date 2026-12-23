@@ -1,0 +1,15 @@
+{
+  "name": "micro-image-cache-rust",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "native:build": "cargo build --release --locked",
+    "native:test": "cargo test --release --locked",
+    "native:parity": "node parity.mjs"
+  },
+  "devDependencies": {
+    "@img/sharp-libvips-dev": "1.3.2",
+    "sharp": "^0.35.3"
+  }
+}

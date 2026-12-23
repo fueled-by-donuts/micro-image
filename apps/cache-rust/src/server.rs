@@ -1,0 +1,473 @@
+//! The `/cache` route: apps/cache's server.ts, plus reuse of decoded pixels.
+use crate::{
+    coalesce::Coalescer,
+    disk::DiskCache,
+    guard::{Upstream, UpstreamError},
+    image::{self, Decoded, Probe},
+    log,
+    lru::{ByteLru, Held},
+    options::{self, Options, FALLBACK_MIME, FORMATS, PASSTHROUGH},
+    record::Record,
+};
+use axum::{
+    body::Body,
+    extract::{ConnectInfo, Request, State},
+    http::{header, HeaderMap, HeaderValue, StatusCode, Uri},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::get,
+    Router,
+};
+use serde_json::{json, Value};
+use std::{
+    net::SocketAddr,
+    path::PathBuf,
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Arc, Mutex,
+    },
+    time::{Duration, Instant},
+};
+use tokio::sync::{OnceCell, Semaphore};
+
+const CACHE_CONTROL: &str =
+    "public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable";
+
+/// Raise when an output changes in a way the libvips version does not show.
+const PIPELINE: &str = "rust/1";
+
+pub struct Config {
+    pub trusted_origins: String,
+    pub upstream_timeout: Duration,
+    pub upstream_max_bytes: u64,
+    pub cache_max_bytes: usize,
+    pub source_cache_max_bytes: usize,
+    pub decoded_cache_max_bytes: usize,
+    pub transforms: usize,
+    pub disk: Option<(PathBuf, u64)>,
+}
+
+/// An upstream original, and what is learnt from it once.
+struct Source {
+    record: Record,
+    probe: OnceCell<Option<Probe>>,
+}
+
+impl Held for Arc<Source> {
+    fn address(&self) -> usize {
+        self.record.address()
+    }
+    fn byte_len(&self) -> usize {
+        self.record.byte_len()
+    }
+}
+
+impl Held for Arc<Decoded> {
+    fn address(&self) -> usize {
+        Arc::as_ptr(self) as usize
+    }
+    fn byte_len(&self) -> usize {
+        Decoded::byte_len(self)
+    }
+}
+
+type Fallible<T, E> = Result<T, Arc<E>>;
+
+pub struct App {
+    upstream: Upstream,
+    slots: Semaphore,
+    responses: Mutex<ByteLru<Record>>,
+    sources: Mutex<ByteLru<Arc<Source>>>,
+    /// Decoded pixels by source and load shrink. Decoding is most of the cost of a small
+    /// variant: 135 of 137 ms for a 100px JPEG of a 5272px photo. A JPEG decodes at one of
+    /// four scales, so a ladder of 19 widths needs about three decodes.
+    decoded: Mutex<ByteLru<Arc<Decoded>>>,
+    disk: Option<Arc<DiskCache>>,
+    fetching: Coalescer<Fallible<Arc<Source>, UpstreamError>>,
+    decoding: Coalescer<Fallible<Arc<Decoded>, String>>,
+    encoding: Coalescer<Fallible<Record, String>>,
+    answering: Coalescer<Fallible<Record, UpstreamError>>,
+}
+
+impl App {
+    /// Leaked: it lives as long as the process, and spawned work can borrow it.
+    pub fn new(config: Config) -> Result<&'static Self, String> {
+        let disk = config.disk.map(|(dir, max)| {
+            let version = format!("{PIPELINE}/{}", image::version());
+            Arc::new(DiskCache::new(dir, max, version))
+        });
+        if let Some(disk) = disk.clone() {
+            std::thread::spawn(move || disk.scan());
+        }
+        Ok(Box::leak(Box::new(Self {
+            upstream: Upstream::new(
+                &config.trusted_origins,
+                config.upstream_timeout,
+                config.upstream_max_bytes,
+            )?,
+            slots: Semaphore::new(config.transforms),
+            responses: Mutex::new(ByteLru::new(config.cache_max_bytes)),
+            sources: Mutex::new(ByteLru::new(config.source_cache_max_bytes)),
+            decoded: Mutex::new(ByteLru::new(config.decoded_cache_max_bytes)),
+            disk,
+            fetching: Coalescer::new(),
+            decoding: Coalescer::new(),
+            encoding: Coalescer::new(),
+            answering: Coalescer::new(),
+        })))
+    }
+
+    /// Runs libvips work on a blocking thread, at most `transforms` at a time.
+    async fn transform<T: Send + 'static>(&self, work: impl FnOnce() -> T + Send + 'static) -> T {
+        let _slot = self.slots.acquire().await.unwrap();
+        tokio::task::spawn_blocking(move || {
+            let result = work();
+            image::thread_shutdown();
+            result
+        })
+        .await
+        .expect("transform panicked")
+    }
+
+    async fn source(&'static self, url: &str) -> Fallible<Arc<Source>, UpstreamError> {
+        if let Some(held) = self.sources.lock().unwrap().get(url) {
+            return Ok(held);
+        }
+        let key = url.to_string();
+        self.fetching
+            .run(url, move || async move {
+                let (body, content_type) = self.upstream.fetch(&key).await.map_err(Arc::new)?;
+                let source = Arc::new(Source {
+                    record: Record::new(&content_type, body),
+                    probe: OnceCell::new(),
+                });
+                self.sources.lock().unwrap().set(&key, source.clone());
+                Ok(source)
+            })
+            .await
+    }
+
+    async fn probe(&self, source: &Source) -> Option<Probe> {
+        let body = source.record.body.clone();
+        *source
+            .probe
+            .get_or_init(|| self.transform(move || image::probe(&body)))
+            .await
+    }
+
+    /// The pixels every variant at this load shrink starts from, or `None` when they are
+    /// too large to hold or fit one width only. The caller then decodes as it encodes.
+    async fn decoded(
+        &'static self,
+        source: &Arc<Source>,
+        probe: Probe,
+        load_shrink: f64,
+    ) -> Result<Option<Arc<Decoded>>, Arc<String>> {
+        let max = self.decoded.lock().unwrap().max();
+        if !probe.is_reusable(load_shrink) || probe.decoded_estimate(load_shrink) > max {
+            return Ok(None);
+        }
+        let key = format!("{}/{load_shrink}", source.record.etag);
+        if let Some(held) = self.decoded.lock().unwrap().get(&key) {
+            return Ok(Some(held));
+        }
+        let body = source.record.body.clone();
+        let store_as = key.clone();
+        self.decoding
+            .run(&key, move || async move {
+                let decoded = self
+                    // SAFETY: decoded into memory, so the result does not borrow `body`
+                    .transform(move || unsafe { probe.decode(&body, load_shrink, true) })
+                    .await
+                    .map(Arc::new)
+                    .map_err(Arc::new)?;
+                self.decoded.lock().unwrap().set(&store_as, decoded.clone());
+                Ok(decoded)
+            })
+            .await
+            .map(Some)
+    }
+
+    async fn encode(
+        &'static self,
+        source: Arc<Source>,
+        probe: Probe,
+        options: Arc<Options>,
+        mime: String,
+        upstream_mime: String,
+    ) -> Fallible<Record, String> {
+        let load_shrink = probe.load_shrink(options.target_width());
+        let decoded = self.decoded(&source, probe, load_shrink).await?;
+        let body = source.record.body.clone();
+        let encode_as = mime.clone();
+        let encoded = self
+            .transform(move || {
+                let render = |pixels: &Decoded| {
+                    let quality = options.encode_quality(&encode_as);
+                    image::render(
+                        pixels,
+                        &encode_as,
+                        options.target_width(),
+                        options.blur,
+                        quality,
+                    )
+                };
+                match decoded {
+                    Some(pixels) => render(&pixels),
+                    // SAFETY: `body` lives until this closure returns, after the pixels
+                    None => render(&unsafe { probe.decode(&body, load_shrink, false) }?),
+                }
+            })
+            .await
+            .map_err(Arc::new)?;
+
+        // the smaller of the two, but only when both are the same format
+        if mime == upstream_mime && source.record.body.len() <= encoded.len() {
+            return Ok(source.record.relabelled(&upstream_mime));
+        }
+        Ok(Record::new(&mime, encoded.into()))
+    }
+
+    /// Everything behind a miss in memory. Runs once however many requests wait for it.
+    async fn answer(
+        &'static self,
+        id: String,
+        options: Arc<Options>,
+    ) -> Fallible<Record, UpstreamError> {
+        if let Some(disk) = self.disk.clone() {
+            let key = id.clone();
+            if let Ok(Some(record)) = tokio::task::spawn_blocking(move || disk.get(&key)).await {
+                self.responses.lock().unwrap().set(&id, record.clone());
+                return Ok(record);
+            }
+        }
+
+        let source = self.source(&options.image).await?;
+        let upstream_mime = options::response_mime(&source.record.content_type);
+        let relay = || source.record.relabelled(&upstream_mime);
+
+        // not transformable, so relay it
+        if !options::is_supported(&upstream_mime) {
+            return Ok(self.store(id, relay()));
+        }
+
+        let Some(probe) = self.probe(&source).await else {
+            self.log_failure(
+                "unsupported image format",
+                &options,
+                &options.output_mime(&upstream_mime),
+            );
+            let record = relay();
+            self.responses.lock().unwrap().set(&id, record.clone());
+            return Ok(record);
+        };
+
+        // an animation is relayed whole: a resize would keep its first frame only
+        if probe.frames > 1 {
+            return Ok(self.store(id, relay()));
+        }
+
+        let mime = options.output_mime(&upstream_mime);
+        let output_id = options.output_id(&source.record.etag, &probe, &mime);
+        let held = self.responses.lock().unwrap().get(&output_id);
+        let output = match held {
+            Some(record) => Ok(record),
+            None => {
+                let (source, options, mime) = (source.clone(), options.clone(), mime.clone());
+                let upstream_mime = upstream_mime.clone();
+                let key = output_id.clone();
+                self.encoding
+                    .run(&output_id, move || async move {
+                        let record = self
+                            .encode(source, probe, options, mime, upstream_mime)
+                            .await?;
+                        self.responses.lock().unwrap().set(&key, record.clone());
+                        Ok(record)
+                    })
+                    .await
+            }
+        };
+
+        match output {
+            Ok(record) => Ok(self.store(id, record)),
+            Err(error) => {
+                // Serve what the origin sent, and remember it, but not on disk: a failure
+                // that was only transient must not outlive this process.
+                self.log_failure(&error, &options, &mime);
+                let record = relay();
+                self.responses.lock().unwrap().set(&id, record.clone());
+                Ok(record)
+            }
+        }
+    }
+
+    fn log_failure(&self, error: &str, options: &Options, mime: &str) {
+        let fields = format!(
+            "\"err\":{},\"image\":{},\"outputMime\":{}",
+            json!({ "message": error }),
+            Value::from(&*options.image),
+            Value::from(mime)
+        );
+        log::line(
+            log::WARN,
+            &fields,
+            "transform failed, serving the original bytes",
+        );
+    }
+
+    fn store(&self, id: String, record: Record) -> Record {
+        self.responses.lock().unwrap().set(&id, record.clone());
+        if let Some(disk) = self.disk.clone() {
+            let record = record.clone();
+            tokio::task::spawn_blocking(move || disk.set(&id, &record));
+        }
+        record
+    }
+}
+
+fn json_reply(status: u16, body: Value) -> Response {
+    let status = StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_GATEWAY);
+    let headers = [(header::CONTENT_TYPE, "application/json; charset=utf-8")];
+    (status, headers, body.to_string()).into_response()
+}
+
+fn text(headers: &HeaderMap, name: header::HeaderName) -> Option<&str> {
+    headers.get(name).and_then(|value| value.to_str().ok())
+}
+
+async fn cache(State(app): State<&'static App>, uri: Uri, headers: HeaderMap) -> Response {
+    let mut options = Options::parse(uri.query().unwrap_or_default());
+
+    if let Some(format) = options
+        .format
+        .as_deref()
+        .filter(|format| !options::is_supported_format(format))
+    {
+        let supported: Vec<&str> = FORMATS
+            .iter()
+            .map(|(name, _)| *name)
+            .chain([PASSTHROUGH])
+            .collect();
+        return json_reply(
+            400,
+            json!({ "error": format!("unsupported format \"{format}\""), "supported": supported }),
+        );
+    }
+    if let Err(error) = app.upstream.check(&options.image) {
+        return json_reply(error.status, json!({ "error": error.client_message }));
+    }
+
+    let negotiated = options.format.is_none();
+    if negotiated {
+        options.format = options::negotiate(text(&headers, header::ACCEPT)).map(str::to_string);
+    }
+    let id = options.request_id();
+
+    let held = app.responses.lock().unwrap().get(&id);
+    let result = match held {
+        Some(record) => Ok(record),
+        None => {
+            let options = Arc::new(options);
+            let key = id.clone();
+            let image = options.image.clone();
+            app.answering
+                .run(&id, move || app.answer(key, options))
+                .await
+                .inspect_err(|error| {
+                    let fields = format!(
+                        "\"err\":{},\"image\":{},\"status\":{}",
+                        json!({ "message": error.message }),
+                        Value::from(image),
+                        error.status
+                    );
+                    log::line(
+                        log::WARN,
+                        &fields,
+                        "could not fetch the image from upstream",
+                    );
+                })
+        }
+    };
+    let record = match result {
+        Ok(record) => record,
+        Err(error) => return json_reply(error.status, json!({ "error": error.client_message })),
+    };
+
+    let fresh = options::matches_etag(text(&headers, header::IF_NONE_MATCH), &record.etag);
+    let mut response = Response::new(if fresh {
+        Body::empty()
+    } else {
+        Body::from(record.body)
+    });
+    if fresh {
+        *response.status_mut() = StatusCode::NOT_MODIFIED;
+    }
+    let out = response.headers_mut();
+    let content_type = HeaderValue::from_str(&record.content_type);
+    out.insert(
+        header::CONTENT_TYPE,
+        content_type.unwrap_or(HeaderValue::from_static(FALLBACK_MIME)),
+    );
+    out.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static(CACHE_CONTROL),
+    );
+    if negotiated {
+        out.insert(header::VARY, HeaderValue::from_static("Accept"));
+    }
+    if let Ok(etag) = HeaderValue::from_str(&record.etag) {
+        out.insert(header::ETAG, etag);
+    }
+    response
+}
+
+/// "incoming request" and "request completed", as Fastify logs them.
+async fn log_requests(
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    request: Request,
+    next: Next,
+) -> Response {
+    static REQUESTS: AtomicU64 = AtomicU64::new(1);
+    let id = REQUESTS.fetch_add(1, Ordering::Relaxed);
+    let fields = format!(
+        "\"reqId\":\"req-{id:x}\",\"req\":{{\"method\":\"{}\",\"url\":{},\"host\":{},\"remoteAddress\":\"{}\",\"remotePort\":{}}}",
+        request.method(),
+        Value::from(request.uri().path_and_query().map_or("/", |target| target.as_str())),
+        Value::from(text(request.headers(), header::HOST).unwrap_or_default()),
+        peer.ip(),
+        peer.port()
+    );
+    log::line(log::INFO, &fields, "incoming request");
+    let start = Instant::now();
+    let response = next.run(request).await;
+    let fields = format!(
+        "\"reqId\":\"req-{id:x}\",\"res\":{{\"statusCode\":{}}},\"responseTime\":{}",
+        response.status().as_u16(),
+        start.elapsed().as_secs_f64() * 1000.0
+    );
+    log::line(log::INFO, &fields, "request completed");
+    response
+}
+
+async fn not_found(request: Request) -> Response {
+    let message = format!("Route {}:{} not found", request.method(), request.uri());
+    json_reply(
+        404,
+        json!({ "message": message, "error": "Not Found", "statusCode": 404 }),
+    )
+}
+
+pub fn router(app: &'static App) -> Router {
+    let hello = || async {
+        (
+            [(header::CONTENT_TYPE, "application/json; charset=utf-8")],
+            r#"{"hello":"world"}"#,
+        )
+    };
+    Router::new()
+        .route("/", get(hello))
+        .route("/cache", get(cache))
+        .fallback(not_found)
+        .layer(middleware::from_fn(log_requests))
+        .with_state(app)
+}

@@ -1,0 +1,258 @@
+// Sends every case to the Node server and to this one and compares status, headers and body.
+//   node parity.mjs [path to the Rust binary]
+// Build both first: `npm run build` in apps/cache, `cargo build --release` here.
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { once } from "node:events";
+import { existsSync, readFileSync } from "node:fs";
+import http from "node:http";
+import { gzipSync } from "node:zlib";
+import sharp from "sharp";
+
+const here = new URL(".", import.meta.url).pathname;
+const binary = process.argv[2] ?? `${here}target/release/micro-image-cache`;
+
+/** Deterministic pixels with gradients, edges and grain. */
+function pixels(width, height, channels) {
+  const data = Buffer.alloc(width * height * channels);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      for (let c = 0; c < channels; c++) {
+        const wave = 128 + 90 * Math.sin((x * (c + 1)) / 37 + y / 53);
+        const edge = x > width * 0.6 && x < width * 0.7 ? 60 : 0;
+        data[(y * width + x) * channels + c] = Math.min(255, wave + edge + ((x * 7 + y * 13) % 9));
+      }
+    }
+  }
+  return sharp(data, { raw: { width, height, channels } });
+}
+
+const animated = async (format) => {
+  const frames = Buffer.concat([
+    await pixels(60, 40, 3).raw().toBuffer(),
+    await pixels(60, 40, 3).negate().raw().toBuffer(),
+  ]);
+  return sharp(frames, { raw: { width: 60, height: 80, channels: 3, pageHeight: 40 } })
+    [format]({ loop: 0, delay: [100, 100] })
+    .toBuffer();
+};
+
+const chunk = (type, data) => {
+  // libvips never reads this file's CRCs: the walk stops at acTL
+  const out = Buffer.alloc(12 + data.length);
+  out.writeUInt32BE(data.length, 0);
+  out.write(type, 4, "ascii");
+  data.copy(out, 8);
+  return out;
+};
+
+const jpeg = await pixels(1500, 1100, 3).jpeg({ quality: 88 }).toBuffer();
+const png = await pixels(640, 480, 3).png().toBuffer();
+const svg = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><circle cx="9" cy="9" r="8"/></svg>'
+);
+const apng = Buffer.concat([
+  png.subarray(0, 33),
+  chunk("acTL", Buffer.from([0, 0, 0, 5, 0, 0, 0, 0])),
+  png.subarray(33),
+]);
+
+/** name -> [content type, body, extra headers, status] */
+const files = {
+  "baseline.jpg": ["image/jpeg", jpeg],
+  "progressive.jpg": [
+    "image/jpeg",
+    await pixels(2900, 1700, 3).jpeg({ quality: 80, progressive: true }).toBuffer(),
+  ],
+  "444.jpg": [
+    "image/jpg",
+    await pixels(801, 599, 3).jpeg({ chromaSubsampling: "4:4:4" }).toBuffer(),
+  ],
+  "grey.jpg": ["image/jpeg", await pixels(900, 700, 3).greyscale().jpeg().toBuffer()],
+  "cmyk.jpg": ["image/jpeg", await pixels(900, 700, 3).toColourspace("cmyk").jpeg().toBuffer()],
+  "p3.jpg": ["image/jpeg", await pixels(1200, 900, 3).withIccProfile("p3").jpeg().toBuffer()],
+  "srgb.jpg": ["image/jpeg", await pixels(1200, 900, 3).withIccProfile("srgb").jpeg().toBuffer()],
+  "exif.jpg": [
+    "image/jpeg",
+    await pixels(1200, 700, 3).withMetadata({ orientation: 6 }).jpeg().toBuffer(),
+  ],
+  "tiny-q1.jpg": ["image/jpeg", await pixels(700, 500, 3).jpeg({ quality: 1 }).toBuffer()],
+  "rgb.png": ["image/png", png],
+  "rgba.png": ["image/png", await pixels(700, 500, 4).png().toBuffer()],
+  "grey-alpha.png": ["image/png", await pixels(300, 200, 4).toColourspace("b-w").png().toBuffer()],
+  "palette.png": ["image/png", await pixels(500, 400, 3).png({ palette: true }).toBuffer()],
+  "rgb16.png": ["image/png", await pixels(500, 400, 3).toColourspace("rgb16").png().toBuffer()],
+  "p3.png": ["image/png", await pixels(500, 400, 4).withIccProfile("p3").png().toBuffer()],
+  "tall.png": ["image/png", await pixels(300, 6000, 3).png().toBuffer()],
+  "one.png": ["image/png", await pixels(1, 1, 4).png().toBuffer()],
+  "line.png": ["image/png", await pixels(3000, 1, 3).png().toBuffer()],
+  "lossy.webp": ["image/webp", await pixels(1300, 900, 3).webp().toBuffer()],
+  "alpha.webp": ["image/webp", await pixels(1300, 900, 4).webp().toBuffer()],
+  "lossless.webp": ["image/webp", await pixels(700, 500, 4).webp({ lossless: true }).toBuffer()],
+  "still.gif": ["image/gif", await pixels(400, 300, 3).gif().toBuffer()],
+  "animated.gif": ["image/gif", await animated("gif")],
+  "animated.webp": ["image/webp", await animated("webp")],
+  "animated.png": ["image/png", apng],
+  "vector.svg": ["image/svg+xml", svg],
+  "vector-as.png": ["image/png", svg],
+  "encoded.svg": ["image/svg+xml", gzipSync(svg), { "content-encoding": "gzip" }],
+  "wrong-type.png": ["image/png", jpeg],
+  "truncated.jpg": ["image/jpeg", jpeg.subarray(0, jpeg.length >> 1)],
+  "truncated.png": ["image/png", png.subarray(0, png.length >> 1)],
+  "garbage.jpg": ["image/jpeg", Buffer.from("not an image")],
+  "empty.jpg": ["image/jpeg", Buffer.alloc(0)],
+  "page.html": ["text/html", Buffer.from("<p>hi")],
+  "charset.jpg": ["IMAGE/JPEG; charset=utf-8", jpeg],
+  "none.bin": [undefined, jpeg],
+  "moved.jpg": ["text/plain", Buffer.from(""), { location: "/baseline.jpg" }, 302],
+  "moved-out.jpg": ["text/plain", Buffer.from(""), { location: "http://127.0.0.1:1/" }, 302],
+  "moved-ftp.jpg": ["text/plain", Buffer.from(""), { location: "ftp://example.com/" }, 302],
+  "moved-nowhere.jpg": ["text/plain", Buffer.from(""), {}, 302],
+  "loop.jpg": ["text/plain", Buffer.from(""), { location: "/loop.jpg" }, 302],
+  "error.jpg": ["image/jpeg", jpeg, {}, 500],
+  "huge.jpg": ["image/jpeg", Buffer.alloc(3_000_000)],
+};
+const photo = new URL("../docs/public/neom-bA32w6lebJg-unsplash.jpg", import.meta.url);
+if (existsSync(photo)) files["photo.jpg"] = ["image/jpeg", readFileSync(photo)];
+
+const origin = http.createServer((request, response) => {
+  const file = files[decodeURIComponent(request.url.slice(1).split("?")[0])];
+  if (!file) return response.writeHead(404).end();
+  const [type, body, headers = {}, status = 200] = file;
+  response.writeHead(status, { ...(type && { "content-type": type }), ...headers }).end(body);
+});
+origin.listen(0, "127.0.0.1");
+await once(origin, "listening");
+const at = `http://127.0.0.1:${origin.address().port}`;
+
+const agent = new http.Agent({ keepAlive: true });
+const get = (port, path, headers = {}) =>
+  new Promise((resolve, reject) => {
+    http
+      .get({ host: "127.0.0.1", port, path, headers, agent }, (response) => {
+        const parts = [];
+        response.on("data", (part) => parts.push(part));
+        response.on("end", () =>
+          resolve({
+            status: response.statusCode,
+            headers: response.headers,
+            body: Buffer.concat(parts),
+          })
+        );
+      })
+      .on("error", reject);
+  });
+
+async function start(command, args, port) {
+  const env = {
+    ...process.env,
+    PORT: port,
+    RENDER: "1",
+    MALLOC_ARENA_MAX: "2",
+    TRUSTED_ORIGINS: at,
+    UPSTREAM_MAX_BYTES: String(files["photo.jpg"] ? 4_000_000 : 2_900_000),
+  };
+  const child = spawn(command, args, { env, stdio: ["ignore", "ignore", "inherit"] });
+  for (let tries = 0; tries < 200; tries++) {
+    if (await get(port, "/").catch(() => false)) return child;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  throw new Error(`${command} did not start`);
+}
+
+const node = await start("node", [`${here}../cache/dist/index.js`], 4711);
+const rust = await start(binary, [], 4712);
+
+const cases = [];
+const source = (name) => `image=${encodeURIComponent(`${at}/${name}`)}`;
+for (const name of Object.keys(files)) {
+  for (const width of [1, 16, 100, 333, 400, 725, 1200, 5000]) {
+    for (const format of ["", "&format=webp", "&format=png"]) {
+      cases.push([`${source(name)}&width=${width}${format}`]);
+    }
+  }
+  cases.push([`${source(name)}&width=300&format=avif`], [`${source(name)}&width=120&format=gif`]);
+  cases.push(
+    [`${source(name)}&width=300&blur=5`],
+    [`${source(name)}&blur=true&format=webp&quality=20`]
+  );
+  cases.push([source(name)], [`${source(name)}&format=original`, { accept: "image/avif" }]);
+}
+// every width near the points where the JPEG shrink-on-load factor changes
+if (files["photo.jpg"]) {
+  // Every width here reuses one of two decodes. 160 is the one that once differed, when the
+  // held pixels lost the tile layout a streaming decode has.
+  for (let width = 100; width <= 700; width += 4) {
+    cases.push([`${source("photo.jpg")}&width=${width}&format=png`]);
+  }
+  for (const factor of [2, 3, 4, 5, 8, 9]) {
+    for (const offset of [-1, 0, 1]) {
+      cases.push([`${source("photo.jpg")}&width=${Math.round(5272 / factor) + offset}`]);
+    }
+  }
+}
+for (const accept of [
+  "image/avif,image/webp,*/*",
+  "image/webp,image/avif;q=0.5",
+  "image/avif;q=0,image/webp",
+  "image/*",
+]) {
+  cases.push([`${source("rgb.png")}&width=200`, { accept }]);
+}
+for (const query of [
+  "",
+  "width=100",
+  "image=",
+  "image=not-a-url",
+  "image=ftp://example.com/a.jpg",
+  "image=http://10.0.0.1/a.jpg",
+  "image=http://169.254.169.254/latest",
+  "image=http://[::1]/a.jpg",
+  "image=http://[::ffff:127.0.0.1]/a.jpg",
+  "image=http://0x7f.1/a.jpg",
+  "image=http://localhost:1/a.jpg",
+  `${source("rgb.png")}&format=bmp`,
+  `${source("missing.png")}`,
+  `${source("rgb.png")}&width=200.4&quality=55.5`,
+  `${source("rgb.png")}&width=abc&quality=-3&blur=x&format=`,
+  `${source("rgb.png")}&width=0x40&format=JPEG`,
+  `${source("rgb.png")}&width=1&width=2`,
+  `${source("rgb.png")}&width=100&unknown=1`,
+]) {
+  cases.push([query]);
+}
+
+const compared = ["content-type", "cache-control", "vary", "etag"];
+const digest = ({ status, headers, body }) =>
+  [
+    status,
+    ...compared.map((name) => headers[name]),
+    createHash("sha1").update(body).digest("hex"),
+  ].join(" | ");
+
+let different = 0;
+for (const [query, headers] of cases) {
+  const path = `/cache?${query}`;
+  const answers = [];
+  for (const port of [4711, 4712]) {
+    const first = await get(port, path, headers);
+    const again = await get(port, path, headers);
+    const tag = first.headers.etag;
+    const fresh = tag && (await get(port, path, { ...headers, "if-none-match": tag }));
+    answers.push([digest(first), digest(again), fresh && digest(fresh)].join("\n   "));
+  }
+  if (answers[0] !== answers[1]) {
+    different++;
+    console.log(`DIFF ${decodeURIComponent(query)} ${JSON.stringify(headers ?? {})}`);
+    console.log(` node ${answers[0]}\n rust ${answers[1]}`);
+  }
+}
+console.log(`${cases.length} cases, ${different} different`);
+
+node.kill();
+rust.kill();
+await Promise.all([once(rust, "exit"), node.exitCode ?? once(node, "exit")]);
+origin.close();
+origin.closeAllConnections();
+agent.destroy();
+process.exitCode = different === 0 ? 0 : 1;

@@ -1,0 +1,48 @@
+name: Rust cache
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    # apps/cache too: the parity test compares the two servers
+    paths:
+      - apps/cache-rust/**
+      - apps/cache/src/**
+      - package-lock.json
+      - .github/workflows/cache-rust.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    name: Parity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm run native:test --workspace=micro-image-cache-rust
+
+      - name: Build both servers
+        run: |
+          npm run build --workspace=micro-image-cache
+          npm run native:build --workspace=micro-image-cache-rust
+
+      - name: Compare them
+        run: npm run native:parity --workspace=micro-image-cache-rust
