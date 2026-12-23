@@ -29,13 +29,13 @@ const PROVIDERS = ["micro-image", "ipx", "imgproxy"];
  * it forces.
  */
 const staticallySelected = (provider, keepDefault) => `import React from "react";
-import { generateUrl } from "./providers/${provider}";
-${keepDefault ? `import { generateUrl as fallback } from "./providers/${keepDefault}";` : ""}
+import { urlBuilder } from "./providers/${provider}";
+${keepDefault ? `import { urlBuilder as fallback } from "./providers/${keepDefault}";` : ""}
 import { IProviderOptions } from "./providers/base";
 
 export const defaultConfig = {
   provider: "${keepDefault ?? provider}",
-  generateUrl: ${keepDefault ? "fallback" : "generateUrl"},
+  urlBuilder: ${keepDefault ? "fallback" : "urlBuilder"},
   cacheProxyUrl: "http://localhost:4000/cache",
 };
 
@@ -68,7 +68,7 @@ export function useImageCacheConfig() {
   // No provider given: fall back to whatever the package ships as the default,
   // which is what keeps that one provider reachable however the code is shaped.
   if (!config) return { ...defaultConfig };
-  return { ...config, generateUrl };
+  return { ...config, urlBuilder };
 }
 `;
 

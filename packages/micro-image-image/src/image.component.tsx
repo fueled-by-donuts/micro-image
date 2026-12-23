@@ -97,7 +97,7 @@ function resolveImage<GeneratorOptions extends IProviderOptions>(
 function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   props: IImageProps<GeneratorOptions>
 ): React.JSX.Element {
-  const { cacheProxyUrl, defaultGeneratorOptions, generateUrl, urlBuilder } = useImageCacheConfig();
+  const { cacheProxyUrl, defaultGeneratorOptions, urlBuilder } = useImageCacheConfig();
   const { src, width, height } = resolveImage(props);
   const { alt, objectFit, sizes } = props;
   // Compared by value below: callers write `generatorOptions` inline, so the
@@ -198,7 +198,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     if (!measured) {
       // the first paint carries a real `sizes`, so no JavaScript gates the fetch
       imgSources = {
-        src: generateUrl({ url: cacheProxyUrl, src, format, quality, width: 500, blur: 5 }),
+        src: urlBuilder({ url: cacheProxyUrl, src, format, quality, blur: 5 })(500),
         srcSet,
         sizes: sizes ?? defaultSizes(intrinsicWidth),
       };
@@ -288,7 +288,6 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     cacheProxyUrl,
     failed,
     format,
-    generateUrl,
     intrinsicWidth,
     loading,
     measured,

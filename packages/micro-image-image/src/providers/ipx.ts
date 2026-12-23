@@ -71,6 +71,7 @@ export function urlBuilder(options: IPXOptions): UrlForWidth {
   };
 }
 
+/** One URL. The component builds all of an image's URLs with `urlBuilder`. */
 export function generateUrl(options: IPXOptions) {
   return urlBuilder(options)(options.width);
 }

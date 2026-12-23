@@ -19,6 +19,7 @@ export function urlBuilder(options: MicroImageOptions): UrlForWidth {
   return (width) => source + param("width", width) + rest;
 }
 
+/** One URL. The component builds all of an image's URLs with `urlBuilder`. */
 export function generateUrl(options: MicroImageOptions) {
   return urlBuilder(options)(options.width);
 }
