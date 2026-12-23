@@ -7,7 +7,7 @@
   "author": "Jean-Philippe Sirois <jp@veksen.net>",
   "license": "MIT",
   "scripts": {
-    "start": "MALLOC_ARENA_MAX=2 node dist/index.js",
+    "start": "env MALLOC_ARENA_MAX=2 ${LIBVIPS_PATH:+LD_PRELOAD=\"$LIBVIPS_PATH\"} node dist/index.js",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "dev": "tsx watch src/index.ts",

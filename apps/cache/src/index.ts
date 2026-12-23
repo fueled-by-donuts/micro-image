@@ -1,6 +1,9 @@
 import "dotenv/config";
+import { assertLibvipsOverride } from "./libvips-override";
 import { createLogStream } from "./log-stream";
 import { buildServer } from "./server";
+
+assertLibvipsOverride(process.env.LIBVIPS_PATH);
 
 const fastify = buildServer({ logger: { stream: createLogStream() } });
 

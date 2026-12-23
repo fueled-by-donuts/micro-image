@@ -367,6 +367,8 @@ export const pipelineVersion = [
   sharp.versions.sharp,
   sharp.versions.vips,
   sharp.versions.aom,
+  // another build of the same versions encodes other bytes
+  process.env.LIBVIPS_PATH ?? "",
   defaultQuality,
   avifQuality,
   avifEffort,
@@ -468,7 +470,7 @@ export interface BuildServerOptions {
   transformConcurrency?: number;
   /** Keeps responses on disk too. Overrides `CACHE_DIR`; false turns it off. */
   diskCache?: DiskCacheOptions | false;
-  /** See `CompressOptions.dropJpegScans`. Overrides `JPEG_DROP_SCANS=1`. */
+  /** See `CompressOptions.dropJpegScans`. On unless `JPEG_DROP_SCANS=0`. */
   dropJpegScans?: boolean;
 }
 
@@ -500,7 +502,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   // Every sharp call goes through this, so a burst of misses queues instead of
   // time-slicing more transforms than there are cores. See `createLimit`.
   const transform = createLimit(options.transformConcurrency ?? transformConcurrency());
-  const dropJpegScans = options.dropJpegScans ?? process.env.JPEG_DROP_SCANS === "1";
+  const dropJpegScans = options.dropJpegScans ?? process.env.JPEG_DROP_SCANS !== "0";
 
   // Off unless a directory is configured: a container's own disk may not outlive
   // it, and filling it uninvited would be worse than a cold start.
