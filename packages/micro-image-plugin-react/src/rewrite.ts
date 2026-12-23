@@ -1,0 +1,117 @@
+import MagicString from "magic-string";
+
+/** The package whose default export is the component this adapter rewrites. */
+export const imageModule = "@micro-image/image";
+
+export interface TransformResult {
+  code: string;
+  map: ReturnType<MagicString["generateMap"]>;
+}
+
+/** Raster formats sharp reads and the proxy serves. SVG has no pixels to size. */
+const rasterExtension = String.raw`\.(?:avif|gif|jpe?g|png|tiff?|webp)`;
+const rasterSource = new RegExp(`${rasterExtension}$`, "i");
+
+/** A quoted relative raster path, written out in full. */
+const quotedSource = new RegExp(
+  String.raw`(["'])\.{1,2}\/(?:(?!\1)[^&])*${rasterExtension}\1`,
+  "i"
+);
+
+/**
+ * A quoted relative path holding an `&`, or one whose leading dots or slash may
+ * be written as entities. JSX decodes `src="&#46;/a.jpg"` to `./a.jpg`.
+ */
+export const quotedEntity = /(["'])(?:\.{0,2}&|\.{1,2}\/(?:(?!\1)[^&])*&)/;
+
+/**
+ * False when the file provably holds no element to rewrite, so it need not be
+ * parsed. An element is rewritten only if the file names the package and its
+ * `src` is a quoted string that reads as a relative raster path.
+ */
+export const mayRewrite = (code: string) =>
+  code.includes(imageModule) && (quotedSource.test(code) || quotedEntity.test(code));
+
+/** The parts of a JSX opening element read here, which Babel and ESTree parsers share. */
+export interface OpeningElement {
+  name: { type: string; end?: number | null };
+  typeArguments?: { end?: number | null } | null;
+  attributes: Array<{
+    type: string;
+    start?: number | null;
+    end?: number | null;
+    name?: { name: unknown };
+    value?: { type: string; value?: unknown } | null;
+  }>;
+}
+
+/** Collects the rewrites of one file. The caller has proved each element is an `<Image>`. */
+export class Rewriter {
+  readonly #code: string;
+  readonly #output: MagicString;
+  readonly #importsBySource = new Map<string, string>();
+
+  constructor(code: string) {
+    this.#code = code;
+    this.#output = new MagicString(code);
+  }
+
+  /** `generateUid` returns a name the file does not use, a new one on every call. */
+  rewrite(element: OpeningElement, generateUid: () => string): void {
+    const { attributes } = element;
+    // A spread can carry its own `src` or `_micro`, and the component would
+    // take it over the build's. What it holds is only known at runtime.
+    if (attributes.some((attribute) => attribute.type === "JSXSpreadAttribute")) return;
+
+    const named = (name: string) => attributes.filter((attribute) => attribute.name?.name === name);
+    // Someone already passed metadata by hand.
+    if (named("_micro").length > 0) return;
+    const srcAttributes = named("src");
+    if (srcAttributes.length !== 1) return;
+    const srcAttribute = srcAttributes[0];
+
+    const value = srcAttribute.value;
+    // Babel says StringLiteral where ESTree says Literal
+    if (value?.type !== "StringLiteral" && value?.type !== "Literal") return;
+    const source = value.value;
+    if (typeof source !== "string") return;
+    if (!source.startsWith("./") && !source.startsWith("../")) return;
+    if (!rasterSource.test(source)) return;
+
+    let local = this.#importsBySource.get(source);
+    if (!local) {
+      local = generateUid();
+      this.#importsBySource.set(source, local);
+    }
+
+    // `src` goes, because a written `src` would win over `_micro.src`. The
+    // relative path is the file on disk, not a URL the proxy can fetch.
+    this.#output.remove(whitespaceBefore(this.#code, srcAttribute.start!), srcAttribute.end!);
+    // After any type arguments, which sit between the name and the props.
+    const afterName = element.typeArguments?.end ?? element.name.end!;
+    this.#output.appendLeft(afterName, ` _micro={${local}}`);
+  }
+
+  /** `directivesEnd` is where a directive such as "use client" ends, which has to stay first. */
+  finish(id: string, directivesEnd: number): TransformResult | null {
+    if (this.#importsBySource.size === 0) return null;
+
+    const imports = [...this.#importsBySource]
+      .map(([source, local]) => `import ${local} from ${JSON.stringify(`${source}?micro`)};\n`)
+      .join("");
+    if (directivesEnd === 0) this.#output.prepend(imports);
+    else this.#output.appendRight(directivesEnd, `\n${imports}`);
+
+    return {
+      code: this.#output.toString(),
+      map: this.#output.generateMap({ source: id, hires: true }),
+    };
+  }
+}
+
+/** Start of the whitespace that separates an attribute from what precedes it. */
+function whitespaceBefore(code: string, index: number): number {
+  let start = index;
+  while (start > 0 && /\s/.test(code[start - 1])) start--;
+  return start;
+}
