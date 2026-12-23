@@ -43,7 +43,6 @@ void shim_error_clear(void) { vips_error_clear(); }
 void shim_thread_shutdown(void) { vips_thread_shutdown(); }
 void shim_free(void *p) { g_free(p); }
 void shim_unref(VipsImage *im) { g_object_unref(im); }
-const char *shim_version(void) { return vips_version_string(); }
 
 size_t shim_size(VipsImage *im) { return (size_t)VIPS_IMAGE_SIZEOF_IMAGE(im); }
 
