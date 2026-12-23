@@ -8,6 +8,7 @@ mod log;
 mod lru;
 mod options;
 mod record;
+mod scans;
 mod server;
 
 use futures::FutureExt;
@@ -66,6 +67,7 @@ async fn run(cores: f64) -> Result<(), String> {
         source_cache_max_bytes: number("SOURCE_CACHE_MAX_BYTES", 64.0 * MB, not_negative) as usize,
         decoded_cache_max_bytes: number("DECODED_CACHE_MAX_BYTES", 64.0 * MB, not_negative)
             as usize,
+        drop_jpeg_scans: env::var("JPEG_DROP_SCANS").as_deref() != Ok("0"),
         transforms: number("TRANSFORM_CONCURRENCY", cores, positive_integer) as usize,
         disk: env::var("CACHE_DIR")
             .ok()

@@ -710,6 +710,7 @@ dependencies = [
  "futures",
  "ipnet",
  "libc",
+ "memchr",
  "reqwest",
  "serde_json",
  "sha1",
