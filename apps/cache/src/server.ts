@@ -11,6 +11,7 @@ import {
 } from "./cache";
 import { probeOnce } from "./is-animated";
 import { coalesce } from "./coalesce";
+import { createDiskCache, type DiskCacheOptions } from "./disk-cache";
 import { etagFor, matchesEtag } from "./etag";
 import { createLimit, transformConcurrency } from "./limit";
 import {
@@ -350,6 +351,22 @@ export function effectiveQuality(mime: string, quality?: number): number | undef
   }
 }
 
+/**
+ * Names everything outside the request that decides the output bytes. A disk
+ * entry written under another value is not read. Raise the leading number when
+ * `compress` changes in a way none of the others shows.
+ */
+export const pipelineVersion = [
+  1,
+  sharp.versions.sharp,
+  sharp.versions.vips,
+  sharp.versions.aom,
+  defaultQuality,
+  avifQuality,
+  avifEffort,
+  avifChromaSubsampling,
+].join("/");
+
 export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: number): sharp.Sharp {
   const encodeQuality = effectiveQuality(mime ?? "image/jpeg", quality);
 
@@ -422,6 +439,9 @@ export const DEFAULT_UPSTREAM_TIMEOUT_MS = 10_000;
  */
 export const DEFAULT_MAX_UPSTREAM_BYTES = 32 * 1024 * 1024;
 
+/** What the disk cache may hold. Override with CACHE_DISK_MAX_BYTES. */
+export const DEFAULT_DISK_MAX_BYTES = 1024 * 1024 * 1024;
+
 /** Unset falls back to the default. Set but unusable fails the boot. */
 function readPositiveEnv(name: string, fallback: number): number {
   const configured = Number(process.env[name]);
@@ -438,6 +458,8 @@ export interface BuildServerOptions {
   trustedOrigins?: readonly string[];
   /** Image transforms allowed at once. Overrides `TRANSFORM_CONCURRENCY`. */
   transformConcurrency?: number;
+  /** Keeps responses on disk too. Overrides `CACHE_DIR`; false turns it off. */
+  diskCache?: DiskCacheOptions | false;
 }
 
 /**
@@ -468,6 +490,29 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   // Every sharp call goes through this, so a burst of misses queues instead of
   // time-slicing more transforms than there are cores. See `createLimit`.
   const transform = createLimit(options.transformConcurrency ?? transformConcurrency());
+
+  // Off unless a directory is configured: a container's own disk may not outlive
+  // it, and filling it uninvited would be worse than a cold start.
+  const diskOptions =
+    options.diskCache ??
+    (process.env.CACHE_DIR
+      ? {
+          dir: process.env.CACHE_DIR,
+          maxBytes: readPositiveEnv("CACHE_DISK_MAX_BYTES", DEFAULT_DISK_MAX_BYTES),
+        }
+      : false);
+  const disk = diskOptions
+    ? createDiskCache({ ...diskOptions, version: pipelineVersion })
+    : undefined;
+
+  // a write still in flight at shutdown lands before the process goes
+  fastify.addHook("onClose", () => disk?.settled());
+
+  /** Holds a response in memory and, when there is one, in the disk cache. */
+  const store = (id: string, record: CacheRecord) => {
+    toCache(id, record);
+    disk?.set(id, record);
+  };
 
   /**
    * The upstream original for a source url, downloaded at most once while it is
@@ -579,6 +624,13 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
     try {
       result = await coalesce(id, async () => {
+        const stored = await disk?.get(id);
+
+        if (stored) {
+          toCache(id, stored);
+          return { contentType: stored.contentType, body: stored.buffer };
+        }
+
         const source = await fetchSource(request.query.image);
 
         // What reaches the wire is whatever resolveResponseMime is willing to
@@ -591,7 +643,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         // remove.
         if (!isSupported(upstreamContentType)) {
           const body = source.buffer;
-          toCache(id, { contentType: upstreamContentType, buffer: body });
+          store(id, { contentType: upstreamContentType, buffer: body });
           return { contentType: upstreamContentType, body };
         }
 
@@ -609,7 +661,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         const probed = await probeOnce(imageBuffer, transform);
 
         if (probed.frames !== null && probed.frames > 1) {
-          toCache(id, {
+          store(id, {
             contentType: upstreamContentType,
             buffer: imageBuffer,
           });
@@ -682,6 +734,8 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
           // Cached under the same id: the inputs are unchanged, so a repeat of
           // this request would fail the same way, and not caching it would let a
           // deterministically bad image re-fetch from the origin on every hit.
+          // Not on disk, where a failure that was only transient would outlive
+          // the process that had it.
           request.log.warn(
             { err: error, image: request.query.image, outputMime },
             "transform failed, serving the original bytes"
@@ -695,7 +749,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
           return { contentType: upstreamContentType, body: imageBuffer };
         }
 
-        toCache(id, output);
+        store(id, output);
 
         return { contentType: output.contentType, body: output.buffer };
       });
