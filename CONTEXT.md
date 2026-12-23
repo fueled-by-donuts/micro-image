@@ -9,7 +9,7 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | Path                            | Name                     | What it is                                               | Published |
 | ------------------------------- | ------------------------ | -------------------------------------------------------- | --------- |
 | `apps/cache`                    | `micro-image-cache`      | Fastify + sharp image proxy. Downloads, resizes, caches. | no        |
-| `apps/cache-rust`               | `micro-image-cache-rust` | `apps/cache` in Rust, same bytes. Not deployed.          | no        |
+| `apps/cache-rust`               | `micro-image-cache-rust` | `apps/cache` in Rust, as a container. Not deployed.      | no        |
 | `apps/docs`                     | `@micro-image/docs`      | Next.js docs site (pages router, Tailwind).              | no        |
 | `apps/imgproxy`                 | `imgproxy`               | Dockerfile only — imgproxy deployed as a render service. | no        |
 | `packages/micro-image-image`    | `@micro-image/image`     | The React `<Image>` + `ImageCacheProvider`.              | **yes**   |
@@ -106,6 +106,9 @@ Two more trade nothing visible for CPU. Both are measured in
 
 `render.yaml` defines three services: the cache proxy (node), the docs site (node), and
 imgproxy (docker, `apps/imgproxy/Dockerfile`, with `IMGPROXY_KEY`/`IMGPROXY_SALT` unsynced).
+
+`apps/cache-rust/Dockerfile` builds the Rust proxy with its faster libvips as one container, for
+any host. Its README lists what a deployment needs. Nothing runs it yet.
 
 The imgproxy provider generates **unsigned** URLs — it emits the literal `insecure` in the
 signature position, because computing the HMAC would mean shipping the key to the browser. So

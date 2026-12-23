@@ -1,0 +1,44 @@
+name: Rust cache image
+
+# Compiling libvips takes minutes, so this runs only when a file that goes into the
+# container's build changes. cache-rust.yml tests the server itself on every change to it.
+on:
+  pull_request:
+    paths:
+      - apps/cache-rust/Dockerfile
+      - apps/cache-rust/Dockerfile.dockerignore
+      - apps/cache-rust/build.rs
+      - apps/cache-rust/package.json
+      - apps/cache/libvips/**
+      - .github/workflows/cache-rust-image.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build -f apps/cache-rust/Dockerfile -t micro-image-cache .
+
+      - name: Start it and transform an image
+        run: |
+          docker run -d --name proxy --network host -e TRUSTED_ORIGINS=http://127.0.0.1:8000 \
+            -v cache:/cache -e CACHE_DIR=/cache micro-image-cache
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory apps/docs/public &
+          url='http://127.0.0.1:4000/cache?width=400&image=http://127.0.0.1:8000/neom-bA32w6lebJg-unsplash.jpg'
+          curl --retry 20 --retry-connrefused --retry-delay 1 -sSf -o /dev/null http://127.0.0.1:4000/
+          curl -sSf -o out.avif -H 'Accept: image/avif' "$url"
+          head -c 12 out.avif | grep -a ftypavif
+          # the disk cache is written after the response
+          sleep 1
+          docker exec proxy sh -c 'ls /cache | grep "\.img$"'
