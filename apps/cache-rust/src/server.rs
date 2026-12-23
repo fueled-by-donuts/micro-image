@@ -6,7 +6,7 @@ use crate::{
     image::{self, Decoded, Probe},
     log,
     lru::{ByteLru, Held},
-    options::{self, Options, FALLBACK_MIME, FORMATS, PASSTHROUGH},
+    options::{self, Chroma, ChromaMode, Options, FALLBACK_MIME, FORMATS, PASSTHROUGH},
     record::Record,
 };
 use axum::{
@@ -44,6 +44,7 @@ pub struct Config {
     pub source_cache_max_bytes: usize,
     pub decoded_cache_max_bytes: usize,
     pub drop_jpeg_scans: bool,
+    pub avif_chroma: ChromaMode,
     pub transforms: usize,
     pub disk: Option<(PathBuf, u64)>,
 }
@@ -77,6 +78,7 @@ type Fallible<T, E> = Result<T, Arc<E>>;
 pub struct App {
     upstream: Upstream,
     drop_jpeg_scans: bool,
+    avif_chroma: ChromaMode,
     slots: Semaphore,
     responses: Mutex<ByteLru<Record>>,
     sources: Mutex<ByteLru<Arc<Source>>>,
@@ -95,7 +97,11 @@ impl App {
     /// Leaked: it lives as long as the process, and spawned work can borrow it.
     pub fn new(config: Config) -> Result<&'static Self, String> {
         let disk = config.disk.map(|(dir, max)| {
-            let version = format!("{PIPELINE}/{}", image::version());
+            let version = format!(
+                "{PIPELINE}/{}{}",
+                image::version(),
+                config.avif_chroma.version()
+            );
             Arc::new(DiskCache::new(dir, max, version))
         });
         if let Some(disk) = disk.clone() {
@@ -108,6 +114,7 @@ impl App {
                 config.upstream_max_bytes,
             )?,
             drop_jpeg_scans: config.drop_jpeg_scans,
+            avif_chroma: config.avif_chroma,
             slots: Semaphore::new(config.transforms),
             responses: Mutex::new(ByteLru::new(config.cache_max_bytes)),
             sources: Mutex::new(ByteLru::new(config.source_cache_max_bytes)),
@@ -202,6 +209,7 @@ impl App {
         options: Arc<Options>,
         mime: String,
         upstream_mime: String,
+        chroma: Chroma,
     ) -> Fallible<Record, String> {
         let load_shrink = probe.load_shrink(options.target_width());
         let decoded = self.decoded(&source, probe, load_shrink).await?;
@@ -211,13 +219,14 @@ impl App {
         let encoded = self
             .transform(move || {
                 let render = |pixels: &Decoded| {
-                    let quality = options.encode_quality(&encode_as);
+                    let quality = options.encode_quality(&encode_as, chroma);
                     image::render(
                         pixels,
                         &encode_as,
                         options.target_width(),
                         options.blur,
                         quality,
+                        chroma,
                     )
                 };
                 match decoded {
@@ -280,8 +289,14 @@ impl App {
         }
 
         let mime = options.output_mime(&upstream_mime);
-        let output_id =
-            options.output_id(&source.record.etag, &probe, &mime, mime != upstream_mime);
+        let chroma = self.avif_chroma.resolve(&probe);
+        let output_id = options.output_id(
+            &source.record.etag,
+            &probe,
+            &mime,
+            mime != upstream_mime,
+            chroma,
+        );
         let held = self.responses.lock().unwrap().get(&output_id);
         let output = match held {
             Some(record) => Ok(record),
@@ -292,7 +307,7 @@ impl App {
                 self.encoding
                     .run(&output_id, move || async move {
                         let record = self
-                            .encode(source, probe, options, mime, upstream_mime)
+                            .encode(source, probe, options, mime, upstream_mime, chroma)
                             .await?;
                         self.responses.lock().unwrap().set(&key, record.clone());
                         Ok(record)
