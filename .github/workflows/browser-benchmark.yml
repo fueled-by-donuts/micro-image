@@ -68,37 +68,56 @@ jobs:
             head/package-lock.json
             base/package-lock.json
 
-      - name: Install and build base
-        working-directory: base
+      # The two checkouts share nothing, so they install, build and measure side by
+      # side. A bare `wait` returns 0 whatever the jobs did, so each one is waited
+      # for by pid.
+      - name: Install and build both sides
         run: |
-          npm ci
-          npx turbo run build --filter=@micro-image/docs... --filter=micro-image-cache
-
-      - name: Install and build PR
-        working-directory: head
-        run: |
-          npm ci
-          npx turbo run build --filter=@micro-image/docs... --filter=micro-image-cache
+          build() {
+            set -e
+            cd "$1"
+            npm ci
+            npx turbo run build --filter=@micro-image/docs... --filter=micro-image-cache
+          }
+          build base > "$RUNNER_TEMP/build-base.log" 2>&1 & base=$!
+          build head > "$RUNNER_TEMP/build-head.log" 2>&1 & head=$!
+          status=0
+          wait "$base" || status=1
+          wait "$head" || status=1
+          for side in base head; do
+            echo "::group::$side"
+            cat "$RUNNER_TEMP/build-$side.log"
+            echo "::endgroup::"
+          done
+          exit "$status"
 
       # The Chromium build the PR's playwright-core expects. Both sides run in it.
+      # The harness launches headless, which only needs the headless shell.
       - name: Install Chromium
         working-directory: head/apps/docs
-        run: npx playwright-core install --with-deps chromium
+        run: npx playwright-core install --with-deps --only-shell chromium
 
       # The PR's harness measures both sides, so a change to the harness moves
-      # base and PR together and never reads as a regression.
-      - name: Measure base
+      # base and PR together and never reads as a regression. They run at the same
+      # time on separate ports, which is safe because no timing is gated.
+      - name: Measure both sides
         working-directory: head/apps/docs
         env:
-          BENCH_APP_ROOT: ${{ github.workspace }}/base
-          BENCH_OUT: ${{ runner.temp }}/bench/base
-        run: npm run benchmark
-
-      - name: Measure PR
-        working-directory: head/apps/docs
-        env:
-          BENCH_OUT: ${{ runner.temp }}/bench/head
-        run: npm run benchmark
+          BENCH: ${{ runner.temp }}/bench
+        run: |
+          BENCH_PORT=3300 BENCH_APP_ROOT="$GITHUB_WORKSPACE/base" BENCH_OUT="$BENCH/base" \
+            npm run benchmark > "$RUNNER_TEMP/measure-base.log" 2>&1 & base=$!
+          BENCH_OUT="$BENCH/head" \
+            npm run benchmark > "$RUNNER_TEMP/measure-head.log" 2>&1 & head=$!
+          status=0
+          wait "$base" || status=1
+          wait "$head" || status=1
+          for side in base head; do
+            echo "::group::$side"
+            cat "$RUNNER_TEMP/measure-$side.log"
+            echo "::endgroup::"
+          done
+          exit "$status"
 
       # Doesn't fail here, so the comment still goes out; the last step fails.
       - name: Compare
