@@ -1,0 +1,265 @@
+{
+  "hero": {
+    "format": "jpeg",
+    "jpegChroma": "4:2:0",
+    "width": 2400,
+    "height": 1797,
+    "widths": {
+      "256": {
+        "chromaLoss": 1.3324593044091049,
+        "edgeBlocks": 0.014473684210526316,
+        "ms": 0.546565
+      },
+      "640": {
+        "chromaLoss": 0.8938381309342532,
+        "edgeBlocks": 0.010421025104602511,
+        "ms": 3.024399
+      },
+      "828": {
+        "chromaLoss": 0.7139768980082235,
+        "edgeBlocks": 0.005929562100670095,
+        "ms": 4.792455
+      },
+      "1200": {
+        "chromaLoss": 0.5058105893759425,
+        "edgeBlocks": 0.002564959168522643,
+        "ms": 9.211169
+      },
+      "1920": {
+        "chromaLoss": 0.3788025079875014,
+        "edgeBlocks": 0.0006345618915159944,
+        "ms": 32.057168
+      }
+    }
+  },
+  "kodim01": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 768,
+    "height": 512,
+    "widths": {
+      "256": {
+        "chromaLoss": 1.0423943644091356,
+        "edgeBlocks": 0,
+        "ms": 0.527379
+      },
+      "640": {
+        "chromaLoss": 0.6242664894110147,
+        "edgeBlocks": 0,
+        "ms": 3.272589
+      }
+    }
+  },
+  "kodim05": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 768,
+    "height": 512,
+    "widths": {
+      "256": {
+        "chromaLoss": 1.8229246502293843,
+        "edgeBlocks": 0.023988970588235296,
+        "ms": 0.500669
+      },
+      "640": {
+        "chromaLoss": 0.974885092947299,
+        "edgeBlocks": 0.002244718309859155,
+        "ms": 2.998852
+      }
+    }
+  },
+  "kodim07": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 768,
+    "height": 512,
+    "widths": {
+      "256": {
+        "chromaLoss": 1.1563540114859119,
+        "edgeBlocks": 0.007628676470588235,
+        "ms": 0.501293
+      },
+      "640": {
+        "chromaLoss": 0.6352944048930953,
+        "edgeBlocks": 0.00029342723004694836,
+        "ms": 2.959689
+      }
+    }
+  },
+  "kodim15": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 768,
+    "height": 512,
+    "widths": {
+      "256": {
+        "chromaLoss": 1.1250061837874026,
+        "edgeBlocks": 0.008455882352941176,
+        "ms": 0.513166
+      },
+      "640": {
+        "chromaLoss": 0.7209443931925096,
+        "edgeBlocks": 0.0009976525821596245,
+        "ms": 3.262961
+      }
+    }
+  },
+  "kodim19": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 512,
+    "height": 768,
+    "widths": {
+      "256": {
+        "chromaLoss": 0.7706224136547212,
+        "edgeBlocks": 0.0011393229166666667,
+        "ms": 1.105382
+      }
+    }
+  },
+  "kodim23": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 768,
+    "height": 512,
+    "widths": {
+      "256": {
+        "chromaLoss": 1.2179821437831084,
+        "edgeBlocks": 0.013511029411764706,
+        "ms": 0.487111
+      },
+      "640": {
+        "chromaLoss": 0.6598138187795105,
+        "edgeBlocks": 0.0012177230046948356,
+        "ms": 3.190421
+      }
+    }
+  },
+  "portrait": {
+    "format": "jpeg",
+    "jpegChroma": "4:2:0",
+    "width": 1200,
+    "height": 1600,
+    "widths": {
+      "256": {
+        "chromaLoss": 1.534170953829872,
+        "edgeBlocks": 0.030882352941176472,
+        "ms": 0.846553
+      },
+      "640": {
+        "chromaLoss": 0.7982045324756109,
+        "edgeBlocks": 0.0050762910798122065,
+        "ms": 4.758756
+      },
+      "828": {
+        "chromaLoss": 0.652714960961328,
+        "edgeBlocks": 0.0025073513967653854,
+        "ms": 8.193474
+      },
+      "1200": {
+        "chromaLoss": 0.40353566582165673,
+        "edgeBlocks": 0.0006875,
+        "ms": 14.771744
+      }
+    }
+  },
+  "shot-github-light": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 2000,
+    "height": 1250,
+    "widths": {
+      "256": {
+        "chromaLoss": 0.4184066034940713,
+        "edgeBlocks": 0.0025390625,
+        "ms": 0.314665
+      },
+      "640": {
+        "chromaLoss": 0.29002224754245526,
+        "edgeBlocks": 0.005453125,
+        "ms": 1.657675
+      },
+      "828": {
+        "chromaLoss": 0.27224926719869624,
+        "edgeBlocks": 0.006024658198571242,
+        "ms": 2.739774
+      },
+      "1200": {
+        "chromaLoss": 0.2809655091505058,
+        "edgeBlocks": 0.007631111111111111,
+        "ms": 5.512972
+      },
+      "1920": {
+        "chromaLoss": 0.2533104723341898,
+        "edgeBlocks": 0.006392361111111111,
+        "ms": 14.374472
+      }
+    }
+  },
+  "shot-mdn-dark": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 2000,
+    "height": 1250,
+    "widths": {
+      "256": {
+        "chromaLoss": 0.4642312338230113,
+        "edgeBlocks": 0.00068359375,
+        "ms": 0.31277
+      },
+      "640": {
+        "chromaLoss": 0.23227041174592705,
+        "edgeBlocks": 0.001265625,
+        "ms": 1.696868
+      },
+      "828": {
+        "chromaLoss": 0.23064306477572238,
+        "edgeBlocks": 0.0017626321974148062,
+        "ms": 2.734814
+      },
+      "1200": {
+        "chromaLoss": 0.2057067355302491,
+        "edgeBlocks": 0.0020755555555555557,
+        "ms": 5.645366
+      },
+      "1920": {
+        "chromaLoss": 0.15312352502748774,
+        "edgeBlocks": 0.0019444444444444444,
+        "ms": 14.329289
+      }
+    }
+  },
+  "shot-wiki-light": {
+    "format": "png",
+    "jpegChroma": null,
+    "width": 2000,
+    "height": 1250,
+    "widths": {
+      "256": {
+        "chromaLoss": 0.7296965241784334,
+        "edgeBlocks": 0.00654296875,
+        "ms": 0.334927
+      },
+      "640": {
+        "chromaLoss": 0.528449783387945,
+        "edgeBlocks": 0.010453125,
+        "ms": 1.780165
+      },
+      "828": {
+        "chromaLoss": 0.5140902620592638,
+        "edgeBlocks": 0.012552925596403858,
+        "ms": 2.896588
+      },
+      "1200": {
+        "chromaLoss": 0.4516666496792679,
+        "edgeBlocks": 0.013457777777777779,
+        "ms": 5.913585
+      },
+      "1920": {
+        "chromaLoss": 0.4043162215179628,
+        "edgeBlocks": 0.011911458333333333,
+        "ms": 14.915127
+      }
+    }
+  }
+}
