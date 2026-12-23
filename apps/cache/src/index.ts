@@ -1,10 +1,19 @@
 import "dotenv/config";
+import { createLogStream } from "./log-stream";
 import { buildServer } from "./server";
 
-const fastify = buildServer();
+const fastify = buildServer({ logger: { stream: createLogStream() } });
 
 const host = "RENDER" in process.env ? `0.0.0.0` : `localhost`;
 const port = Number(process.env.PORT) || 4000;
+
+// Finish the open requests and the disk writes, then exit through the path that
+// writes the last log lines. A second signal ends the process at once.
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.once(signal, () => {
+    void fastify.close().finally(() => process.exit(0));
+  });
+}
 
 fastify.listen({ host, port }, (err, address) => {
   if (err) throw err;
