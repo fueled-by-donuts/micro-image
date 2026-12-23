@@ -2,7 +2,7 @@
 
 `apps/cache` in Rust: the same route, the same environment variables, and the same bytes. It links the libvips that sharp installs, so both servers run one image library.
 
-`parity.mjs` sends 1,753 requests to both servers and compares status, content type, `Cache-Control`, `Vary`, `ETag` and body. All of them match.
+`parity.mjs` sends 1,961 requests to both servers and compares status, content type, `Cache-Control`, `Vary`, `ETag` and body. All of them match.
 
 ## Why it exists
 

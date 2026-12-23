@@ -1,6 +1,6 @@
 //! Safe wrappers over shim.c, plus the two header questions the route asks of a source
 //! (apps/cache's is-animated.ts and srgb-profile.ts).
-use crate::scans;
+use crate::{options::Chroma, scans};
 use sha2::{Digest, Sha256};
 use std::{
     borrow::Cow,
@@ -31,6 +31,7 @@ extern "C" {
         is_uchar: *mut c_int,
         sample_size: *mut c_int,
         is_srgb: *mut c_int,
+        subsampled: *mut c_int,
         icc: *mut *mut c_void,
         icc_len: *mut usize,
     ) -> c_int;
@@ -56,6 +57,7 @@ extern "C" {
         target_h: c_int,
         format: c_int,
         quality: c_int,
+        full_chroma: c_int,
         blur: c_double,
         out: *mut *mut c_void,
         out_len: *mut usize,
@@ -109,6 +111,8 @@ pub struct Probe {
     pub height: i32,
     pub frames: i32,
     pub no_op_profile: bool,
+    /// A JPEG that stores chroma below full resolution.
+    pub subsampled_jpeg: bool,
     /// Bytes per channel of a pixel.
     sample_size: i32,
     format: c_int,
@@ -117,7 +121,7 @@ pub struct Probe {
 /// `None` when nothing can decode the bytes.
 pub fn probe(buf: &[u8]) -> Option<Probe> {
     let (mut width, mut height, mut pages, mut format) = (0, 0, 0, 0);
-    let (mut uchar, mut sample_size, mut srgb) = (0, 0, 0);
+    let (mut uchar, mut sample_size, mut srgb, mut subsampled) = (0, 0, 0, 0);
     let mut icc: *mut c_void = std::ptr::null_mut();
     let mut icc_len = 0;
     let failed = unsafe {
@@ -131,6 +135,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
             &mut uchar,
             &mut sample_size,
             &mut srgb,
+            &mut subsampled,
             &mut icc,
             &mut icc_len,
         )
@@ -159,6 +164,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
         height,
         frames,
         no_op_profile,
+        subsampled_jpeg: subsampled == 1,
         sample_size,
         format,
     })
@@ -279,13 +285,14 @@ impl Probe {
     }
 }
 
-/// `quality` is the one the encoder will use; PNG and GIF ignore it.
+/// `quality` is the one the encoder will use; PNG and GIF ignore it. `chroma` is for AVIF.
 pub fn render(
     source: &Decoded,
     mime: &str,
     width: i64,
     blur: Option<i64>,
     quality: i64,
+    chroma: Chroma,
 ) -> Result<Vec<u8>, String> {
     let format = match mime {
         "image/png" => 2,
@@ -303,6 +310,7 @@ pub fn render(
             MAX_HEIGHT as c_int,
             format,
             quality as c_int,
+            (chroma == Chroma::Full) as c_int,
             blur.unwrap_or(0) as c_double,
             &mut out,
             &mut out_len,

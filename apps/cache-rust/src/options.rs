@@ -5,6 +5,8 @@ const LEGACY_BLUR: i64 = 10;
 const MAX_BLUR: i64 = 50;
 const DEFAULT_QUALITY: i64 = 75;
 const AVIF_QUALITY: i64 = 50;
+/// See `avifQuality444` in apps/cache.
+const AVIF_QUALITY_FULL_CHROMA: i64 = 49;
 
 pub const FALLBACK_MIME: &str = "application/octet-stream";
 pub const PASSTHROUGH: &str = "original";
@@ -33,6 +35,54 @@ pub fn is_supported(mime: &str) -> bool {
 
 pub fn is_supported_format(format: &str) -> bool {
     format == PASSTHROUGH || FORMATS.iter().any(|(name, _)| *name == format)
+}
+
+/// How an AVIF stores colour.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Chroma {
+    /// 4:2:0
+    Half,
+    /// 4:4:4
+    Full,
+}
+
+/// `AVIF_CHROMA`. See `AvifChroma` in apps/cache for what each was measured to do.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ChromaMode {
+    Always(Chroma),
+    /// 4:2:0 for a JPEG that has no more than that, 4:4:4 for anything else.
+    Auto,
+}
+
+impl ChromaMode {
+    pub fn parse(value: &str) -> Result<Self, String> {
+        match value {
+            "" | "4:2:0" => Ok(Self::Always(Chroma::Half)),
+            "4:4:4" => Ok(Self::Always(Chroma::Full)),
+            "auto" => Ok(Self::Auto),
+            _ => Err(format!(
+                "AVIF_CHROMA must be 4:2:0, 4:4:4 or auto, got {value:?}"
+            )),
+        }
+    }
+
+    pub fn resolve(self, probe: &Probe) -> Chroma {
+        match self {
+            Self::Always(chroma) => chroma,
+            Self::Auto if probe.subsampled_jpeg => Chroma::Half,
+            Self::Auto => Chroma::Full,
+        }
+    }
+
+    /// What the disk cache's version ends in. Empty by default, so that entries written
+    /// before the setting existed stay valid.
+    pub fn version(self) -> String {
+        match self {
+            Self::Always(Chroma::Half) => String::new(),
+            Self::Always(Chroma::Full) => format!("/4:4:4-q{AVIF_QUALITY_FULL_CHROMA}"),
+            Self::Auto => format!("/auto-q{AVIF_QUALITY_FULL_CHROMA}"),
+        }
+    }
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -97,6 +147,7 @@ impl Options {
         probe: &Probe,
         mime: &str,
         converted: bool,
+        chroma: Chroma,
     ) -> String {
         let (width, height) = (probe.width as i64, probe.height as i64);
         let widest = if height > MAX_HEIGHT {
@@ -106,7 +157,7 @@ impl Options {
         };
         let quality = match mime {
             "image/png" | "image/gif" => None,
-            _ => Some(self.encode_quality(mime)),
+            _ => Some(self.encode_quality(mime, chroma)),
         };
         let id = build_id(
             source_etag,
@@ -126,11 +177,11 @@ impl Options {
         self.width.unwrap_or(MAX_WIDTH)
     }
 
-    pub fn encode_quality(&self, mime: &str) -> i64 {
-        self.quality.unwrap_or(if mime == "image/avif" {
-            AVIF_QUALITY
-        } else {
-            DEFAULT_QUALITY
+    pub fn encode_quality(&self, mime: &str, chroma: Chroma) -> i64 {
+        self.quality.unwrap_or(match (mime, chroma) {
+            ("image/avif", Chroma::Half) => AVIF_QUALITY,
+            ("image/avif", Chroma::Full) => AVIF_QUALITY_FULL_CHROMA,
+            _ => DEFAULT_QUALITY,
         })
     }
 
@@ -292,6 +343,21 @@ mod tests {
             assert_eq!(width(value), expected, "{value}");
         }
         assert_eq!(Options::parse("width=1&width=2").width, None);
+    }
+
+    #[test]
+    fn reads_the_chroma_mode_and_refuses_a_typo() {
+        for (value, version) in [
+            ("", ""),
+            ("4:2:0", ""),
+            ("4:4:4", "/4:4:4-q49"),
+            ("auto", "/auto-q49"),
+        ] {
+            assert_eq!(ChromaMode::parse(value).unwrap().version(), version);
+        }
+        assert!(ChromaMode::parse("444")
+            .unwrap_err()
+            .contains("AVIF_CHROMA"));
     }
 
     #[test]

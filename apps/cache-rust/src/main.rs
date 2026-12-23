@@ -68,6 +68,7 @@ async fn run(cores: f64) -> Result<(), String> {
         decoded_cache_max_bytes: number("DECODED_CACHE_MAX_BYTES", 64.0 * MB, not_negative)
             as usize,
         drop_jpeg_scans: env::var("JPEG_DROP_SCANS").as_deref() != Ok("0"),
+        avif_chroma: options::ChromaMode::parse(&env::var("AVIF_CHROMA").unwrap_or_default())?,
         transforms: number("TRANSFORM_CONCURRENCY", cores, positive_integer) as usize,
         disk: env::var("CACHE_DIR")
             .ok()

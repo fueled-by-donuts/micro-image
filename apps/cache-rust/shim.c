@@ -69,7 +69,8 @@ static VipsImage *open_source(const void *buf, size_t len) {
 
 // What sharp's `metadata()` tells the Node server. -1 when nothing decodes the bytes.
 int shim_probe(const void *buf, size_t len, int *width, int *height, int *pages, int *format,
-               int *is_uchar, int *sample_size, int *is_srgb, void **icc, size_t *icc_len) {
+               int *is_uchar, int *sample_size, int *is_srgb, int *subsampled, void **icc,
+               size_t *icc_len) {
   const char *loader = vips_foreign_find_load_buffer(buf, len);
   VipsImage *im;
   if (!loader || !(im = open_source(buf, len))) return -1;
@@ -80,6 +81,10 @@ int shim_probe(const void *buf, size_t len, int *width, int *height, int *pages,
   *is_uchar = vips_image_get_format(im) == VIPS_FORMAT_UCHAR;
   *sample_size = vips_format_sizeof(vips_image_get_format(im));
   *is_srgb = vips_image_get_interpretation(im) == VIPS_INTERPRETATION_sRGB;
+  const char *chroma;
+  *subsampled = *format == JPEG && vips_image_get_typeof(im, "jpeg-chroma-subsample") &&
+    !vips_image_get_string(im, "jpeg-chroma-subsample", &chroma) &&
+    strncmp(chroma, "4:4:4", 5) != 0;
   *icc = NULL;
   *icc_len = 0;
   if (vips_image_get_typeof(im, VIPS_META_ICC_NAME)) {
@@ -173,7 +178,7 @@ int shim_decode(const void *buf, size_t len, int format, double load_shrink, int
 
 // Resizes, blurs and encodes. Leaves `source` as it was.
 int shim_render(VipsImage *source, int target_w, int target_h, int format, int quality,
-                double blur, void **out, size_t *out_len) {
+                int full_chroma, double blur, void **out, size_t *out_len) {
   VipsImage *im = source;
   VipsImage *t = NULL;
   g_object_ref(im);
@@ -243,7 +248,8 @@ int shim_render(VipsImage *source, int target_w, int target_h, int format, int q
   case AVIF:
     failed = vips_heifsave_buffer(im, out, out_len, "keep", VIPS_FOREIGN_KEEP_NONE, "Q", quality,
       "compression", VIPS_FOREIGN_HEIF_COMPRESSION_AV1, "effort", 3, "bitdepth", 8, "tune", "auto",
-      "subsample_mode", VIPS_FOREIGN_SUBSAMPLE_ON, "lossless", FALSE, NULL);
+      "subsample_mode", full_chroma ? VIPS_FOREIGN_SUBSAMPLE_OFF : VIPS_FOREIGN_SUBSAMPLE_ON,
+      "lossless", FALSE, NULL);
     break;
   default:
     failed = vips_jpegsave_buffer(im, out, out_len, "keep", VIPS_FOREIGN_KEEP_NONE, "Q", quality,

@@ -171,13 +171,14 @@ const get = (port, path, headers = {}) =>
       .on("error", reject);
   });
 
-async function start(command, args, port) {
+async function start(command, args, port, chroma) {
   const env = {
     ...process.env,
     PORT: port,
     RENDER: "1",
     MALLOC_ARENA_MAX: "2",
     TRUSTED_ORIGINS: at,
+    AVIF_CHROMA: chroma,
     UPSTREAM_MAX_BYTES: String(files["photo.jpg"] ? 4_000_000 : 2_900_000),
   };
   const child = spawn(command, args, { env, stdio: ["ignore", "ignore", "inherit"] });
@@ -187,9 +188,6 @@ async function start(command, args, port) {
   }
   throw new Error(`${command} did not start`);
 }
-
-const node = await start("node", [`${here}../cache/dist/index.js`], 4711);
-const rust = await start(binary, [], 4712);
 
 const cases = [];
 const source = (name) => `image=${encodeURIComponent(`${at}/${name}`)}`;
@@ -261,28 +259,42 @@ const digest = ({ status, headers, body }) =>
     createHash("sha1").update(body).digest("hex"),
   ].join(" | ");
 
+let compares = 0;
 let different = 0;
-for (const [query, headers] of cases) {
-  const path = `/cache?${query}`;
-  const answers = [];
-  for (const port of [4711, 4712]) {
-    const first = await get(port, path, headers);
-    const again = await get(port, path, headers);
-    const tag = first.headers.etag;
-    const fresh = tag && (await get(port, path, { ...headers, "if-none-match": tag }));
-    answers.push([digest(first), digest(again), fresh && digest(fresh)].join("\n   "));
+async function compare(chroma, cases) {
+  const node = await start("node", [`${here}../cache/dist/index.js`], 4711, chroma);
+  const rust = await start(binary, [], 4712, chroma);
+  for (const [query, headers] of cases) {
+    const path = `/cache?${query}`;
+    const answers = [];
+    for (const port of [4711, 4712]) {
+      const first = await get(port, path, headers);
+      const again = await get(port, path, headers);
+      const tag = first.headers.etag;
+      const fresh = tag && (await get(port, path, { ...headers, "if-none-match": tag }));
+      answers.push([digest(first), digest(again), fresh && digest(fresh)].join("\n   "));
+    }
+    compares++;
+    if (answers[0] !== answers[1]) {
+      different++;
+      console.log(`DIFF ${chroma} ${decodeURIComponent(query)} ${JSON.stringify(headers ?? {})}`);
+      console.log(` node ${answers[0]}\n rust ${answers[1]}`);
+    }
   }
-  if (answers[0] !== answers[1]) {
-    different++;
-    console.log(`DIFF ${decodeURIComponent(query)} ${JSON.stringify(headers ?? {})}`);
-    console.log(` node ${answers[0]}\n rust ${answers[1]}`);
-  }
+  node.kill();
+  rust.kill();
+  await Promise.all([rust, node].map((child) => child.exitCode ?? once(child, "exit")));
 }
-console.log(`${cases.length} cases, ${different} different`);
 
-node.kill();
-rust.kill();
-await Promise.all([once(rust, "exit"), node.exitCode ?? once(node, "exit")]);
+await compare("4:2:0", cases);
+const avif = Object.keys(files).flatMap((name) => [
+  [`${source(name)}&width=300&format=avif`],
+  [`${source(name)}&width=101&format=avif&quality=50`],
+]);
+await compare("auto", avif);
+await compare("4:4:4", avif);
+console.log(`${compares} cases, ${different} different`);
+
 origin.close();
 origin.closeAllConnections();
 agent.destroy();
