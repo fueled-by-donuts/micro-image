@@ -43,6 +43,7 @@ pub struct Config {
     pub cache_max_bytes: usize,
     pub source_cache_max_bytes: usize,
     pub decoded_cache_max_bytes: usize,
+    pub drop_jpeg_scans: bool,
     pub transforms: usize,
     pub disk: Option<(PathBuf, u64)>,
 }
@@ -75,6 +76,7 @@ type Fallible<T, E> = Result<T, Arc<E>>;
 
 pub struct App {
     upstream: Upstream,
+    drop_jpeg_scans: bool,
     slots: Semaphore,
     responses: Mutex<ByteLru<Record>>,
     sources: Mutex<ByteLru<Arc<Source>>>,
@@ -105,6 +107,7 @@ impl App {
                 config.upstream_timeout,
                 config.upstream_max_bytes,
             )?,
+            drop_jpeg_scans: config.drop_jpeg_scans,
             slots: Semaphore::new(config.transforms),
             responses: Mutex::new(ByteLru::new(config.cache_max_bytes)),
             sources: Mutex::new(ByteLru::new(config.source_cache_max_bytes)),
@@ -175,9 +178,13 @@ impl App {
         let store_as = key.clone();
         self.decoding
             .run(&key, move || async move {
+                let drop_scans = self.drop_jpeg_scans;
                 let decoded = self
-                    // SAFETY: decoded into memory, so the result does not borrow `body`
-                    .transform(move || unsafe { probe.decode(&body, load_shrink, true) })
+                    .transform(move || {
+                        let input = probe.input(&body, load_shrink, drop_scans);
+                        // SAFETY: decoded into memory, so the result does not borrow `input`
+                        unsafe { probe.decode(&input, load_shrink, true) }
+                    })
                     .await
                     .map(Arc::new)
                     .map_err(Arc::new)?;
@@ -200,6 +207,7 @@ impl App {
         let decoded = self.decoded(&source, probe, load_shrink).await?;
         let body = source.record.body.clone();
         let encode_as = mime.clone();
+        let drop_scans = self.drop_jpeg_scans;
         let encoded = self
             .transform(move || {
                 let render = |pixels: &Decoded| {
@@ -214,8 +222,12 @@ impl App {
                 };
                 match decoded {
                     Some(pixels) => render(&pixels),
-                    // SAFETY: `body` lives until this closure returns, after the pixels
-                    None => render(&unsafe { probe.decode(&body, load_shrink, false) }?),
+                    None => {
+                        let input = probe.input(&body, load_shrink, drop_scans);
+                        // SAFETY: `input` is declared first, so it outlives the pixels
+                        let pixels = unsafe { probe.decode(&input, load_shrink, false) }?;
+                        render(&pixels)
+                    }
                 }
             })
             .await

@@ -47,6 +47,11 @@ const chunk = (type, data) => {
 };
 
 const jpeg = await pixels(1500, 1100, 3).jpeg({ quality: 88 }).toBuffer();
+const progressive444 = await pixels(2000, 1300, 3)
+  .jpeg({ progressive: true, chromaSubsampling: "4:4:4" })
+  .toBuffer();
+const damaged = Buffer.from(progressive444);
+damaged.fill(0x5a, damaged.length - 4000, damaged.length - 3000);
 const png = await pixels(640, 480, 3).png().toBuffer();
 const svg = Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><circle cx="9" cy="9" r="8"/></svg>'
@@ -64,6 +69,17 @@ const files = {
     "image/jpeg",
     await pixels(2900, 1700, 3).jpeg({ quality: 80, progressive: true }).toBuffer(),
   ],
+  "progressive-444.jpg": ["image/jpeg", progressive444],
+  "progressive-grey.jpg": [
+    "image/jpeg",
+    await pixels(1999, 1001, 3).greyscale().jpeg({ progressive: true }).toBuffer(),
+  ],
+  "progressive-cut.jpg": [
+    "image/jpeg",
+    progressive444.subarray(0, Math.floor(progressive444.length * 0.8)),
+  ],
+  // valid markers, damaged data inside a luma scan
+  "progressive-damaged.jpg": ["image/jpeg", damaged],
   "444.jpg": [
     "image/jpg",
     await pixels(801, 599, 3).jpeg({ chromaSubsampling: "4:4:4" }).toBuffer(),

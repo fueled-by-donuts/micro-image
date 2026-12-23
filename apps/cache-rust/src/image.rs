@@ -1,7 +1,11 @@
 //! Safe wrappers over shim.c, plus the two header questions the route asks of a source
 //! (apps/cache's is-animated.ts and srgb-profile.ts).
+use crate::scans;
 use sha2::{Digest, Sha256};
-use std::ffi::{c_char, c_double, c_int, c_void, CStr};
+use std::{
+    borrow::Cow,
+    ffi::{c_char, c_double, c_int, c_void, CStr},
+};
 
 #[repr(C)]
 struct VipsImage {
@@ -231,6 +235,15 @@ impl Probe {
     pub fn decoded_estimate(&self, load_shrink: f64) -> usize {
         let side = |length: i32| (length as f64 / load_shrink).ceil() as usize;
         side(self.width) * side(self.height) * 4
+    }
+
+    /// What to decode: `buf`, without the JPEG scans that this load shrink ignores.
+    pub fn input<'a>(&self, buf: &'a [u8], load_shrink: f64, drop_scans: bool) -> Cow<'a, [u8]> {
+        let ignores_scans = drop_scans && self.format == FORMAT_JPEG && load_shrink == 8.0;
+        match ignores_scans.then(|| scans::drop_unused(buf)).flatten() {
+            Some(smaller) => Cow::Owned(smaller),
+            None => Cow::Borrowed(buf),
+        }
     }
 
     /// `in_memory` as in shim.c: without it the result borrows `buf` and renders once.
