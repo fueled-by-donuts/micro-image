@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
+  aliasBytes,
   buildId,
+  buildOutputId,
   fromCache,
   toCache,
   clearCache,
@@ -54,6 +56,37 @@ describe("buildId", () => {
     expect(buildId(URL, { width: 100 })).not.toBe(
       buildId("https://example.com/dog.jpg", { width: 100 })
     );
+  });
+});
+
+describe("buildOutputId", () => {
+  const output = {
+    sourceWidth: 800,
+    sourceHeight: 600,
+    maxHeight: 4096,
+    mime: "image/jpeg",
+    quality: 75,
+    width: 400,
+  };
+  const id = (over: Partial<typeof output> & { blur?: number }) =>
+    buildOutputId("source", { ...output, ...over });
+
+  it("collapses every width at or past the source's own", () => {
+    expect(id({ width: 800 })).toBe(id({ width: 1900 }));
+    expect(id({ width: 799 })).not.toBe(id({ width: 800 }));
+  });
+
+  it("collapses widths a tall source's height cap makes irrelevant", () => {
+    const tall = { sourceWidth: 1000, sourceHeight: 8192 };
+
+    expect(id({ ...tall, width: 500 })).toBe(id({ ...tall, width: 1000 }));
+    expect(id({ ...tall, width: 499 })).not.toBe(id({ ...tall, width: 500 }));
+  });
+
+  it("keeps apart whatever changes the bytes", () => {
+    const ids = [id({}), id({ quality: 30 }), id({ mime: "image/webp" }), id({ blur: 5 })];
+
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 
@@ -139,6 +172,47 @@ describe("byte budget and eviction", () => {
 
     expect(cacheSize()).toBe(1);
     expect(cacheBytes()).toBe(100);
+  });
+
+  it("charges a buffer held under several ids once, plus a little per alias", () => {
+    setCacheMaxBytes(1_000_000);
+    const shared = record(10_000);
+    toCache("a", shared);
+    toCache("b", shared);
+    toCache("c", shared);
+
+    expect(cacheBytes()).toBe(10_000 + 2 * aliasBytes);
+  });
+
+  it("gives back every byte as aliases are replaced, whichever goes first", () => {
+    setCacheMaxBytes(1_000_000);
+    const shared = record(10_000);
+    toCache("a", shared);
+    toCache("b", shared);
+    toCache("a", record(1));
+    expect(cacheBytes()).toBe(10_000 + 1);
+    toCache("b", record(1));
+    expect(cacheBytes()).toBe(2);
+  });
+
+  it("stays in budget when evicting makes a new alias pay for its bytes", () => {
+    setCacheMaxBytes(1_000);
+    const shared = record(600);
+    toCache("a", shared);
+    toCache("b", shared);
+
+    expect(cacheBytes()).toBeLessThanOrEqual(1_000);
+    expect(fromCache("b")).toBeDefined();
+  });
+
+  it("does not let aliases of one small buffer grow without limit", () => {
+    setCacheMaxBytes(10_000);
+    const shared = record(1);
+    for (let i = 0; i < 1_000; i++) {
+      toCache(`id-${i}`, shared);
+    }
+
+    expect(cacheSize()).toBeLessThanOrEqual(10_000 / aliasBytes + 1);
   });
 
   it("defaults to a documented budget when unconfigured", () => {

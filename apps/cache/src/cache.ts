@@ -4,6 +4,13 @@ export interface CacheRecord {
 }
 
 /**
+ * What an entry is charged when its buffer is already held under another id: a
+ * rough size for the key and the bookkeeping. Free aliases would let one small
+ * image mint entries without limit, one per width and quality.
+ */
+export const aliasBytes = 512;
+
+/**
  * A byte-bounded LRU.
  *
  * Insertion order is the recency order: the first key is the least recently
@@ -16,6 +23,13 @@ export interface CacheRecord {
  */
 class ByteLru {
   private readonly entries = new Map<string, CacheRecord>();
+
+  /**
+   * How many entries hold each buffer. Several ids can share one: every width
+   * past the source's own produces the same bytes, and an animation is relayed
+   * whole for every variant. The memory exists once, so it is charged once.
+   */
+  private readonly holders = new Map<Buffer, number>();
 
   /** Running total, so the budget check does not walk the whole map per write. */
   heldBytes = 0;
@@ -50,32 +64,53 @@ class ByteLru {
     }
 
     // replacing an existing id releases whatever it held
-    const previous = this.entries.get(id);
-    if (previous) {
-      this.heldBytes -= previous.buffer.byteLength;
-      this.entries.delete(id);
-    }
+    this.delete(id);
 
-    // evict least-recently-used until the new record fits
-    while (this.heldBytes + size > this.maxBytes) {
+    // Evict least-recently-used until the new record fits. The cost is read
+    // again each time, because evicting the buffer's last other holder turns
+    // this entry from an alias into the one that pays for the bytes.
+    while (this.heldBytes + this.costOf(record.buffer) > this.maxBytes) {
       const oldest = this.entries.keys().next();
       if (oldest.done) {
         break;
       }
-      const evicted = this.entries.get(oldest.value)!;
-      this.heldBytes -= evicted.buffer.byteLength;
-      this.entries.delete(oldest.value);
+      this.delete(oldest.value);
     }
 
+    this.heldBytes += this.costOf(record.buffer);
+    this.holders.set(record.buffer, (this.holders.get(record.buffer) ?? 0) + 1);
     this.entries.set(id, {
       contentType: record.contentType,
       buffer: record.buffer,
     });
-    this.heldBytes += size;
+  }
+
+  /** What one more entry holding `buffer` adds to the total. */
+  private costOf(buffer: Buffer): number {
+    return this.holders.has(buffer) ? aliasBytes : buffer.byteLength;
+  }
+
+  private delete(id: string): void {
+    const record = this.entries.get(id);
+    if (!record) {
+      return;
+    }
+
+    this.entries.delete(id);
+
+    const holders = this.holders.get(record.buffer)!;
+    if (holders === 1) {
+      this.holders.delete(record.buffer);
+    } else {
+      this.holders.set(record.buffer, holders - 1);
+    }
+    // read after the release, so an entry gives back exactly what it was charged
+    this.heldBytes -= this.costOf(record.buffer);
   }
 
   clear(): void {
     this.entries.clear();
+    this.holders.clear();
     this.heldBytes = 0;
   }
 
@@ -148,6 +183,46 @@ export function buildId(url: string, options: CacheKeyOptions = {}): string {
     .map(([key, value]) => `${key}-${value}`);
 
   return parts.length > 0 ? `${url}__${parts.join("__")}` : url;
+}
+
+/** What the source and the encoder make of a request, once both are known. */
+export interface OutputOptions {
+  sourceWidth: number;
+  sourceHeight: number;
+  /** The tallest output the proxy produces. */
+  maxHeight: number;
+  /** The mime being encoded to. */
+  mime: string;
+  /** The quality the encoder will really use, or undefined when it ignores one. */
+  quality: number | undefined;
+  /** The requested width, or the proxy's cap when the request named none. */
+  width: number;
+  blur?: number;
+}
+
+/**
+ * Cache id for the bytes a transform produces, rather than for the request.
+ *
+ * `buildId` only sees the query, so it keeps apart requests that turn out the
+ * same: nothing is enlarged, so on an 800px source every width from 800 to 1900
+ * is one output, and PNG ignores `quality`. This id is built once the source's
+ * size is known and collapses them, so the encode runs once.
+ *
+ * The width that stops mattering is the source's own, or less when the height
+ * cap is what bounds a tall source.
+ */
+export function buildOutputId(source: string, output: OutputOptions): string {
+  const widest =
+    output.sourceHeight > output.maxHeight
+      ? Math.ceil((output.sourceWidth * output.maxHeight) / output.sourceHeight)
+      : output.sourceWidth;
+
+  return buildId(source, {
+    width: Math.min(output.width, widest),
+    quality: output.quality,
+    format: output.mime,
+    blur: output.blur,
+  });
 }
 
 export function fromCache(id: string): CacheRecord | undefined {
