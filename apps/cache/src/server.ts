@@ -166,6 +166,8 @@ export interface CompressOptions {
    * it to sharp (`dropUnusedScans`). The pixels are identical either way.
    */
   dropJpegScans?: boolean;
+  /** AVIF chroma layout, already resolved for this source. Default `avifChromaSubsampling`. */
+  avifChroma?: "4:2:0" | "4:4:4";
 }
 
 export const gifMime = "image/gif";
@@ -338,21 +340,71 @@ export const avifEffort = 3;
  * (red text on a flat ground) are where 4:2:0 would show, and the fixture has
  * none.
  */
-export const avifChromaSubsampling = "4:2:0";
+export const avifChromaSubsampling: "4:2:0" | "4:4:4" = "4:2:0";
+
+/**
+ * Which AVIF chroma layout to encode, from `AVIF_CHROMA`. Unset is "4:2:0", so the
+ * output is unchanged unless an operator opts in.
+ *
+ * - "4:2:0": every AVIF at 4:2:0, quality 50.
+ * - "4:4:4": every AVIF at 4:4:4, quality 49.
+ * - "auto": 4:2:0 when the source is a JPEG that already stores chroma at half
+ *   resolution, 4:4:4 otherwise (PNG, WebP, 4:4:4 JPEG).
+ *
+ * Measured in `docs/research/2026-12-23-avif-text-chroma/`, linux-x64, effort 3,
+ * against 4:2:0 at equal SSIMULACRA2. 4:4:4 needs 0.98-0.99x the bytes on photos
+ * (worst 1.02x) and 0.95x on text and UI screenshots. 4:2:0 cannot reach
+ * next/image's score on the text diagram at 640, 828 and 1920w even at quality
+ * 100; 4:4:4 reaches it everywhere. The cost is encode CPU (see the note).
+ */
+export type AvifChroma = "4:2:0" | "4:4:4" | "auto";
+
+export function parseAvifChroma(value: string | undefined): AvifChroma {
+  if (value === undefined || value === "") {
+    return "4:2:0";
+  }
+
+  if (value === "4:2:0" || value === "4:4:4" || value === "auto") {
+    return value;
+  }
+
+  throw new Error(`AVIF_CHROMA must be 4:2:0, 4:4:4 or auto, got ${JSON.stringify(value)}`);
+}
+
+/** The layout one encode uses: `mode` resolved against what the source is. */
+export function avifChromaFor(mode: AvifChroma, subsampledSource: boolean): "4:2:0" | "4:4:4" {
+  if (mode === "auto") {
+    // A 4:2:0 JPEG has no full-resolution chroma left to keep.
+    return subsampledSource ? "4:2:0" : "4:4:4";
+  }
+
+  return mode;
+}
+
+/**
+ * The 4:4:4 default sits one step below 4:2:0's. At quality 49, 4:4:4 matches
+ * 4:2:0 quality 50's SSIMULACRA2 on photos within 0.6 points at 0.97-0.98x the
+ * bytes, and scores about 1 point higher on text and UI images.
+ */
+export const avifQuality444 = 49;
 
 /**
  * The quality the encoder will really use: its own default when the request
  * named none, and undefined for a format that ignores quality. `imageFromMime`
  * encodes with it and the output id is built from it, so the two agree.
  */
-export function effectiveQuality(mime: string, quality?: number): number | undefined {
+export function effectiveQuality(
+  mime: string,
+  quality?: number,
+  chroma: "4:2:0" | "4:4:4" = avifChromaSubsampling
+): number | undefined {
   switch (mime) {
     case "image/png":
     case gifMime:
       return undefined;
     case "image/avif":
       // An explicit ?quality= still wins: the default is a default, not a cap.
-      return quality ?? avifQuality;
+      return quality ?? (chroma === "4:4:4" ? avifQuality444 : avifQuality);
     default:
       return quality ?? defaultQuality;
   }
@@ -362,21 +414,33 @@ export function effectiveQuality(mime: string, quality?: number): number | undef
  * Names everything outside the request that decides the output bytes. A disk
  * entry written under another value is not read. Raise the leading number when
  * `compress` changes in a way none of the others shows.
+ *
+ * The default chroma mode yields the same string as before `AVIF_CHROMA`
+ * existed, so turning nothing on keeps every disk entry.
  */
-export const pipelineVersion = [
-  1,
-  sharp.versions.sharp,
-  sharp.versions.vips,
-  sharp.versions.aom,
-  overrideIdentity(process.env.LIBVIPS_PATH),
-  defaultQuality,
-  avifQuality,
-  avifEffort,
-  avifChromaSubsampling,
-].join("/");
+export function pipelineVersionFor(chroma: AvifChroma): string {
+  return [
+    1,
+    sharp.versions.sharp,
+    sharp.versions.vips,
+    sharp.versions.aom,
+    overrideIdentity(process.env.LIBVIPS_PATH),
+    defaultQuality,
+    avifQuality,
+    avifEffort,
+    chroma === "4:2:0" ? avifChromaSubsampling : `${chroma}-q${avifQuality444}`,
+  ].join("/");
+}
 
-export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: number): sharp.Sharp {
-  const encodeQuality = effectiveQuality(mime ?? "image/jpeg", quality);
+export const pipelineVersion = pipelineVersionFor("4:2:0");
+
+export function imageFromMime(
+  image: sharp.Sharp,
+  mime?: string,
+  quality?: number,
+  chroma: "4:2:0" | "4:4:4" = avifChromaSubsampling
+): sharp.Sharp {
+  const encodeQuality = effectiveQuality(mime ?? "image/jpeg", quality, chroma);
 
   switch (mime) {
     case "image/png":
@@ -394,7 +458,7 @@ export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: numbe
       return image.avif({
         quality: encodeQuality,
         effort: avifEffort,
-        chromaSubsampling: avifChromaSubsampling,
+        chromaSubsampling: chroma,
       });
     case "image/gif":
       return image.gif();
@@ -427,7 +491,7 @@ export function compress(buffer: Buffer, options: CompressOptions): Promise<Buff
     sharpImage = sharpImage.blur(options.blur);
   }
 
-  const image = imageFromMime(sharpImage, options.contentType, options.quality);
+  const image = imageFromMime(sharpImage, options.contentType, options.quality, options.avifChroma);
 
   return image.toBuffer();
 }
@@ -472,6 +536,8 @@ export interface BuildServerOptions {
   diskCache?: DiskCacheOptions | false;
   /** See `CompressOptions.dropJpegScans`. On unless `JPEG_DROP_SCANS=0`. */
   dropJpegScans?: boolean;
+  /** See `AvifChroma`. Overrides `AVIF_CHROMA`. */
+  avifChroma?: AvifChroma;
 }
 
 /**
@@ -503,6 +569,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   // time-slicing more transforms than there are cores. See `createLimit`.
   const transform = createLimit(options.transformConcurrency ?? transformConcurrency());
   const dropJpegScans = options.dropJpegScans ?? process.env.JPEG_DROP_SCANS !== "0";
+  const avifChromaMode = options.avifChroma ?? parseAvifChroma(process.env.AVIF_CHROMA);
 
   // Off unless a directory is configured: a container's own disk may not outlive
   // it, and filling it uninvited would be worse than a cold start.
@@ -515,7 +582,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         }
       : false);
   const disk = diskOptions
-    ? createDiskCache({ ...diskOptions, version: pipelineVersion })
+    ? createDiskCache({ ...diskOptions, version: pipelineVersionFor(avifChromaMode) })
     : undefined;
 
   // a write still in flight at shutdown lands before the process goes
@@ -683,6 +750,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         }
 
         const outputMime = resolveOutputMime(resolved.format, upstreamContentType);
+        const avifChroma = avifChromaFor(avifChromaMode, probed.subsampledJpeg);
 
         const encode = async (): Promise<CacheRecord> => {
           const compressedBuffer = await transform(() =>
@@ -693,6 +761,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
               quality: resolved.quality,
               noOpProfile: probed.noOpProfile,
               dropJpegScans,
+              avifChroma,
             })
           );
 
@@ -728,7 +797,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
               maxHeight,
               mime: outputMime,
               converted: outputMime !== upstreamContentType,
-              quality: effectiveQuality(outputMime, resolved.quality),
+              quality: effectiveQuality(outputMime, resolved.quality, avifChroma),
               width: resolved.width ?? maxWidth,
               blur: resolved.blur,
             })}`;

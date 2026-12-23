@@ -102,6 +102,11 @@ Two more trade nothing visible for CPU. Both are measured in
 - `LIBVIPS_PATH` is the absolute path of a libvips built by `apps/cache/libvips`. `npm start`
   preloads it in place of sharp's own, and the proxy refuses to boot if that did not happen.
 
+`AVIF_CHROMA` picks the AVIF chroma layout: `4:2:0` (the default), `4:4:4` at quality 49, or
+`auto`, which keeps 4:2:0 for a JPEG source that is already 4:2:0 and uses 4:4:4 otherwise. A
+4:4:4 encode costs 1.12× the CPU, and buys text and UI images that 4:2:0 cannot match at any
+quality. Measured in `docs/research/2026-12-23-avif-text-chroma/`.
+
 ## Deployment
 
 `render.yaml` defines three services: the cache proxy (node), the docs site (node), and
