@@ -1,0 +1,188 @@
+import { hash, randomUUID } from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+import type { CacheRecord } from "./cache";
+
+export interface DiskCacheOptions {
+  dir: string;
+  maxBytes: number;
+}
+
+/**
+ * Entries expire after the 30 days `Cache-Control` promises clients. The memory
+ * cache empties at every restart, which is when a source changed in place gets
+ * picked up; a disk that outlives restarts needs its own limit.
+ */
+export const DISK_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+const extension = ".img";
+
+interface Header {
+  id: string;
+  version: string;
+  contentType: string;
+  /** SHA-1 of the body, so a damaged file reads as a miss. */
+  sha1: string;
+}
+
+/**
+ * Responses on disk, so a restart or an eviction from memory costs a file read
+ * instead of a download, a decode and an encode.
+ *
+ * One file per id: a 4-byte header length, a JSON header, the body. Files are
+ * written under a temporary name and renamed, so a reader never sees half of
+ * one, and two processes can share a directory. Every failure is a miss: a full
+ * or read-only disk slows the proxy down and never fails a request.
+ */
+export function createDiskCache({
+  dir,
+  maxBytes,
+  version,
+}: DiskCacheOptions & { version: string }) {
+  /** File name to size, least recently used first. */
+  const files = new Map<string, number>();
+  let heldBytes = 0;
+
+  const forget = (name: string) => {
+    heldBytes -= files.get(name) ?? 0;
+    files.delete(name);
+  };
+
+  const remove = async (name: string) => {
+    forget(name);
+    await fs.rm(path.join(dir, name), { force: true }).catch(() => {});
+  };
+
+  const remember = async (name: string, size: number) => {
+    forget(name);
+    files.set(name, size);
+    heldBytes += size;
+
+    while (heldBytes > maxBytes) {
+      const oldest = files.keys().next();
+      if (oldest.done) {
+        break;
+      }
+      await remove(oldest.value);
+    }
+  };
+
+  /** Counts what an earlier process left, oldest first, without delaying the boot. */
+  const ready = (async () => {
+    await fs.mkdir(dir, { recursive: true });
+    const found: { name: string; size: number; writtenAt: number }[] = [];
+
+    for (const name of await fs.readdir(dir)) {
+      if (!name.endsWith(extension)) {
+        continue;
+      }
+      const stat = await fs.stat(path.join(dir, name)).catch(() => undefined);
+      if (stat) {
+        found.push({ name, size: stat.size, writtenAt: stat.mtimeMs });
+      }
+    }
+
+    found.sort((left, right) => left.writtenAt - right.writtenAt);
+    for (const { name, size } of found) {
+      await remember(name, size);
+    }
+  })().catch(() => {});
+
+  const nameFor = (id: string) => hash("sha256", `${version}\n${id}`) + extension;
+
+  /** Writes in flight, so tests and a clean shutdown can wait for them. */
+  const writes = new Set<Promise<void>>();
+
+  return {
+    async get(id: string): Promise<CacheRecord | undefined> {
+      const name = nameFor(id);
+
+      try {
+        const file = await fs.open(path.join(dir, name));
+        let stat;
+        let bytes;
+
+        try {
+          stat = await file.stat();
+          bytes = await file.readFile();
+        } finally {
+          await file.close();
+        }
+
+        const bodyAt = 4 + bytes.readUInt32BE(0);
+        const header = JSON.parse(bytes.toString("utf8", 4, bodyAt)) as Header;
+        // its own allocation, so the memory cache's byte count stays exact
+        const buffer = Buffer.from(bytes.subarray(bodyAt));
+
+        if (
+          Date.now() - stat.mtimeMs > DISK_MAX_AGE_MS ||
+          header.id !== id ||
+          header.version !== version ||
+          header.sha1 !== hash("sha1", buffer)
+        ) {
+          await remove(name);
+          return undefined;
+        }
+
+        // a read counts as a use
+        const size = files.get(name);
+        if (size !== undefined) {
+          files.delete(name);
+          files.set(name, size);
+        }
+
+        return { contentType: header.contentType, buffer };
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          await remove(name);
+        }
+        return undefined;
+      }
+    },
+
+    /** Returns at once; the response does not wait for the disk. */
+    set(id: string, record: CacheRecord): void {
+      const header = Buffer.from(
+        JSON.stringify({
+          id,
+          version,
+          contentType: record.contentType,
+          sha1: hash("sha1", record.buffer),
+        } satisfies Header)
+      );
+      const size = 4 + header.byteLength + record.buffer.byteLength;
+
+      if (size > maxBytes) {
+        return;
+      }
+
+      const length = Buffer.alloc(4);
+      length.writeUInt32BE(header.byteLength);
+
+      const write = (async () => {
+        await ready;
+        const name = nameFor(id);
+        const temporary = path.join(dir, `${name}.${randomUUID()}.tmp`);
+
+        try {
+          await fs.writeFile(temporary, [length, header, record.buffer]);
+          await fs.rename(temporary, path.join(dir, name));
+          await remember(name, size);
+        } catch {
+          await fs.rm(temporary, { force: true }).catch(() => {});
+        }
+      })();
+
+      writes.add(write);
+      void write.finally(() => writes.delete(write));
+    },
+
+    /** Resolves once the directory is counted and every write so far has landed. */
+    async settled(): Promise<void> {
+      await ready;
+      await Promise.all(writes);
+    },
+
+    heldBytes: () => heldBytes,
+  };
+}
