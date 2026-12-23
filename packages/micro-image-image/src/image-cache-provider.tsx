@@ -33,17 +33,18 @@ type ImageCacheProviderProps = Partial<IImageCacheProviderConfig> & {
 };
 
 export function ImageCacheProvider(config: ImageCacheProviderProps) {
-  return (
-    <ImageCacheContext.Provider
-      value={{
-        provider: config.provider || defaultConfig.provider,
-        cacheProxyUrl: config.cacheProxyUrl || defaultConfig.cacheProxyUrl,
-        defaultGeneratorOptions: config.defaultGeneratorOptions,
-      }}
-    >
-      {config.children}
-    </ImageCacheContext.Provider>
+  const provider = config.provider || defaultConfig.provider;
+  const cacheProxyUrl = config.cacheProxyUrl || defaultConfig.cacheProxyUrl;
+  const { format, quality, blur } = config.defaultGeneratorOptions ?? {};
+
+  // A new value re-renders every image below, so it changes only when an option
+  // does, not when the parent re-renders or writes the options inline.
+  const value = React.useMemo(
+    () => ({ provider, cacheProxyUrl, defaultGeneratorOptions: { format, quality, blur } }),
+    [provider, cacheProxyUrl, format, quality, blur]
   );
+
+  return <ImageCacheContext.Provider value={value}>{config.children}</ImageCacheContext.Provider>;
 }
 
 function getUrlFunctions(provider: SupportedProviders) {

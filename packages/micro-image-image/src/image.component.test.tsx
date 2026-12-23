@@ -24,6 +24,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -333,6 +334,77 @@ describe("Image — first paint", () => {
     const { img } = renderImage({ loading: "eager", sizes: "(max-width: 40em) 100vw, 40em" });
 
     expect(img()!.getAttribute("sizes")).toBe("(max-width: 40em) 100vw, 40em");
+  });
+});
+
+describe("Image — renders", () => {
+  /** Every url an image builds goes through this once per source, so calls count the url work. */
+  const encodeSpy = () => vi.spyOn(globalThis, "encodeURIComponent");
+  const eagerMicro = {
+    src: SRC,
+    width: 800,
+    height: 600,
+    placeholder: "data:image/webp;base64,AA",
+  };
+
+  it("builds no url when a parent re-renders with equal inline options", () => {
+    const image = () => (
+      <Image src={SRC} width={800} height={600} alt="a cat" generatorOptions={{ quality: 60 }} />
+    );
+    const { rerender, container } = render(image());
+    const before = container.innerHTML;
+    const encode = encodeSpy();
+
+    rerender(image());
+
+    expect(encode).not.toHaveBeenCalled();
+    expect(container.innerHTML).toBe(before);
+  });
+
+  it.each([
+    [{ quality: 70 }, "quality=70"],
+    [{ format: "webp" }, "format=webp"],
+    [{ blur: 9 }, "blur=9"],
+  ])("rebuilds the srcset when generatorOptions becomes %o", (generatorOptions, expected) => {
+    const { img, rerender } = renderImage();
+    expect(img()!.srcset).not.toContain(expected);
+
+    rerender(
+      <Image src={SRC} width={800} height={600} alt="a cat" generatorOptions={generatorOptions} />
+    );
+
+    expect(img()!.srcset).toContain(expected);
+  });
+
+  it("does not render again when a lazy image loads", () => {
+    const onRender = vi.fn();
+    const { container } = render(
+      <React.Profiler id="image" onRender={onRender}>
+        <Image src={SRC} width={800} height={600} alt="a cat" />
+      </React.Profiler>
+    );
+
+    act(() => fireEvent.load(container.querySelector("img")!));
+
+    expect(onRender).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no placeholder behind an image that loaded while it was lazy", () => {
+    const { container, rerender } = render(<Image _micro={eagerMicro} />);
+    act(() => fireEvent.load(container.querySelector("img")!));
+
+    rerender(<Image _micro={eagerMicro} loading="eager" />);
+
+    expect(container.querySelector("img")!.parentElement!.style.backgroundImage).toBe("");
+  });
+
+  it("builds no placeholder url for a measured image, which never shows one", () => {
+    const encode = encodeSpy();
+
+    renderImage({ loading: "eager" });
+
+    // the srcset's, for the noscript copy and the measured image
+    expect(encode.mock.calls.filter(([value]) => value === SRC)).toHaveLength(1);
   });
 });
 
