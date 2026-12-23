@@ -36,7 +36,7 @@ export function transformUnshadowed(
   // Babel would have to pick another name, or see through an escape in one.
   if (code.includes("_micro") || code.includes("\\u")) return undefined;
   // ESTree parsers leave JSX entities undecoded, and may not count a BOM in offsets.
-  if (quotedEntity.test(code) || code.startsWith("﻿")) return undefined;
+  if (quotedEntity.test(code) || code.startsWith("\uFEFF")) return undefined;
 
   let body: Node[];
   try {

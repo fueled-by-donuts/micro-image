@@ -6,14 +6,15 @@ Operational detail for working in this repo. `CLAUDE.md` is the charter; this fi
 
 npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 
-| Path                            | Name                    | What it is                                               | Published |
-| ------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
-| `apps/cache`                    | `micro-image-cache`     | Fastify + sharp image proxy. Downloads, resizes, caches. | no        |
-| `apps/docs`                     | `@micro-image/docs`     | Next.js docs site (pages router, Tailwind).              | no        |
-| `apps/imgproxy`                 | `imgproxy`              | Dockerfile only — imgproxy deployed as a render service. | no        |
-| `packages/micro-image-image`    | `@micro-image/image`    | The React `<Image>` + `ImageCacheProvider`.              | **yes**   |
-| `packages/micro-image-utils`    | `@micro-image/utils`    | Shared React utilities.                                  | **yes**   |
-| `packages/micro-image-tsconfig` | `@micro-image/tsconfig` | Shared tsconfigs.                                        | no        |
+| Path                            | Name                     | What it is                                               | Published |
+| ------------------------------- | ------------------------ | -------------------------------------------------------- | --------- |
+| `apps/cache`                    | `micro-image-cache`      | Fastify + sharp image proxy. Downloads, resizes, caches. | no        |
+| `apps/cache-rust`               | `micro-image-cache-rust` | `apps/cache` in Rust, same bytes. Not deployed.          | no        |
+| `apps/docs`                     | `@micro-image/docs`      | Next.js docs site (pages router, Tailwind).              | no        |
+| `apps/imgproxy`                 | `imgproxy`               | Dockerfile only — imgproxy deployed as a render service. | no        |
+| `packages/micro-image-image`    | `@micro-image/image`     | The React `<Image>` + `ImageCacheProvider`.              | **yes**   |
+| `packages/micro-image-utils`    | `@micro-image/utils`     | Shared React utilities.                                  | **yes**   |
+| `packages/micro-image-tsconfig` | `@micro-image/tsconfig`  | Shared tsconfigs.                                        | no        |
 
 `.changeset/config.json` ignores the unpublished ones. Any change to a published package
 needs a changeset; `CHANGELOG.md` files are generated, never hand-edited.
@@ -66,9 +67,10 @@ Every dependency is pinned to an explicit range. Nothing resolves `latest`.
   dual ESM/CJS behind an `exports` map and declare `"type": "module"`.
 - **vitest** 4 on Vite 8. `apps/cache` and `apps/docs` name their configs `vitest.config.mts`
   because neither package is `"type": "module"` and Vite will not load an ESM `.ts` config.
-- **rolldown** 1.2, a devDependency of `packages/micro-image-image` only. It is the bundler
-  tsdown already runs; it is declared explicitly there because `tree-shaking.test.ts` and
-  `scripts/provider-size.mjs` import it directly rather than relying on hoisting.
+- **rolldown** 1.2, a devDependency of `packages/micro-image-image` and
+  `packages/micro-image-plugin-react`. It is the bundler tsdown already runs; it is declared
+  explicitly there because their tests and `scripts/provider-size.mjs` import it directly rather
+  than relying on hoisting.
 
 ### Installing
 
@@ -86,6 +88,10 @@ The proxy reads `TRUSTED_ORIGINS` at runtime, so it belongs in neither list. It 
 comma-separated list of origins (`http://localhost:3000`) that skip the SSRF address check
 in `apps/cache/src/upstream-guard.ts`. Everything else that resolves to loopback, private,
 or link-local space is refused, so local docs development needs its own origin listed there.
+
+The proxy also reads two optional settings for keeping responses on disk, so that a restart does
+not encode everything again. `CACHE_DIR` is the directory, and without it nothing is written.
+`CACHE_DISK_MAX_BYTES` is how much it may hold, 1 GB by default. An entry expires after 30 days.
 
 ## Deployment
 
