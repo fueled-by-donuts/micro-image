@@ -94,6 +94,10 @@ export default function DocsIndex() {
               height={137}
               alt=""
               objectFit="cover"
+              // Above the fold, so it can't wait for layout. The two columns stop
+              // growing at 920px. On a phone the captions overflow and widen them.
+              loading="eager"
+              sizes="(min-width: 920px) 384px, (min-width: 620px) calc(50vw - 71px), 400px"
             />
           </Compare>
         </section>
