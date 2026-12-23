@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds a drop-in replacement for the libvips-cpp.so inside @img/sharp-libvips-linux-x64.
 #
-#   docker build --output=. apps/cache/libvips        # writes libvips-cpp.so.<version>
+#   # writes libvips-cpp.so.<version> here
+#   docker build --platform=linux/amd64 -f apps/cache-rust/Dockerfile --target=libvips-amd64 --output=. .
 #   LIBVIPS_PATH=/abs/path/libvips-cpp.so.8.18.3 npm --workspace=micro-image-cache start
 #
 # It runs sharp-libvips' own build script with two changes:
