@@ -4,7 +4,10 @@ use crate::{options::Chroma, scans};
 use sha2::{Digest, Sha256};
 use std::{
     borrow::Cow,
-    ffi::{c_char, c_double, c_int, c_void, CStr},
+    ffi::{c_char, c_double, c_int, c_void, CStr, OsStr},
+    os::unix::ffi::OsStrExt,
+    path::PathBuf,
+    time::UNIX_EPOCH,
 };
 
 #[repr(C)]
@@ -13,13 +16,13 @@ struct VipsImage {
 }
 
 extern "C" {
+    fn vips_version_string() -> *const c_char;
     fn shim_init(concurrency: c_int) -> c_int;
     fn shim_error() -> *const c_char;
     fn shim_error_clear();
     fn shim_thread_shutdown();
     fn shim_free(p: *mut c_void);
     fn shim_unref(im: *mut VipsImage);
-    fn shim_version() -> *const c_char;
     fn shim_size(im: *mut VipsImage) -> usize;
     fn shim_probe(
         buf: *const c_void,
@@ -90,10 +93,27 @@ pub fn thread_shutdown() {
     unsafe { shim_thread_shutdown() }
 }
 
+/// The libvips version, then the size and time of its file. Another build reports the same
+/// version and encodes other bytes, so a disk cache cannot go by the version.
 pub fn version() -> String {
-    unsafe { CStr::from_ptr(shim_version()) }
-        .to_string_lossy()
-        .into_owned()
+    let version = unsafe { CStr::from_ptr(vips_version_string()) }.to_string_lossy();
+    let build = library().and_then(|path| {
+        let file = path.metadata().ok()?;
+        let written = file.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
+        Some(format!("{}:{}", file.len(), written.as_secs()))
+    });
+    format!("{version}/{}", build.unwrap_or_default())
+}
+
+/// The file libvips was loaded from.
+fn library() -> Option<PathBuf> {
+    let mut info: libc::Dl_info = unsafe { std::mem::zeroed() };
+    let symbol = vips_version_string as *const c_void;
+    if unsafe { libc::dladdr(symbol, &mut info) } == 0 || info.dli_fname.is_null() {
+        return None;
+    }
+    let path = unsafe { CStr::from_ptr(info.dli_fname) };
+    Some(PathBuf::from(OsStr::from_bytes(path.to_bytes())))
 }
 
 fn take_error() -> String {
