@@ -450,7 +450,7 @@ function readPositiveEnv(name: string, fallback: number): number {
 }
 
 export interface BuildServerOptions {
-  logger?: boolean;
+  logger?: boolean | { stream: { write(line: string): void } };
   /** Overrides the env-configured limits. Mainly so tests can use a short timeout. */
   upstreamTimeoutMs?: number;
   maxUpstreamBytes?: number;
