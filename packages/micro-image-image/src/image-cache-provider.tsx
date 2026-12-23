@@ -1,13 +1,7 @@
 import React from "react";
-import {
-  generateUrl as generateUrlMicroImage,
-  urlBuilder as urlBuilderMicroImage,
-} from "./providers/micro-image";
-import { generateUrl as generateUrlIpx, urlBuilder as urlBuilderIpx } from "./providers/ipx";
-import {
-  generateUrl as generateUrlImgProxy,
-  urlBuilder as urlBuilderImgProxy,
-} from "./providers/imgproxy";
+import { urlBuilder as urlBuilderMicroImage } from "./providers/micro-image";
+import { urlBuilder as urlBuilderIpx } from "./providers/ipx";
+import { urlBuilder as urlBuilderImgProxy } from "./providers/imgproxy";
 import { IProviderOptions } from "./providers/base";
 
 export const defaultConfig: IImageCacheProviderConfig = {
@@ -47,20 +41,20 @@ export function ImageCacheProvider(config: ImageCacheProviderProps) {
   return <ImageCacheContext.Provider value={value}>{config.children}</ImageCacheContext.Provider>;
 }
 
-function getUrlFunctions(provider: SupportedProviders) {
+function getUrlBuilder(provider: SupportedProviders) {
   switch (provider) {
     case "ipx":
-      return { generateUrl: generateUrlIpx, urlBuilder: urlBuilderIpx };
+      return urlBuilderIpx;
     case "imgproxy":
-      return { generateUrl: generateUrlImgProxy, urlBuilder: urlBuilderImgProxy };
+      return urlBuilderImgProxy;
     case "micro-image":
     default:
-      return { generateUrl: generateUrlMicroImage, urlBuilder: urlBuilderMicroImage };
+      return urlBuilderMicroImage;
   }
 }
 
 export function useImageCacheConfig() {
   const config = React.useContext(ImageCacheContext) ?? defaultConfig;
 
-  return { ...config, ...getUrlFunctions(config.provider) };
+  return { ...config, urlBuilder: getUrlBuilder(config.provider) };
 }

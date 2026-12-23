@@ -82,6 +82,7 @@ export function urlBuilder(options: ImgProxyOptions): UrlForWidth {
   return (width) => `${options.url}/insecure${segment("w", width)}${rest}`;
 }
 
+/** One URL. The component builds all of an image's URLs with `urlBuilder`. */
 export function generateUrl(options: ImgProxyOptions) {
   return urlBuilder(options)(options.width);
 }

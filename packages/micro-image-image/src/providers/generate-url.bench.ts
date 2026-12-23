@@ -1,16 +1,15 @@
 import { bench, describe } from "vitest";
-import { generateUrl as microImage } from "./micro-image";
-import { generateUrl as ipx } from "./ipx";
-import { generateUrl as imgproxy } from "./imgproxy";
-import type { IProviderOptions } from "./base";
+import { generateUrl as microImage, urlBuilder as microImageBuilder } from "./micro-image";
+import { generateUrl as ipx, urlBuilder as ipxBuilder } from "./ipx";
+import { generateUrl as imgproxy, urlBuilder as imgproxyBuilder } from "./imgproxy";
+import type { IProviderOptions, UrlForWidth } from "./base";
 
 /**
- * These run on the client, on every render of every image.
+ * These run once per image, on the server and again on the client.
  *
  * The single-call numbers are not the interesting ones. `generateSrcSet` builds
- * 19 candidate URLs per image, and it is not memoised against anything but the
- * props object, so a page with 30 images pays 570 of these per render pass.
- * The srcset case below is the one that matters.
+ * 19 candidate URLs per image from one `urlBuilder`, so the srcset case below is
+ * the one that matters.
  */
 const SRC = "https://images.example.com/photos/2024/summer/cat-on-a-roof.jpg?v=3";
 const BASE = "http://localhost:4000/cache";
@@ -26,19 +25,15 @@ describe("generateUrl — single call", () => {
 });
 
 /** Mirrors generateSrcSet in image.component.tsx: 19 widths, 100w to 1900w. */
-function srcSet(generator: (o: IProviderOptions) => string) {
-  return Array.from({ length: 20 })
-    .map((_, index) => index)
-    .slice(1)
-    .map((index) => {
-      const width = index * 100;
-      return `${generator({ url: BASE, src: SRC, width, quality: 75 })} ${width}w`;
-    })
+function srcSet(urlBuilder: (o: IProviderOptions) => UrlForWidth) {
+  const urlForWidth = urlBuilder({ url: BASE, src: SRC, quality: 75 });
+  return Array.from({ length: 19 }, (_, index) => (index + 1) * 100)
+    .map((width) => `${urlForWidth(width)} ${width}w`)
     .join(", ");
 }
 
-describe("generateSrcSet — 19 candidates, once per image per render", () => {
-  bench("micro-image", () => void srcSet(microImage), budget);
-  bench("ipx", () => void srcSet(ipx), budget);
-  bench("imgproxy", () => void srcSet(imgproxy), budget);
+describe("generateSrcSet — 19 candidates, once per image", () => {
+  bench("micro-image", () => void srcSet(microImageBuilder), budget);
+  bench("ipx", () => void srcSet(ipxBuilder), budget);
+  bench("imgproxy", () => void srcSet(imgproxyBuilder), budget);
 });

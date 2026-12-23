@@ -29,21 +29,19 @@ describe("useImageCacheConfig — current behaviour", () => {
   it("returns a micro-image generator by default", () => {
     const { result } = renderHook(() => useImageCacheConfig());
 
-    expect(result.current.generateUrl({ url: "http://p", src: SRC })).toContain("?image=");
+    expect(result.current.urlBuilder({ url: "http://p", src: SRC })(300)).toContain("?image=");
   });
 
   it("selects the ipx generator", () => {
     const config = configIn({ provider: "ipx", cacheProxyUrl: "http://ipx" });
 
-    expect(config.generateUrl({ url: "http://ipx", src: SRC, width: 300 })).toContain(
-      "/width_300,"
-    );
+    expect(config.urlBuilder({ url: "http://ipx", src: SRC })(300)).toContain("/width_300,");
   });
 
   it("selects the imgproxy generator", () => {
     const config = configIn({ provider: "imgproxy", cacheProxyUrl: "http://ip" });
 
-    expect(config.generateUrl({ url: "http://ip", src: SRC })).toContain("/insecure/");
+    expect(config.urlBuilder({ url: "http://ip", src: SRC })(300)).toContain("/insecure/");
   });
 
   it("keeps the default proxy url when the provider supplies none", () => {
