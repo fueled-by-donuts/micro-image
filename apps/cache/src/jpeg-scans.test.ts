@@ -88,6 +88,28 @@ describe("dropUnusedScans", () => {
     expect(dropUnusedScans(jpeg, { width: 1000, height: 1000 })).toBe(jpeg);
   });
 
+  // sharp never shrinks an axis by more than its length, so these decode at 1/4 or more
+  it.each([3, 6, 8, 9, 40])("changes no pixel of a strip %i px high", async (height) => {
+    const jpeg = await photoLike({ width: 2000, height, chromaSubsampling: "4:4:4" });
+    const stripped = dropUnusedScans(jpeg, box(200));
+
+    expect(stripped === jpeg).toBe(height < 9);
+    expect((await pixels(stripped, 200)).equals(await pixels(jpeg, 200))).toBe(true);
+  });
+
+  it("gives up on a file made to be slow to walk", async () => {
+    const jpeg = await photoLike();
+    const end = jpeg.length - 2;
+    const lastScan = jpeg.lastIndexOf(Buffer.from([0xff, 0xda]));
+    const manyScans = Array<Buffer>(100).fill(jpeg.subarray(lastScan, end));
+    const stuffed = Buffer.alloc(1_200_000, Buffer.from([0xff, 0]));
+
+    for (const padding of [Buffer.concat(manyScans), stuffed]) {
+      const slow = Buffer.concat([jpeg.subarray(0, end), padding, jpeg.subarray(end)]);
+      expect(dropUnusedScans(slow, box(200))).toBe(slow);
+    }
+  });
+
   it("returns a baseline jpeg, a png and junk untouched", async () => {
     const baseline = await photoLike({ progressive: false });
     const png = await sharp(baseline).png().toBuffer();

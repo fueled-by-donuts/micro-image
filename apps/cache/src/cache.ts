@@ -193,6 +193,8 @@ export interface OutputOptions {
   maxHeight: number;
   /** The mime being encoded to. */
   mime: string;
+  /** Whether `mime` differs from the source's content type. */
+  converted: boolean;
   /** The quality the encoder will really use, or undefined when it ignores one. */
   quality: number | undefined;
   /** The requested width, or the proxy's cap when the request named none. */
@@ -210,6 +212,10 @@ export interface OutputOptions {
  *
  * The width that stops mattering is the source's own, or less when the height
  * cap is what bounds a tall source.
+ *
+ * `converted` is part of it because an output in the source's own format may be the
+ * source itself, when that is smaller. The same bytes can arrive under two content
+ * types, and only one of them may be relayed.
  */
 export function buildOutputId(source: string, output: OutputOptions): string {
   const widest =
@@ -217,7 +223,7 @@ export function buildOutputId(source: string, output: OutputOptions): string {
       ? Math.ceil((output.sourceWidth * output.maxHeight) / output.sourceHeight)
       : output.sourceWidth;
 
-  return buildId(source, {
+  return buildId(`${output.converted ? "converted" : "kept"}:${source}`, {
     width: Math.min(output.width, widest),
     quality: output.quality,
     format: output.mime,

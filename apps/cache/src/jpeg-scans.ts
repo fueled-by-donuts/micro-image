@@ -27,6 +27,14 @@ const shrink = 8;
 /** Longest end-of-band run one symbol can carry: EOB14 with 14 set bits (G.1.2.2). */
 const maxEobRun = 32767;
 
+/**
+ * This runs on the event loop, over bytes a stranger chose, so the work is bounded. A
+ * file past either limit is left as it is. Encoders write about ten scans, and 32 MB of
+ * ordinary entropy-coded data holds about 125,000 bytes of 0xff.
+ */
+const maxScans = 100;
+const maxMarkers = 500_000;
+
 interface Component {
   id: number;
   h: number;
@@ -50,11 +58,14 @@ interface ProgressiveJpeg {
   end: number;
 }
 
-/** Offset of the first marker after entropy-coded data, or -1 when the data is cut off. */
-function endOfEntropyData(buffer: Buffer, from: number): number {
+/**
+ * Offset of the first marker after entropy-coded data, or -1 when the data is cut off
+ * or `budget` runs out.
+ */
+function endOfEntropyData(buffer: Buffer, from: number, budget: { markers: number }): number {
   let at = buffer.indexOf(0xff, from);
 
-  while (at !== -1 && at + 1 < buffer.length) {
+  while (at !== -1 && at + 1 < buffer.length && budget.markers-- > 0) {
     const next = buffer[at + 1]!;
 
     if (next === 0xff) {
@@ -90,9 +101,10 @@ function parseProgressive(
   const scans: Scan[] = [];
   // Per component, the lowest bit still missing from each coefficient; -1 is unseen.
   const missingBits = new Map<number, Int8Array>();
+  const budget = { markers: maxMarkers };
   let at = 2;
 
-  while (at + 2 <= buffer.length) {
+  while (at + 2 <= buffer.length && budget.markers-- > 0) {
     if (buffer[at] !== 0xff) {
       return null;
     }
@@ -145,9 +157,15 @@ function parseProgressive(
     } else if (marker === SOS) {
       // B.2.3: Ls(2) Ns(1), then Csj(1) Tdj|Taj(1) per component, then Ss(1) Se(1) Ah|Al(1)
       const count = buffer[at + 4]!;
-      const end = endOfEntropyData(buffer, next);
+      const end = endOfEntropyData(buffer, next, budget);
 
-      if (!frame || length !== 6 + 2 * count || end === -1) {
+      if (
+        !frame ||
+        scans.length === maxScans ||
+        count === 0 ||
+        length !== 6 + 2 * count ||
+        end === -1
+      ) {
         return null;
       }
 
@@ -156,10 +174,14 @@ function parseProgressive(
       const spectralEnd = buffer[at + 6 + 2 * count]!;
       const pointTransform = buffer[at + 7 + 2 * count]! & 15;
 
+      if (spectralEnd > 63 || spectralStart > spectralEnd) {
+        return null;
+      }
+
       for (const id of componentIds) {
         const bits = missingBits.get(id);
 
-        if (!bits || spectralEnd > 63) {
+        if (!bits) {
           return null;
         }
 
@@ -187,6 +209,22 @@ function usesOnlyDc({ h, v }: Component, components: Component[]): boolean {
   const maxV = Math.max(...components.map((component) => component.v));
 
   return maxH % (h * 2) !== 0 || maxV % (v * 2) !== 0;
+}
+
+/**
+ * sharp shrinks both axes by the larger ratio, but neither by more than its own
+ * length, and the loader takes the smaller of the two. It drops to 1/4 when the
+ * integer part is exactly 8 (`pipeline.cc`, "Lower shrink-on-load for known libjpeg
+ * rounding errors"), so the result has to reach 9.
+ */
+function decodesAtAnEighth(
+  width: number,
+  height: number,
+  target: { width: number; height: number }
+): boolean {
+  const ratio = Math.max(width / target.width, height / target.height);
+
+  return Math.min(ratio, width, height) >= shrink + 1;
 }
 
 function segment(marker: number, payload: number[]): Buffer {
@@ -247,17 +285,14 @@ function zeroAcScan(component: Component, frame: ProgressiveJpeg): Buffer {
  * The same JPEG without the scans a decode to `target` never reads, or `buffer`
  * itself when there is nothing to remove.
  *
- * Applies only where sharp picks a 1/8 decode. sharp takes the larger of the two
- * axis ratios and drops to 1/4 when its integer part is exactly 8 (`pipeline.cc`,
- * "Lower shrink-on-load for known libjpeg rounding errors"), so the ratio has to
- * reach 9. At 1/4 and 1/2 every scan contributes to the pixels.
+ * Applies only where sharp picks a 1/8 decode. At 1/4 and 1/2 every scan
+ * contributes to the pixels.
  *
  * One behaviour differs: corrupt data inside a removed scan is no longer noticed.
  */
 export function dropUnusedScans(buffer: Buffer, target: { width: number; height: number }): Buffer {
-  const jpeg = parseProgressive(
-    buffer,
-    (width, height) => Math.max(width / target.width, height / target.height) >= shrink + 1
+  const jpeg = parseProgressive(buffer, (width, height) =>
+    decodesAtAnEighth(width, height, target)
   );
 
   if (!jpeg) {

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 
 /**
  * Paths of every libvips C++ library mapped into this process.
@@ -13,6 +13,16 @@ export function mappedLibvips(maps: string): string[] {
     .filter((path) => path !== undefined && /\/libvips-cpp[^/]*$/.test(path));
 
   return [...new Set(paths as string[])];
+}
+
+/**
+ * Changes when the library behind `LIBVIPS_PATH` does. Another build reports the same
+ * versions and encodes other bytes, so a disk cache cannot go by the versions.
+ */
+export function overrideIdentity(path: string | undefined): string {
+  const file = path ? statSync(path, { throwIfNoEntry: false }) : undefined;
+
+  return file ? `${path}:${file.size}:${file.mtimeMs}` : "";
 }
 
 /**

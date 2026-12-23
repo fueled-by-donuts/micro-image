@@ -2,7 +2,7 @@
 
 `apps/cache` in Rust: the same route, the same environment variables, and the same bytes. It links the libvips that sharp installs, so both servers run one image library.
 
-`parity.mjs` sends 1,631 requests to both servers and compares status, content type, `Cache-Control`, `Vary`, `ETag` and body. All of them match.
+`parity.mjs` sends 1,753 requests to both servers and compares status, content type, `Cache-Control`, `Vary`, `ETag` and body. All of them match.
 
 ## Why it exists
 
@@ -35,7 +35,7 @@ An image whose decoded pixels are larger than the budget is decoded as it is enc
 
 - It does not read a `.env` file.
 - It does not read `LIBVIPS_PATH`. Start it with `LD_PRELOAD` set to that file instead. Nothing then checks that the library was loaded.
-- Its disk cache entries are its own. Two servers can share a `CACHE_DIR`, but neither reads the other's files.
+- Its disk cache entries are its own. Two servers can share a `CACHE_DIR`, but neither reads the other's files, and each applies `CACHE_DISK_MAX_BYTES` to its own.
 - A log line for a failure carries the message and no stack trace.
 
 ## Changing it

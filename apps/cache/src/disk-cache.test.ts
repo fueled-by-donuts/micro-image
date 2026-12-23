@@ -102,6 +102,32 @@ describe("createDiskCache", () => {
     expect(await fs.readdir(dir)).toHaveLength(1);
   });
 
+  it("clears what a killed process was writing, and not what a live one is", async () => {
+    await fs.writeFile(path.join(dir, "old.img.1.tmp"), "x");
+    await fs.writeFile(path.join(dir, "new.img.2.tmp"), "x");
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    await fs.utimes(path.join(dir, "old.img.1.tmp"), hourAgo, hourAgo);
+    await open().settled();
+
+    expect(await fs.readdir(dir)).toEqual(["new.img.2.tmp"]);
+  });
+
+  it("keeps an entry it cannot read for now", async () => {
+    await write("a");
+    const file = await onlyFile();
+    const cache = open();
+    await cache.settled();
+    // reading a directory fails on every platform and for every user, unlike chmod
+    await fs.rename(file, `${file}.aside`);
+    await fs.mkdir(file);
+    expect(await cache.get("a")).toBeUndefined();
+    await fs.rmdir(file);
+    await fs.rename(`${file}.aside`, file);
+
+    expect(await cache.get("a")).toEqual(record(100));
+    expect(cache.heldBytes()).toBeGreaterThan(0);
+  });
+
   it("never throws when the directory cannot be used", async () => {
     const file = path.join(dir, "not-a-directory");
     await fs.writeFile(file, "");

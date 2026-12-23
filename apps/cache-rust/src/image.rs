@@ -29,6 +29,7 @@ extern "C" {
         pages: *mut c_int,
         format: *mut c_int,
         is_uchar: *mut c_int,
+        sample_size: *mut c_int,
         is_srgb: *mut c_int,
         icc: *mut *mut c_void,
         icc_len: *mut usize,
@@ -108,13 +109,15 @@ pub struct Probe {
     pub height: i32,
     pub frames: i32,
     pub no_op_profile: bool,
+    /// Bytes per channel of a pixel.
+    sample_size: i32,
     format: c_int,
 }
 
 /// `None` when nothing can decode the bytes.
 pub fn probe(buf: &[u8]) -> Option<Probe> {
     let (mut width, mut height, mut pages, mut format) = (0, 0, 0, 0);
-    let (mut uchar, mut srgb) = (0, 0);
+    let (mut uchar, mut sample_size, mut srgb) = (0, 0, 0);
     let mut icc: *mut c_void = std::ptr::null_mut();
     let mut icc_len = 0;
     let failed = unsafe {
@@ -126,6 +129,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
             &mut pages,
             &mut format,
             &mut uchar,
+            &mut sample_size,
             &mut srgb,
             &mut icc,
             &mut icc_len,
@@ -155,6 +159,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
         height,
         frames,
         no_op_profile,
+        sample_size,
         format,
     })
 }
@@ -234,7 +239,7 @@ impl Probe {
     /// An upper estimate of the decoded size, to decide on before decoding.
     pub fn decoded_estimate(&self, load_shrink: f64) -> usize {
         let side = |length: i32| (length as f64 / load_shrink).ceil() as usize;
-        side(self.width) * side(self.height) * 4
+        side(self.width) * side(self.height) * 4 * self.sample_size.max(1) as usize
     }
 
     /// What to decode: `buf`, without the JPEG scans that this load shrink ignores.

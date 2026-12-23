@@ -65,11 +65,16 @@ describe("buildOutputId", () => {
     sourceHeight: 600,
     maxHeight: 4096,
     mime: "image/jpeg",
+    converted: true,
     quality: 75,
     width: 400,
   };
   const id = (over: Partial<typeof output> & { blur?: number }) =>
     buildOutputId("source", { ...output, ...over });
+
+  it("keeps a conversion apart from an output in the source's own format", () => {
+    expect(id({ converted: false })).not.toBe(id({ converted: true }));
+  });
 
   it("collapses every width at or past the source's own", () => {
     expect(id({ width: 800 })).toBe(id({ width: 1900 }));

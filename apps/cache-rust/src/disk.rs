@@ -6,7 +6,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, HashMap},
     fs,
-    io::{self, Write},
+    io::Write,
     path::PathBuf,
     sync::{
         atomic::{AtomicU64, Ordering},
@@ -18,6 +18,9 @@ use std::{
 /// The 30 days `Cache-Control` promises clients.
 const MAX_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 const EXTENSION: &str = ".img";
+const TEMPORARY: &str = ".tmp";
+/// A temporary file this old was left by a process that died while writing it.
+const ABANDONED_AFTER: Duration = Duration::from_secs(10 * 60);
 
 #[derive(Default)]
 struct Index {
@@ -71,13 +74,16 @@ impl DiskCache {
         let mut found: Vec<(SystemTime, String, u64)> = entries
             .flatten()
             .filter_map(|entry| {
-                let name = entry
-                    .file_name()
-                    .into_string()
-                    .ok()
-                    .filter(|name| name.ends_with(EXTENSION))?;
+                let name = entry.file_name().into_string().ok()?;
                 let metadata = entry.metadata().ok()?;
-                Some((metadata.modified().ok()?, name, metadata.len()))
+                let written = metadata.modified().ok()?;
+                if name.ends_with(TEMPORARY)
+                    && written.elapsed().unwrap_or_default() > ABANDONED_AFTER
+                {
+                    let _ = fs::remove_file(entry.path());
+                }
+                name.ends_with(EXTENSION)
+                    .then_some((written, name, metadata.len()))
             })
             .collect();
         found.sort();
@@ -117,15 +123,12 @@ impl DiskCache {
             + EXTENSION
     }
 
-    /// Any failure is a miss, and a file that cannot be used is removed.
+    /// Any failure is a miss, and a file that reads but cannot be used is removed.
     pub fn get(&self, id: &str) -> Option<Record> {
         let name = self.name(id);
         let path = self.dir.join(&name);
-        let bytes = match fs::read(&path) {
-            Ok(bytes) => bytes,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return None,
-            Err(_) => Vec::new(),
-        };
+        // absent, or unreadable for now: out of file descriptors, say. The entry stays.
+        let bytes = fs::read(&path).ok()?;
         let fresh = fs::metadata(&path)
             .and_then(|metadata| metadata.modified())
             .is_ok_and(|written| written.elapsed().unwrap_or_default() <= MAX_AGE);
@@ -178,7 +181,7 @@ impl DiskCache {
         let write = WRITES.fetch_add(1, Ordering::Relaxed);
         let temporary = self
             .dir
-            .join(format!("{name}.{}-{write}.tmp", std::process::id()));
+            .join(format!("{name}.{}-{write}{TEMPORARY}", std::process::id()));
         let written = fs::File::create(&temporary)
             .and_then(|mut file| {
                 file.write_all(&(header.len() as u32).to_be_bytes())?;
@@ -255,6 +258,33 @@ mod tests {
         assert!(cache.get("a").is_some() && cache.get("b").is_none() && cache.get("c").is_some());
         open(&dir, 700, "v1");
         assert_eq!(files(&dir).len(), 1);
+    }
+
+    #[test]
+    fn clears_what_a_killed_process_was_writing() {
+        let dir = tempfile::tempdir().unwrap();
+        let old = fs::File::create(dir.path().join("old.img.1.tmp")).unwrap();
+        old.set_modified(SystemTime::now() - Duration::from_secs(3600))
+            .unwrap();
+        fs::File::create(dir.path().join("new.img.2.tmp")).unwrap();
+        open(&dir, 10_000, "v1");
+        assert_eq!(files(&dir), [dir.path().join("new.img.2.tmp")]);
+    }
+
+    #[test]
+    fn keeps_an_entry_it_cannot_read_for_now() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = open(&dir, 10_000, "v1");
+        cache.set("a", &record(100));
+        let file = files(&dir).pop().unwrap();
+        let aside = dir.path().join("aside");
+        // reading a directory fails for every user, unlike a permission
+        fs::rename(&file, &aside).unwrap();
+        fs::create_dir(&file).unwrap();
+        assert!(cache.get("a").is_none());
+        fs::remove_dir(&file).unwrap();
+        fs::rename(&aside, &file).unwrap();
+        assert!(cache.get("a").is_some());
     }
 
     #[test]

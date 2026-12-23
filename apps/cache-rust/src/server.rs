@@ -280,7 +280,8 @@ impl App {
         }
 
         let mime = options.output_mime(&upstream_mime);
-        let output_id = options.output_id(&source.record.etag, &probe, &mime);
+        let output_id =
+            options.output_id(&source.record.etag, &probe, &mime, mime != upstream_mime);
         let held = self.responses.lock().unwrap().get(&output_id);
         let output = match held {
             Some(record) => Ok(record),
