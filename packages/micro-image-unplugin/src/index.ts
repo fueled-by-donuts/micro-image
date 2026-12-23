@@ -1,4 +1,4 @@
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import type { UnpluginFactory } from "unplugin";
 import type { ViteDevServer } from "vite";
 import { readSourceMeta } from "./meta";
@@ -27,6 +27,7 @@ const query = "?micro";
 export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (options = {}) => {
   let devServer: ViteDevServer | undefined;
   let serving = false;
+  let cacheDirectory: string | undefined;
 
   const resolveOrigin = () => {
     if (options.origin) return options.origin;
@@ -55,7 +56,7 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
       async handler(id) {
         const file = id.slice(0, -query.length);
         this.addWatchFile(file);
-        const meta = await readSourceMeta(file);
+        const meta = await readSourceMeta(file, cacheDirectory);
         const origin = resolveOrigin();
 
         // The bundler emits and hashes the file itself; `no-inline` stops Vite
@@ -75,6 +76,8 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
     vite: {
       configResolved(config) {
         serving = config.command === "serve";
+        // under `node_modules/.vite` by default
+        cacheDirectory = join(config.cacheDir, "micro-image");
       },
       configureServer(server) {
         devServer = server;
