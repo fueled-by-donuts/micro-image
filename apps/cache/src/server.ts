@@ -14,6 +14,7 @@ import { coalesce } from "./coalesce";
 import { createDiskCache, type DiskCacheOptions } from "./disk-cache";
 import { etagFor, matchesEtag } from "./etag";
 import { dropUnusedScans } from "./jpeg-scans";
+import { overrideIdentity } from "./libvips-override";
 import { createLimit, transformConcurrency } from "./limit";
 import {
   createUpstream,
@@ -367,8 +368,7 @@ export const pipelineVersion = [
   sharp.versions.sharp,
   sharp.versions.vips,
   sharp.versions.aom,
-  // another build of the same versions encodes other bytes
-  process.env.LIBVIPS_PATH ?? "",
+  overrideIdentity(process.env.LIBVIPS_PATH),
   defaultQuality,
   avifQuality,
   avifEffort,
@@ -727,6 +727,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
               sourceHeight: probed.size.height,
               maxHeight,
               mime: outputMime,
+              converted: outputMime !== upstreamContentType,
               quality: effectiveQuality(outputMime, resolved.quality),
               width: resolved.width ?? maxWidth,
               blur: resolved.blur,

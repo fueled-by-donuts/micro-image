@@ -91,7 +91,8 @@ or link-local space is refused, so local docs development needs its own origin l
 
 The proxy also reads two optional settings for keeping responses on disk, so that a restart does
 not encode everything again. `CACHE_DIR` is the directory, and without it nothing is written.
-`CACHE_DISK_MAX_BYTES` is how much it may hold, 1 GB by default. An entry expires after 30 days.
+`CACHE_DISK_MAX_BYTES` is how much it may hold, 1 GB by default, counted by each process: two that share a directory can fill it twice over. An
+entry expires after 30 days.
 
 Two more trade nothing visible for CPU. Both are measured in
 `docs/research/2026-12-23-encoder-cpu/`:

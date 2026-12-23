@@ -52,6 +52,7 @@ const progressive444 = await pixels(2000, 1300, 3)
   .toBuffer();
 const damaged = Buffer.from(progressive444);
 damaged.fill(0x5a, damaged.length - 4000, damaged.length - 3000);
+const small = await pixels(300, 200, 3).jpeg({ quality: 1 }).toBuffer();
 const png = await pixels(640, 480, 3).png().toBuffer();
 const svg = Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><circle cx="9" cy="9" r="8"/></svg>'
@@ -77,6 +78,17 @@ const files = {
   "progressive-cut.jpg": [
     "image/jpeg",
     progressive444.subarray(0, Math.floor(progressive444.length * 0.8)),
+  ],
+  "progressive-strip.jpg": [
+    "image/jpeg",
+    await pixels(2000, 6, 3).jpeg({ progressive: true, chromaSubsampling: "4:4:4" }).toBuffer(),
+  ],
+  // the same bytes under two content types must not share an output
+  "mislabelled.webp": ["image/webp", small],
+  "labelled.jpg": ["image/jpeg", small],
+  "sixteen-bit.png": [
+    "image/png",
+    await pixels(900, 700, 4).toColourspace("rgb16").png().toBuffer(),
   ],
   // valid markers, damaged data inside a luma scan
   "progressive-damaged.jpg": ["image/jpeg", damaged],
@@ -193,6 +205,9 @@ for (const name of Object.keys(files)) {
     [`${source(name)}&blur=true&format=webp&quality=20`]
   );
   cases.push([source(name)], [`${source(name)}&format=original`, { accept: "image/avif" }]);
+}
+for (const name of ["mislabelled.webp", "labelled.jpg"]) {
+  cases.push([`${source(name)}&format=webp&quality=100`]);
 }
 // every width near the points where the JPEG shrink-on-load factor changes
 if (files["photo.jpg"]) {

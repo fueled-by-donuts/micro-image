@@ -180,5 +180,5 @@ python3 pairs.py thr.tsv 6 2 cases-thr.txt variants-thr.tsv
 
 ## Feeds
 
-- `apps/cache/src/jpeg-scans.ts` (`JPEG_DROP_SCANS=1`) and `apps/cache/libvips` (`LIBVIPS_PATH`), both off by default.
+- `apps/cache/src/jpeg-scans.ts`, on unless `JPEG_DROP_SCANS=0`, and `apps/cache/libvips`, off unless `LIBVIPS_PATH` is set.
 - The effort comment in `apps/cache/src/server.ts`: its CPU figures describe sharp's prebuilt library.

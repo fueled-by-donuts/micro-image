@@ -69,7 +69,7 @@ static VipsImage *open_source(const void *buf, size_t len) {
 
 // What sharp's `metadata()` tells the Node server. -1 when nothing decodes the bytes.
 int shim_probe(const void *buf, size_t len, int *width, int *height, int *pages, int *format,
-               int *is_uchar, int *is_srgb, void **icc, size_t *icc_len) {
+               int *is_uchar, int *sample_size, int *is_srgb, void **icc, size_t *icc_len) {
   const char *loader = vips_foreign_find_load_buffer(buf, len);
   VipsImage *im;
   if (!loader || !(im = open_source(buf, len))) return -1;
@@ -78,6 +78,7 @@ int shim_probe(const void *buf, size_t len, int *width, int *height, int *pages,
   *format = source_format(loader);
   *pages = vips_image_get_typeof(im, VIPS_META_N_PAGES) ? vips_image_get_n_pages(im) : 0;
   *is_uchar = vips_image_get_format(im) == VIPS_FORMAT_UCHAR;
+  *sample_size = vips_format_sizeof(vips_image_get_format(im));
   *is_srgb = vips_image_get_interpretation(im) == VIPS_INTERPRETATION_sRGB;
   *icc = NULL;
   *icc_len = 0;

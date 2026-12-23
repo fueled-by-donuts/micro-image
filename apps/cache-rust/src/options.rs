@@ -91,7 +91,13 @@ impl Options {
 
     /// The id of the bytes, shared by every request that ends up the same. See
     /// `buildOutputId` in apps/cache.
-    pub fn output_id(&self, source_etag: &str, probe: &Probe, mime: &str) -> String {
+    pub fn output_id(
+        &self,
+        source_etag: &str,
+        probe: &Probe,
+        mime: &str,
+        converted: bool,
+    ) -> String {
         let (width, height) = (probe.width as i64, probe.height as i64);
         let widest = if height > MAX_HEIGHT {
             (width as f64 * MAX_HEIGHT as f64 / height as f64).ceil() as i64
@@ -109,7 +115,11 @@ impl Options {
             quality,
             Some(self.target_width().min(widest)),
         );
-        format!("output:{id}")
+        // a kept format may answer with the source itself, a converted one never does
+        format!(
+            "output:{}:{id}",
+            if converted { "converted" } else { "kept" }
+        )
     }
 
     pub fn target_width(&self) -> i64 {

@@ -16,6 +16,10 @@ export interface DiskCacheOptions {
 export const DISK_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 const extension = ".img";
+const temporaryExtension = ".tmp";
+
+/** A temporary file this old was left by a process that died while writing it. */
+const abandonedAfterMs = 10 * 60 * 1000;
 
 interface Header {
   id: string;
@@ -31,8 +35,9 @@ interface Header {
  *
  * One file per id: a 4-byte header length, a JSON header, the body. Files are
  * written under a temporary name and renamed, so a reader never sees half of
- * one, and two processes can share a directory. Every failure is a miss: a full
- * or read-only disk slows the proxy down and never fails a request.
+ * one, and two processes can share a directory. Each counts only what it found at
+ * boot and wrote itself, so together they can hold `maxBytes` each. Every failure
+ * is a miss: a full or read-only disk slows the proxy down and never fails a request.
  */
 export function createDiskCache({
   dir,
@@ -73,11 +78,16 @@ export function createDiskCache({
     const found: { name: string; size: number; writtenAt: number }[] = [];
 
     for (const name of await fs.readdir(dir)) {
-      if (!name.endsWith(extension)) {
+      const temporary = name.endsWith(temporaryExtension);
+      if (!temporary && !name.endsWith(extension)) {
         continue;
       }
       const stat = await fs.stat(path.join(dir, name)).catch(() => undefined);
-      if (stat) {
+      if (temporary) {
+        if (stat && Date.now() - stat.mtimeMs > abandonedAfterMs) {
+          await remove(name);
+        }
+      } else if (stat) {
         found.push({ name, size: stat.size, writtenAt: stat.mtimeMs });
       }
     }
@@ -96,11 +106,11 @@ export function createDiskCache({
   return {
     async get(id: string): Promise<CacheRecord | undefined> {
       const name = nameFor(id);
+      let stat;
+      let bytes;
 
       try {
         const file = await fs.open(path.join(dir, name));
-        let stat;
-        let bytes;
 
         try {
           stat = await file.stat();
@@ -108,7 +118,12 @@ export function createDiskCache({
         } finally {
           await file.close();
         }
+      } catch {
+        // Absent, or unreadable for now: out of file descriptors, say. The entry stays.
+        return undefined;
+      }
 
+      try {
         const bodyAt = 4 + bytes.readUInt32BE(0);
         const header = JSON.parse(bytes.toString("utf8", 4, bodyAt)) as Header;
         // its own allocation, so the memory cache's byte count stays exact
@@ -132,10 +147,9 @@ export function createDiskCache({
         }
 
         return { contentType: header.contentType, buffer };
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-          await remove(name);
-        }
+      } catch {
+        // not an entry this can parse
+        await remove(name);
         return undefined;
       }
     },
@@ -162,7 +176,7 @@ export function createDiskCache({
       const write = (async () => {
         await ready;
         const name = nameFor(id);
-        const temporary = path.join(dir, `${name}.${randomUUID()}.tmp`);
+        const temporary = path.join(dir, `${name}.${randomUUID()}${temporaryExtension}`);
 
         try {
           await fs.writeFile(temporary, [length, header, record.buffer]);

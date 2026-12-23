@@ -12,6 +12,11 @@ const DRI: u8 = 0xdd;
 /// Longest end-of-band run one symbol can carry: EOB14 with 14 set bits (G.1.2.2).
 const MAX_EOB_RUN: usize = 32767;
 
+/// apps/cache gives up on a file past these, to protect its event loop. Matched here so that
+/// both answer such a file alike.
+const MAX_SCANS: usize = 100;
+const MAX_MARKERS: usize = 500_000;
+
 struct Component {
     id: u8,
     h: usize,
@@ -38,11 +43,13 @@ fn word(buf: &[u8], at: usize) -> Option<usize> {
     Some(u16::from_be_bytes(buf.get(at..at + 2)?.try_into().unwrap()) as usize)
 }
 
-/// Offset of the first marker after entropy-coded data. `None` when the data is cut off.
-fn end_of_entropy_data(buf: &[u8], from: usize) -> Option<usize> {
+/// Offset of the first marker after entropy-coded data. `None` when the data is cut off or
+/// `budget` runs out.
+fn end_of_entropy_data(buf: &[u8], from: usize, budget: &mut usize) -> Option<usize> {
     let find = |from: usize| Some(from + memchr::memchr(0xff, buf.get(from..)?)?);
     let mut at = find(from)?;
     loop {
+        *budget = budget.checked_sub(1)?;
         match *buf.get(at + 1)? {
             // fill byte before a marker (B.1.1.2)
             0xff => at += 1,
@@ -64,9 +71,11 @@ fn parse(buf: &[u8]) -> Option<Jpeg> {
     let mut scans = Vec::new();
     // Per component, the lowest bit still missing from each coefficient; -1 is unseen.
     let mut missing: Vec<(u8, [i8; 64])> = Vec::new();
+    let mut budget = MAX_MARKERS;
     let mut at = 2;
 
     loop {
+        budget = budget.checked_sub(1)?;
         if *buf.get(at)? != 0xff {
             return None;
         }
@@ -120,8 +129,12 @@ fn parse(buf: &[u8]) -> Option<Jpeg> {
                 // B.2.3: Ls(2) Ns(1), then Csj(1) Tdj|Taj(1) per component, then
                 // Ss(1) Se(1) Ah|Al(1)
                 let count = *buf.get(at + 4)? as usize;
-                let end = end_of_entropy_data(buf, next)?;
-                if frame.is_none() || count == 0 || length != 6 + 2 * count {
+                let end = end_of_entropy_data(buf, next, &mut budget)?;
+                if frame.is_none()
+                    || scans.len() == MAX_SCANS
+                    || count == 0
+                    || length != 6 + 2 * count
+                {
                     return None;
                 }
                 let band = &buf[at + 5 + 2 * count..next];

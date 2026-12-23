@@ -884,6 +884,24 @@ describe("GET /cache — source cache", () => {
 });
 
 describe("GET /cache — output sharing", () => {
+  // Labelled webp, the jpeg needs no conversion and is relayed because it is smaller.
+  // The same bytes labelled correctly do need one.
+  it("does not answer a conversion with another url's mislabelled original", async () => {
+    const jpeg = await makeJpeg({ width: 300, height: 200, content: "noise", quality: 1 });
+    origin = await startOrigin({
+      "/wrong.webp": { body: jpeg, contentType: "image/webp" },
+      "/right.jpg": { body: jpeg, contentType: "image/jpeg" },
+    });
+    const at = (path: string) =>
+      get({ image: `${origin!.url}${path}`, format: "webp", quality: "100" });
+
+    expect((await at("/wrong.webp")).rawPayload.equals(jpeg)).toBe(true);
+
+    const converted = await at("/right.jpg");
+    expect(converted.headers["content-type"]).toBe("image/webp");
+    expect((await sharp(converted.rawPayload).metadata()).format).toBe("webp");
+  });
+
   it("answers every width past the source's own with one encode", async () => {
     const jpeg = await makeJpeg({ width: 400, height: 300, quality: 95 });
     origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
