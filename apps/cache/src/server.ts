@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { buildId, fromCache, fromSourceCache, toCache, toSourceCache } from "./cache";
 import { probe } from "./is-animated";
 import { coalesce } from "./coalesce";
+import { etagFor, matchesEtag } from "./etag";
 import { createLimit, transformConcurrency } from "./limit";
 import {
   createUpstream,
@@ -525,6 +526,15 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
       // rate where a missing one serves AVIF to a client that cannot decode it.
       if (negotiated) {
         reply.header("Vary", "Accept");
+      }
+
+      // A client or CDN revalidating a copy it still holds gets a 304 and no body.
+      const etag = etagFor(body);
+      reply.header("ETag", etag);
+
+      if (matchesEtag(request.headers["if-none-match"], etag)) {
+        reply.code(304);
+        return null;
       }
 
       return body;
