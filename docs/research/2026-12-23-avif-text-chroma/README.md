@@ -4,7 +4,7 @@ Yes for anything that is not already a 4:2:0 JPEG, and probably for everything. 
 
 The jump from 1.53× to 1.79× on the text diagram at 1200w is not a regression in micro-image. next/image's own file scored 0.24 points higher on Linux than on the Mac. Near its ceiling, micro-image's 4:2:0 curve on that image gains 1.2 points per doubling of bytes, so a 0.24-point target shift moves the ratio by 15%.
 
-**Proposal.** `AVIF_CHROMA=auto` encodes 4:4:4 at quality 49 unless the source is a JPEG that already stores chroma at half resolution. It fixes every text case, leaves 4:2:0 JPEG photos byte-identical, and so costs nothing on the most common photo input. The default stays 4:2:0 until JP decides. `AVIF_CHROMA=4:4:4` is the global variant.
+**Proposal.** `AVIF_CHROMA=auto` encodes 4:4:4 at quality 49 unless the source is a JPEG that already stores chroma at half resolution. It fixes every text case, leaves 4:2:0 JPEG photos byte-identical, and so costs nothing on the most common photo input. `auto` is the default. `AVIF_CHROMA=4:4:4` is the global variant.
 
 **Measured on.** 2026-12-23, Intel i9-13900KS, Docker on WSL2 (linux/amd64), `node:24-bookworm`, Node 24.24.0. micro-image: sharp 0.35.3, libvips 8.18.3, libaom 3.14.1, libheif 1.23.1, effort 3, one libvips thread. next/image: Next 16.2.12's `optimizeImage()` at quality 75 (AVIF q55, sharp's default 4:4:4), its sharp 0.34.5 with libaom 3.13.1. Scorers: `ssimulacra2_rs` 0.5.2 and `butteraugli` 3-norm from `butteraugli-cli` 0.9.3, the same as the 2026-12-03 run.
 
