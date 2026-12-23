@@ -1,4 +1,4 @@
-import { IProviderOptions } from "./base";
+import { IProviderOptions, UrlForWidth } from "./base";
 
 // imgproxy implementation
 export interface ImgProxyOptions extends IProviderOptions {}
@@ -53,13 +53,13 @@ export function processingOption(name: string, ...args: Array<number | string | 
   return supplied.length > 0 ? [name, ...supplied].join(":") : undefined;
 }
 
-export function generateUrl(options: ImgProxyOptions) {
-  const processingOptions = [
-    processingOption("w", options.width),
-    processingOption("q", options.quality),
-    processingOption("bl", options.blur),
-  ].filter((option) => option !== undefined);
+/** The same option as a path segment, or nothing when it has no argument. */
+const segment = (name: string, value: number | undefined) => {
+  const option = processingOption(name, value);
+  return option === undefined ? "" : `/${option}`;
+};
 
+export function urlBuilder(options: ImgProxyOptions): UrlForWidth {
   // /%signature/%processing_options/%encoded_source_url.%extension — the
   // signature position is never empty: a deployment with no key and salt reads
   // the literal `insecure` there. Signed URLs are not generated here, because
@@ -74,7 +74,14 @@ export function generateUrl(options: ImgProxyOptions) {
   // 404, so it gets the same URL as no format: the source format, or a
   // negotiated one when the server runs with auto-detection.
   const extension = options.format && options.format !== "original" ? `.${options.format}` : "";
-  const path = ["insecure", ...processingOptions, `${encodeSourceUrl(options.src)}${extension}`];
+  const rest =
+    segment("q", options.quality) +
+    segment("bl", options.blur) +
+    `/${encodeSourceUrl(options.src)}${extension}`;
 
-  return `${options.url}/${path.join("/")}`;
+  return (width) => `${options.url}/insecure${segment("w", width)}${rest}`;
+}
+
+export function generateUrl(options: ImgProxyOptions) {
+  return urlBuilder(options)(options.width);
 }

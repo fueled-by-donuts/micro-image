@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useImageCacheConfig } from "./image-cache-provider";
-import { IProviderOptions } from "./providers/base";
+import { IProviderOptions, UrlForWidth } from "./providers/base";
 
 /**
  * `auto` sizes a lazy image from its own laid-out width. A browser without
@@ -28,33 +28,10 @@ const ladderWidths = (intrinsicWidth: number | undefined) => {
   return widths;
 };
 
-interface GenerateSrcSetOptions {
-  baseSrc: string;
-  intrinsicWidth: number | undefined;
-  cacheProxyUrl: string;
-  generator: (options: IProviderOptions) => string;
-  defaultGeneratorOptions?: Partial<IProviderOptions>;
-}
-
-const generateSrcSet = ({
-  baseSrc,
-  intrinsicWidth,
-  cacheProxyUrl,
-  generator,
-  defaultGeneratorOptions,
-}: GenerateSrcSetOptions) => {
-  return ladderWidths(intrinsicWidth)
-    .map((width) => {
-      const url = generator({
-        ...defaultGeneratorOptions,
-        url: cacheProxyUrl,
-        src: baseSrc,
-        width: width,
-      });
-      return `${url} ${width}w`;
-    })
+const generateSrcSet = (intrinsicWidth: number | undefined, urlForWidth: UrlForWidth) =>
+  ladderWidths(intrinsicWidth)
+    .map((width) => `${urlForWidth(width)} ${width}w`)
     .join(", ");
-};
 
 /**
  * What the build knows about one image. An adapter injects it as the `_micro`
@@ -121,6 +98,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   props: IImageProps<GeneratorOptions>
 ): React.JSX.Element {
   const config = useImageCacheConfig();
+  const { urlBuilder } = config;
   const { src, width, height } = resolveImage(props);
 
   /**
@@ -150,22 +128,19 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   const intrinsicWidth = props._micro?.width;
 
   const srcSet = useMemo(() => {
-    return generateSrcSet({
-      baseSrc: src,
-      intrinsicWidth,
-      cacheProxyUrl: config.cacheProxyUrl,
-      generator: config.generateUrl,
-      defaultGeneratorOptions: {
-        ...config.defaultGeneratorOptions,
-        ...props.generatorOptions,
-      },
+    const urlForWidth = urlBuilder({
+      ...config.defaultGeneratorOptions,
+      ...props.generatorOptions,
+      url: config.cacheProxyUrl,
+      src,
     });
+    return generateSrcSet(intrinsicWidth, urlForWidth);
   }, [
     src,
     intrinsicWidth,
     props.generatorOptions,
     config.cacheProxyUrl,
-    config.generateUrl,
+    urlBuilder,
     config.defaultGeneratorOptions,
   ]);
 
