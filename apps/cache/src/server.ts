@@ -1,7 +1,15 @@
 import Fastify, { FastifyInstance, FastifyRequest } from "fastify";
 import sharp from "sharp";
-import { buildId, fromCache, fromSourceCache, toCache, toSourceCache } from "./cache";
-import { probe } from "./is-animated";
+import {
+  buildId,
+  buildOutputId,
+  type CacheRecord,
+  fromCache,
+  fromSourceCache,
+  toCache,
+  toSourceCache,
+} from "./cache";
+import { probeOnce } from "./is-animated";
 import { coalesce } from "./coalesce";
 import { etagFor, matchesEtag } from "./etag";
 import { createLimit, transformConcurrency } from "./limit";
@@ -324,8 +332,26 @@ export const avifEffort = 3;
  */
 export const avifChromaSubsampling = "4:2:0";
 
+/**
+ * The quality the encoder will really use: its own default when the request
+ * named none, and undefined for a format that ignores quality. `imageFromMime`
+ * encodes with it and the output id is built from it, so the two agree.
+ */
+export function effectiveQuality(mime: string, quality?: number): number | undefined {
+  switch (mime) {
+    case "image/png":
+    case gifMime:
+      return undefined;
+    case "image/avif":
+      // An explicit ?quality= still wins: the default is a default, not a cap.
+      return quality ?? avifQuality;
+    default:
+      return quality ?? defaultQuality;
+  }
+}
+
 export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: number): sharp.Sharp {
-  const effectiveQuality = quality ?? defaultQuality;
+  const encodeQuality = effectiveQuality(mime ?? "image/jpeg", quality);
 
   switch (mime) {
     case "image/png":
@@ -338,11 +364,10 @@ export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: numbe
       // CPU; a photo 409,806 -> 311,074 (-24%) for 53 -> 72 ms.
       return image.png({ adaptiveFiltering: true });
     case "image/webp":
-      return image.webp({ quality: effectiveQuality });
+      return image.webp({ quality: encodeQuality });
     case "image/avif":
-      // An explicit ?quality= still wins: the default is a default, not a cap.
       return image.avif({
-        quality: quality ?? avifQuality,
+        quality: encodeQuality,
         effort: avifEffort,
         chromaSubsampling: avifChromaSubsampling,
       });
@@ -356,7 +381,7 @@ export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: numbe
       // the encode. Measured on linux-x64, resize then encode at quality 75: the
       // example-vite portrait at 400w 58.5 -> 44.3 ms of CPU for 28,560 ->
       // 28,801 bytes (+0.8%), the hero at 1200w 180 -> 150 ms for +1.1%.
-      return image.jpeg({ mozjpeg: true, optimiseScans: false, quality: effectiveQuality });
+      return image.jpeg({ mozjpeg: true, optimiseScans: false, quality: encodeQuality });
   }
 }
 
@@ -581,7 +606,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         // No mime guard: the probe asks the decoder rather than reading fixed
         // offsets, so it cannot mistake a JPEG's quantization table for a GIF
         // extension block the way the guard this replaced could.
-        const probed = await transform(() => probe(imageBuffer));
+        const probed = await probeOnce(imageBuffer, transform);
 
         if (probed.frames !== null && probed.frames > 1) {
           toCache(id, {
@@ -594,10 +619,8 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
         const outputMime = resolveOutputMime(resolved.format, upstreamContentType);
 
-        let compressedBuffer: Buffer;
-
-        try {
-          compressedBuffer = await transform(() =>
+        const encode = async (): Promise<CacheRecord> => {
+          const compressedBuffer = await transform(() =>
             compress(imageBuffer, {
               contentType: outputMime,
               width: resolved.width,
@@ -606,6 +629,53 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
               noOpProfile: probed.noOpProfile,
             })
           );
+
+          // Use the smallest of the two, but only when both are the same format.
+          // Handing back the original because it happens to be smaller would answer
+          // `?format=webp` with jpeg bytes labelled image/webp.
+          const converted = outputMime !== upstreamContentType;
+          const buffer = converted
+            ? compressedBuffer
+            : getSmallestImage(compressedBuffer, imageBuffer);
+
+          // The original survives only on the un-converted path, so it is still the
+          // upstream mime; anything else is what we just encoded.
+          return {
+            contentType: buffer === imageBuffer ? upstreamContentType : outputMime,
+            buffer,
+          };
+        };
+
+        let output: CacheRecord;
+
+        try {
+          if (probed.size === null) {
+            // undecodable, so there is no size to build an output id from
+            output = await encode();
+          } else {
+            // Named by the source's content, not its url: a source replaced in
+            // place never matches its old outputs, and one file behind two urls
+            // is encoded once.
+            const outputId = `output:${buildOutputId(etagFor(imageBuffer), {
+              sourceWidth: probed.size.width,
+              sourceHeight: probed.size.height,
+              maxHeight,
+              mime: outputMime,
+              quality: effectiveQuality(outputMime, resolved.quality),
+              width: resolved.width ?? maxWidth,
+              blur: resolved.blur,
+            })}`;
+
+            // Another request may have made these exact bytes already, or be
+            // making them now. The entry is an alias of the same buffer.
+            output =
+              fromCache(outputId) ??
+              (await coalesce(outputId, async () => {
+                const encoded = await encode();
+                toCache(outputId, encoded);
+                return encoded;
+              }));
+          }
         } catch (error) {
           // The bytes are already here and the client wants an image, so serve
           // the original rather than turning one undecodable payload into a 500.
@@ -625,24 +695,9 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
           return { contentType: upstreamContentType, body: imageBuffer };
         }
 
-        // Use the smallest of the two, but only when both are the same format.
-        // Handing back the original because it happens to be smaller would answer
-        // `?format=webp` with jpeg bytes labelled image/webp.
-        const converted = outputMime !== upstreamContentType;
-        const imageBufferToUse = converted
-          ? compressedBuffer
-          : getSmallestImage(compressedBuffer, imageBuffer);
+        toCache(id, output);
 
-        // The original survives only on the un-converted path, so it is still the
-        // upstream mime; anything else is what we just encoded.
-        const servedMime = imageBufferToUse === imageBuffer ? upstreamContentType : outputMime;
-
-        toCache(id, {
-          contentType: servedMime,
-          buffer: imageBufferToUse,
-        });
-
-        return { contentType: servedMime, body: imageBufferToUse };
+        return { contentType: output.contentType, body: output.buffer };
       });
     } catch (error) {
       const failure = toUpstreamError(error);

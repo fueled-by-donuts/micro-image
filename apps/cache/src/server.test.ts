@@ -18,7 +18,7 @@ import {
   avifChromaSubsampling,
 } from "./server";
 import { MAX_REDIRECTS } from "./upstream-guard";
-import { clearCache, setSourceCacheMaxBytes, sourceCacheBytes } from "./cache";
+import { cacheBytes, clearCache, setSourceCacheMaxBytes, sourceCacheBytes } from "./cache";
 import {
   makeAnimatedWebp,
   makeApng,
@@ -880,6 +880,68 @@ describe("GET /cache — source cache", () => {
     expect(a.statusCode).toBeGreaterThanOrEqual(500);
     expect(origin.hits["/cat.jpg"]).toBe(2);
     expect(sourceCacheBytes()).toBe(0);
+  });
+});
+
+describe("GET /cache — output sharing", () => {
+  it("answers every width past the source's own with one encode", async () => {
+    const jpeg = await makeJpeg({ width: 400, height: 300, quality: 95 });
+    origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
+
+    const at = async (width: string) =>
+      (await get({ image: `${origin!.url}/cat.jpg`, width, format: "webp" })).rawPayload;
+
+    const own = await at("400");
+    const held = cacheBytes();
+    const wider = await at("1900");
+
+    expect(wider.equals(own)).toBe(true);
+    // the second response is an alias, not another copy
+    expect(cacheBytes() - held).toBeLessThan(own.byteLength);
+  });
+
+  it.each([
+    { name: "wide", width: 400, height: 300, widths: [399, 400, 401, 4096] },
+    { name: "taller than the box", width: 200, height: 5000, widths: [163, 164, 165, 200, 300] },
+  ])(
+    "serves the bytes a lone transform would, around the cut-off [$name]",
+    async ({ width, height, widths }) => {
+      const png = await makePng({ width, height });
+      origin = await startOrigin({ "/a.png": { body: png, contentType: "image/png" } });
+
+      for (const requested of widths) {
+        const res = await get({
+          image: `${origin.url}/a.png`,
+          width: String(requested),
+          format: "webp",
+        });
+        const alone = await compress(png, { contentType: "image/webp", width: requested });
+
+        expect({ requested, same: res.rawPayload.equals(alone) }).toEqual({
+          requested,
+          same: true,
+        });
+      }
+    }
+  );
+
+  it("does not serve a replaced source's old output for a new width", async () => {
+    const body = (background: { r: number; g: number; b: number }) =>
+      sharp({ create: { width: 100, height: 100, channels: 3, background } })
+        .png()
+        .toBuffer();
+    const routes = {
+      "/a.png": { body: await body({ r: 255, g: 0, b: 0 }), contentType: "image/png" },
+    };
+    setSourceCacheMaxBytes(0);
+    origin = await startOrigin(routes);
+
+    await get({ image: `${origin.url}/a.png`, width: "100", format: "webp" });
+    routes["/a.png"].body = await body({ r: 0, g: 0, b: 255 });
+    const res = await get({ image: `${origin.url}/a.png`, width: "200", format: "webp" });
+
+    const { dominant } = await sharp(res.rawPayload).stats();
+    expect(dominant.b).toBeGreaterThan(dominant.r);
   });
 });
 

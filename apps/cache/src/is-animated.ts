@@ -49,6 +49,29 @@ export interface Probe {
   frames: number | null;
   /** The embedded-profile conversion can be skipped; see `hasNoOpProfile`. */
   noOpProfile: boolean;
+  /** Stored pixel size, or `null` when nothing can decode the image. */
+  size: { width: number; height: number } | null;
+}
+
+/**
+ * One answer per held original. Every width and format of a source asks the
+ * same question of the same buffer, and the answer goes when the buffer does.
+ */
+const probes = new WeakMap<Buffer, Promise<Probe>>();
+
+/** `run` starts the probe, so the caller can queue it; a known answer skips the queue. */
+export function probeOnce(
+  buffer: Buffer,
+  run: (work: () => Promise<Probe>) => Promise<Probe>
+): Promise<Probe> {
+  let answer = probes.get(buffer);
+
+  if (!answer) {
+    answer = run(() => probe(buffer));
+    probes.set(buffer, answer);
+  }
+
+  return answer;
 }
 
 /**
@@ -63,10 +86,14 @@ export async function probe(buffer: Buffer): Promise<Probe> {
   } catch {
     // Undecodable. Callers treat this as "not animated" and let the transform
     // fail on its own terms, which keeps the error surface in one place.
-    return { frames: null, noOpProfile: false };
+    return { frames: null, noOpProfile: false, size: null };
   }
 
-  return { frames: framesFromMetadata(buffer, metadata), noOpProfile: hasNoOpProfile(metadata) };
+  return {
+    frames: framesFromMetadata(buffer, metadata),
+    noOpProfile: hasNoOpProfile(metadata),
+    size: { width: metadata.width, height: metadata.height },
+  };
 }
 
 function framesFromMetadata(buffer: Buffer, metadata: Metadata): number {
