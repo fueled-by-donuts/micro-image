@@ -50,16 +50,16 @@ pub enum Chroma {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ChromaMode {
     Always(Chroma),
-    /// 4:2:0 for a JPEG that has no more than that, 4:4:4 for anything else.
+    /// 4:2:0 for a JPEG that stores chroma below full resolution, 4:4:4 for anything else.
     Auto,
 }
 
 impl ChromaMode {
     pub fn parse(value: &str) -> Result<Self, String> {
         match value {
-            "" | "4:2:0" => Ok(Self::Always(Chroma::Half)),
+            "4:2:0" => Ok(Self::Always(Chroma::Half)),
             "4:4:4" => Ok(Self::Always(Chroma::Full)),
-            "auto" => Ok(Self::Auto),
+            "" | "auto" => Ok(Self::Auto),
             _ => Err(format!(
                 "AVIF_CHROMA must be 4:2:0, 4:4:4 or auto, got {value:?}"
             )),
@@ -74,8 +74,8 @@ impl ChromaMode {
         }
     }
 
-    /// What the disk cache's version ends in. Empty by default, so that entries written
-    /// before the setting existed stay valid.
+    /// What the disk cache's version ends in. Empty for 4:2:0, which writes the bytes the
+    /// server wrote before the setting existed.
     pub fn version(self) -> String {
         match self {
             Self::Always(Chroma::Half) => String::new(),
@@ -348,7 +348,7 @@ mod tests {
     #[test]
     fn reads_the_chroma_mode_and_refuses_a_typo() {
         for (value, version) in [
-            ("", ""),
+            ("", "/auto-q49"),
             ("4:2:0", ""),
             ("4:4:4", "/4:4:4-q49"),
             ("auto", "/auto-q49"),

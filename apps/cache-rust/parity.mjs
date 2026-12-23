@@ -291,7 +291,7 @@ const avif = Object.keys(files).flatMap((name) => [
   [`${source(name)}&width=300&format=avif`],
   [`${source(name)}&width=101&format=avif&quality=50`],
 ]);
-await compare("auto", avif);
+await compare("", avif);
 await compare("4:4:4", avif);
 console.log(`${compares} cases, ${different} different`);
 

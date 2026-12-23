@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import {
   buildServer,
@@ -18,7 +18,6 @@ import {
   avifChromaSubsampling,
   avifQuality444,
   parseAvifChroma,
-  pipelineVersion,
   pipelineVersionFor,
   type AvifChroma,
 } from "./server";
@@ -473,14 +472,14 @@ describe("GET /cache — AVIF output", () => {
 });
 
 /**
- * `AVIF_CHROMA` is an opt-in: unset keeps 4:2:0 at quality 50, byte for byte.
- * docs/research/2026-12-23-avif-text-chroma/ measures why 4:4:4 is offered.
+ * `AVIF_CHROMA` unset is "auto".
+ * docs/research/2026-12-23-avif-text-chroma/ measures what each mode costs.
  */
 describe("GET /cache — AVIF chroma mode", () => {
   const jpeg420 = () => makeJpeg({ width: 400, height: 300, quality: 80 });
   const png = () => makePng({ width: 400, height: 300 });
 
-  function serverWith(avifChroma: AvifChroma) {
+  function serverWith(avifChroma?: AvifChroma) {
     app = buildServer({ logger: false, trustedOrigins: [origin!.url], avifChroma });
     return app;
   }
@@ -493,7 +492,7 @@ describe("GET /cache — AVIF chroma mode", () => {
       .toBuffer();
   }
 
-  async function avifOf(mode: AvifChroma, path: string) {
+  async function avifOf(mode: AvifChroma | undefined, path: string) {
     const res = await serverWith(mode).inject({
       method: "GET",
       url: "/cache",
@@ -503,18 +502,18 @@ describe("GET /cache — AVIF chroma mode", () => {
     return res.rawPayload;
   }
 
-  it("reads unset and empty as 4:2:0 and refuses anything else", () => {
-    expect(parseAvifChroma(undefined)).toBe("4:2:0");
-    expect(parseAvifChroma("")).toBe("4:2:0");
+  it("reads unset and empty as auto and refuses anything else", () => {
+    expect(parseAvifChroma(undefined)).toBe("auto");
+    expect(parseAvifChroma("")).toBe("auto");
+    expect(parseAvifChroma("4:2:0")).toBe("4:2:0");
     expect(parseAvifChroma("4:4:4")).toBe("4:4:4");
     expect(parseAvifChroma("auto")).toBe("auto");
     expect(() => parseAvifChroma("444")).toThrow(/AVIF_CHROMA/);
   });
 
-  it("keeps the disk version of the default mode and changes it for the others", () => {
-    expect(pipelineVersionFor("4:2:0")).toBe(pipelineVersion);
-    expect(pipelineVersionFor("4:4:4")).not.toBe(pipelineVersion);
-    expect(pipelineVersionFor("auto")).not.toBe(pipelineVersionFor("4:4:4"));
+  it("gives each mode its own disk version", () => {
+    const versions = (["4:2:0", "4:4:4", "auto"] as const).map(pipelineVersionFor);
+    expect(new Set(versions).size).toBe(3);
   });
 
   it("encodes every source at 4:4:4, quality 49, under 4:4:4", async () => {
@@ -525,6 +524,20 @@ describe("GET /cache — AVIF chroma mode", () => {
     expect(
       Buffer.compare(await avifOf("4:4:4", "/cat.jpg"), await expected(source, "4:4:4", 49))
     ).toBe(0);
+  });
+
+  it("encodes a png at 4:4:4 when nothing is configured", async () => {
+    const graphic = await png();
+    origin = await startOrigin({ "/ui.png": { body: graphic, contentType: "image/png" } });
+    vi.stubEnv("AVIF_CHROMA", undefined);
+
+    try {
+      expect(
+        Buffer.compare(await avifOf(undefined, "/ui.png"), await expected(graphic, "4:4:4", 49))
+      ).toBe(0);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("keeps a 4:2:0 jpeg at 4:2:0 and moves a png to 4:4:4 under auto", async () => {

@@ -343,13 +343,14 @@ export const avifEffort = 3;
 export const avifChromaSubsampling: "4:2:0" | "4:4:4" = "4:2:0";
 
 /**
- * Which AVIF chroma layout to encode, from `AVIF_CHROMA`. Unset is "4:2:0", so the
- * output is unchanged unless an operator opts in.
+ * Which AVIF chroma layout to encode, from `AVIF_CHROMA`. Unset is "auto".
  *
  * - "4:2:0": every AVIF at 4:2:0, quality 50.
  * - "4:4:4": every AVIF at 4:4:4, quality 49.
  * - "auto": 4:2:0 when the source is a JPEG that already stores chroma at half
- *   resolution, 4:4:4 otherwise (PNG, WebP, 4:4:4 JPEG).
+ *   resolution, 4:4:4 otherwise (PNG, WebP, 4:4:4 JPEG). A 4:2:0 JPEG shrunk to
+ *   half its width or less does have full-resolution chroma to keep. It stays at
+ *   4:2:0 because 4:4:4 costs 1.12x the encode CPU and gains a photo 1-2% of bytes.
  *
  * Measured in `docs/research/2026-12-23-avif-text-chroma/`, linux-x64, effort 3,
  * against 4:2:0 at equal SSIMULACRA2. 4:4:4 needs 0.98-0.99x the bytes on photos
@@ -361,7 +362,7 @@ export type AvifChroma = "4:2:0" | "4:4:4" | "auto";
 
 export function parseAvifChroma(value: string | undefined): AvifChroma {
   if (value === undefined || value === "") {
-    return "4:2:0";
+    return "auto";
   }
 
   if (value === "4:2:0" || value === "4:4:4" || value === "auto") {
@@ -374,7 +375,6 @@ export function parseAvifChroma(value: string | undefined): AvifChroma {
 /** The layout one encode uses: `mode` resolved against what the source is. */
 export function avifChromaFor(mode: AvifChroma, subsampledSource: boolean): "4:2:0" | "4:4:4" {
   if (mode === "auto") {
-    // A 4:2:0 JPEG has no full-resolution chroma left to keep.
     return subsampledSource ? "4:2:0" : "4:4:4";
   }
 
@@ -415,8 +415,8 @@ export function effectiveQuality(
  * entry written under another value is not read. Raise the leading number when
  * `compress` changes in a way none of the others shows.
  *
- * The default chroma mode yields the same string as before `AVIF_CHROMA`
- * existed, so turning nothing on keeps every disk entry.
+ * "4:2:0" yields the same string as before `AVIF_CHROMA` existed, because it
+ * writes the same bytes. The default, "auto", starts a fresh set of entries.
  */
 export function pipelineVersionFor(chroma: AvifChroma): string {
   return [
@@ -431,8 +431,6 @@ export function pipelineVersionFor(chroma: AvifChroma): string {
     chroma === "4:2:0" ? avifChromaSubsampling : `${chroma}-q${avifQuality444}`,
   ].join("/");
 }
-
-export const pipelineVersion = pipelineVersionFor("4:2:0");
 
 export function imageFromMime(
   image: sharp.Sharp,
