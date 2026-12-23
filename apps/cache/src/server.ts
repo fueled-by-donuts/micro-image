@@ -13,6 +13,7 @@ import { probeOnce } from "./is-animated";
 import { coalesce } from "./coalesce";
 import { createDiskCache, type DiskCacheOptions } from "./disk-cache";
 import { etagFor, matchesEtag } from "./etag";
+import { dropUnusedScans } from "./jpeg-scans";
 import { createLimit, transformConcurrency } from "./limit";
 import {
   createUpstream,
@@ -159,6 +160,11 @@ export interface CompressOptions {
    * (`hasNoOpProfile`), so sharp may skip it. Output is identical either way.
    */
   noOpProfile?: boolean;
+  /**
+   * Strip the scans of a progressive JPEG that a 1/8 decode ignores before handing
+   * it to sharp (`dropUnusedScans`). The pixels are identical either way.
+   */
+  dropJpegScans?: boolean;
 }
 
 export const gifMime = "image/gif";
@@ -403,12 +409,14 @@ export function imageFromMime(image: sharp.Sharp, mime?: string, quality?: numbe
 }
 
 export function compress(buffer: Buffer, options: CompressOptions): Promise<Buffer> {
-  let sharpImage = sharp(buffer, options.noOpProfile ? { ignoreIcc: true } : {});
-
   // Always bounded, even with no width. See `maxHeight`.
+  const box = { width: options.width ?? maxWidth, height: maxHeight };
+  const input = options.dropJpegScans ? dropUnusedScans(buffer, box) : buffer;
+
+  let sharpImage = sharp(input, options.noOpProfile ? { ignoreIcc: true } : {});
+
   sharpImage = sharpImage.resize({
-    width: options.width ?? maxWidth,
-    height: maxHeight,
+    ...box,
     fit: "inside",
     withoutEnlargement: true,
   });
@@ -460,6 +468,8 @@ export interface BuildServerOptions {
   transformConcurrency?: number;
   /** Keeps responses on disk too. Overrides `CACHE_DIR`; false turns it off. */
   diskCache?: DiskCacheOptions | false;
+  /** See `CompressOptions.dropJpegScans`. Overrides `JPEG_DROP_SCANS=1`. */
+  dropJpegScans?: boolean;
 }
 
 /**
@@ -490,6 +500,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   // Every sharp call goes through this, so a burst of misses queues instead of
   // time-slicing more transforms than there are cores. See `createLimit`.
   const transform = createLimit(options.transformConcurrency ?? transformConcurrency());
+  const dropJpegScans = options.dropJpegScans ?? process.env.JPEG_DROP_SCANS === "1";
 
   // Off unless a directory is configured: a container's own disk may not outlive
   // it, and filling it uninvited would be worse than a cold start.
@@ -679,6 +690,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
               blur: resolved.blur,
               quality: resolved.quality,
               noOpProfile: probed.noOpProfile,
+              dropJpegScans,
             })
           );
 
