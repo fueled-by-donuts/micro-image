@@ -6,3 +6,10 @@ export interface IProviderOptions {
   format?: string;
   blur?: number;
 }
+
+/**
+ * One image's URL with the width left open. A srcset is the same URL at up to 19
+ * widths, so everything that depends on the source, its encoding above all, is
+ * worked out once when the builder is made.
+ */
+export type UrlForWidth = (width: number | undefined) => string;
