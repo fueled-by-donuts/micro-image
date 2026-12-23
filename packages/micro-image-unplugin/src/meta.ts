@@ -1,6 +1,5 @@
-import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import sharp from "sharp";
+import { readEntry, sha256, writeEntry } from "./disk-cache";
 
 /**
  * What the `?micro` loader knows about one source file.
@@ -23,21 +22,25 @@ export interface SourceMeta {
 const placeholderWidth = 16;
 const placeholderQuality = 50;
 
+/** Raise it when the same bytes and settings should give a different `SourceMeta`. */
+const cacheVersion = 1;
+
 /**
  * One entry per path, checked against a hash of the bytes, so an edited file
  * replaces its entry instead of adding one. Lives as long as the build or dev
- * server does; a disk cache is later work.
+ * server does. The directory behind it outlives both.
  */
 const cache = new Map<string, { hash: string; meta: Promise<SourceMeta> }>();
 
-export async function readSourceMeta(file: string): Promise<SourceMeta> {
+/** `cacheDirectory` keeps each result across builds. Without one, only this process remembers. */
+export async function readSourceMeta(file: string, cacheDirectory?: string): Promise<SourceMeta> {
   const bytes = await readFile(file);
-  const hash = createHash("sha256").update(bytes).digest("hex");
+  const hash = sha256(bytes);
 
   const cached = cache.get(file);
   if (cached?.hash === hash) return cached.meta;
 
-  const meta = computeSourceMeta(bytes, file);
+  const meta = loadSourceMeta(bytes, hash, file, cacheDirectory);
   cache.set(file, { hash, meta });
   // A failed read must not stay cached, or fixing the file would not fix the build.
   meta.catch(() => {
@@ -46,7 +49,41 @@ export async function readSourceMeta(file: string): Promise<SourceMeta> {
   return meta;
 }
 
+async function loadSourceMeta(
+  bytes: Buffer,
+  hash: string,
+  file: string,
+  cacheDirectory: string | undefined
+): Promise<SourceMeta> {
+  if (cacheDirectory === undefined) return computeSourceMeta(bytes, file);
+
+  // Everything the result depends on. `versions` covers sharp, libvips and each codec.
+  const { versions } = await loadSharp();
+  const key = sha256(
+    JSON.stringify([
+      cacheVersion,
+      hash,
+      placeholderWidth,
+      placeholderQuality,
+      versions,
+      process.platform,
+      process.arch,
+    ])
+  );
+
+  const stored = await readEntry<SourceMeta>(cacheDirectory, key);
+  if (stored) return stored;
+
+  const meta = await computeSourceMeta(bytes, file);
+  await writeEntry(cacheDirectory, key, meta);
+  return meta;
+}
+
+/** Loaded on first use, so a build that reads no image does not pay for it. */
+const loadSharp = async () => (await import("sharp")).default;
+
 async function computeSourceMeta(bytes: Buffer, file: string): Promise<SourceMeta> {
+  const sharp = await loadSharp();
   // No `.rotate()`: the proxy does not apply EXIF orientation, so neither does
   // this. Both paths have to report the same box for the same file.
   const { width, height } = await sharp(bytes).metadata();

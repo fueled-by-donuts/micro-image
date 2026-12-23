@@ -82,6 +82,14 @@ describe("vite build", () => {
     expect(channels).toBe(4);
   });
 
+  it("keeps what it read in Vite's cache directory, outside the output", async () => {
+    await buildLibrary("https://example.com");
+
+    // no package.json above `root`, so Vite puts its cache in `.vite`
+    const entries = await readdir(join(root, ".vite", "micro-image"));
+    expect(entries).toHaveLength(2);
+  });
+
   it("refuses to build without an origin rather than emit a src the proxy cannot fetch", async () => {
     await expect(buildLibrary()).rejects.toThrow(/set the `origin` option/);
   });
