@@ -16,6 +16,11 @@ import {
   avifQuality,
   avifEffort,
   avifChromaSubsampling,
+  avifQuality444,
+  parseAvifChroma,
+  pipelineVersion,
+  pipelineVersionFor,
+  type AvifChroma,
 } from "./server";
 import { MAX_REDIRECTS } from "./upstream-guard";
 import { cacheBytes, clearCache, setSourceCacheMaxBytes, sourceCacheBytes } from "./cache";
@@ -464,6 +469,93 @@ describe("GET /cache — AVIF output", () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.json().supported).toContain("avif");
+  });
+});
+
+/**
+ * `AVIF_CHROMA` is an opt-in: unset keeps 4:2:0 at quality 50, byte for byte.
+ * docs/research/2026-12-23-avif-text-chroma/ measures why 4:4:4 is offered.
+ */
+describe("GET /cache — AVIF chroma mode", () => {
+  const jpeg420 = () => makeJpeg({ width: 400, height: 300, quality: 80 });
+  const png = () => makePng({ width: 400, height: 300 });
+
+  function serverWith(avifChroma: AvifChroma) {
+    app = buildServer({ logger: false, trustedOrigins: [origin!.url], avifChroma });
+    return app;
+  }
+
+  /** The proxy's resize then encode, rebuilt rather than reusing `compress`. */
+  async function expected(source: Buffer, chroma: "4:2:0" | "4:4:4", quality: number) {
+    return sharp(source)
+      .resize({ width: 200, withoutEnlargement: true })
+      .avif({ quality, effort: avifEffort, chromaSubsampling: chroma })
+      .toBuffer();
+  }
+
+  async function avifOf(mode: AvifChroma, path: string) {
+    const res = await serverWith(mode).inject({
+      method: "GET",
+      url: "/cache",
+      query: { image: `${origin!.url}${path}`, width: "200", format: "avif" },
+    });
+    expect(res.statusCode).toBe(200);
+    return res.rawPayload;
+  }
+
+  it("reads unset and empty as 4:2:0 and refuses anything else", () => {
+    expect(parseAvifChroma(undefined)).toBe("4:2:0");
+    expect(parseAvifChroma("")).toBe("4:2:0");
+    expect(parseAvifChroma("4:4:4")).toBe("4:4:4");
+    expect(parseAvifChroma("auto")).toBe("auto");
+    expect(() => parseAvifChroma("444")).toThrow(/AVIF_CHROMA/);
+  });
+
+  it("keeps the disk version of the default mode and changes it for the others", () => {
+    expect(pipelineVersionFor("4:2:0")).toBe(pipelineVersion);
+    expect(pipelineVersionFor("4:4:4")).not.toBe(pipelineVersion);
+    expect(pipelineVersionFor("auto")).not.toBe(pipelineVersionFor("4:4:4"));
+  });
+
+  it("encodes every source at 4:4:4, quality 49, under 4:4:4", async () => {
+    const source = await jpeg420();
+    origin = await startOrigin({ "/cat.jpg": { body: source, contentType: "image/jpeg" } });
+
+    expect(avifQuality444).toBe(49);
+    expect(
+      Buffer.compare(await avifOf("4:4:4", "/cat.jpg"), await expected(source, "4:4:4", 49))
+    ).toBe(0);
+  });
+
+  it("keeps a 4:2:0 jpeg at 4:2:0 and moves a png to 4:4:4 under auto", async () => {
+    const photo = await jpeg420();
+    const graphic = await png();
+    origin = await startOrigin({
+      "/cat.jpg": { body: photo, contentType: "image/jpeg" },
+      "/ui.png": { body: graphic, contentType: "image/png" },
+    });
+
+    expect(
+      Buffer.compare(await avifOf("auto", "/cat.jpg"), await expected(photo, "4:2:0", 50))
+    ).toBe(0);
+    await app?.close();
+    clearCache();
+    expect(
+      Buffer.compare(await avifOf("auto", "/ui.png"), await expected(graphic, "4:4:4", 49))
+    ).toBe(0);
+  });
+
+  it("moves a 4:4:4 jpeg to 4:4:4 under auto", async () => {
+    const source = await sharp({
+      create: { width: 400, height: 300, channels: 3, background: { r: 200, g: 40, b: 40 } },
+    })
+      .jpeg({ quality: 90, chromaSubsampling: "4:4:4" })
+      .toBuffer();
+    origin = await startOrigin({ "/red.jpg": { body: source, contentType: "image/jpeg" } });
+
+    expect(
+      Buffer.compare(await avifOf("auto", "/red.jpg"), await expected(source, "4:4:4", 49))
+    ).toBe(0);
   });
 });
 

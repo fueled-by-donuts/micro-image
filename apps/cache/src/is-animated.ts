@@ -51,6 +51,8 @@ export interface Probe {
   noOpProfile: boolean;
   /** Stored pixel size, or `null` when nothing can decode the image. */
   size: { width: number; height: number } | null;
+  /** A JPEG that stores chroma below full resolution (4:2:0, 4:2:2, ...). */
+  subsampledJpeg: boolean;
 }
 
 /**
@@ -86,13 +88,17 @@ export async function probe(buffer: Buffer): Promise<Probe> {
   } catch {
     // Undecodable. Callers treat this as "not animated" and let the transform
     // fail on its own terms, which keeps the error surface in one place.
-    return { frames: null, noOpProfile: false, size: null };
+    return { frames: null, noOpProfile: false, size: null, subsampledJpeg: false };
   }
 
   return {
     frames: framesFromMetadata(buffer, metadata),
     noOpProfile: hasNoOpProfile(metadata),
     size: { width: metadata.width, height: metadata.height },
+    subsampledJpeg:
+      metadata.format === "jpeg" &&
+      metadata.chromaSubsampling !== undefined &&
+      !metadata.chromaSubsampling.startsWith("4:4:4"),
   };
 }
 
