@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { getImageProportions } from "./image-utils";
 import { FakeImage, installImageStub } from "./test-helpers";
 
@@ -11,12 +11,35 @@ beforeEach(() => {
   installImageStub();
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("getImageProportions — current behaviour", () => {
   it("resolves with the intrinsic dimensions", async () => {
     const promise = getImageProportions(URL);
     FakeImage.instances[0]!.fireLoad(4000, 3000);
 
     await expect(promise).resolves.toEqual({ width: 4000, height: 3000 });
+  });
+
+  it("resolves once the dimensions are known, before the image has loaded", async () => {
+    vi.useFakeTimers();
+    const promise = getImageProportions(URL);
+    Object.assign(FakeImage.instances[0]!, { width: 4000, height: 3000 });
+    vi.advanceTimersByTime(100);
+
+    await expect(promise).resolves.toEqual({ width: 4000, height: 3000 });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("stops looking for dimensions once the image fails", async () => {
+    vi.useFakeTimers();
+    const promise = getImageProportions(URL);
+    FakeImage.instances[0]!.fireError();
+
+    await expect(promise).rejects.toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("rejects when the image fails to load", async () => {
