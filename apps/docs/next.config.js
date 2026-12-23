@@ -4,6 +4,8 @@ const showcaseImages = ["/neom-bA32w6lebJg-unsplash.jpg", "/sniffa.gif"];
 
 module.exports = {
   reactStrictMode: true,
+  // /api/meta shares the proxy's address guard, which is TypeScript source
+  transpilePackages: ["micro-image-cache"],
   headers: async () =>
     showcaseImages.map((source) => ({
       source,
