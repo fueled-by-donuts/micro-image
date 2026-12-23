@@ -34,11 +34,13 @@ function makeReq(method: string, query: Record<string, string> = {}): NextApiReq
 
 /** Stubs fetch so each url reports the given content-length (null = absent). */
 function stubFetch(lengths: Record<string, string | null>) {
+  const cancel = vi.fn(async () => {});
   const fetchMock = vi.fn(async (url: string) => ({
     headers: { get: (name: string) => (name === "content-length" ? (lengths[url] ?? null) : null) },
+    body: { cancel },
   }));
   vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
+  return Object.assign(fetchMock, { cancel });
 }
 
 const ORIGINAL = "https://example.com/cat.jpg";
@@ -73,6 +75,15 @@ describe("/api/meta — happy path", () => {
     await handler(makeReq("GET", { originalSrc: ORIGINAL, currentSrc: PROCESSED }), res);
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("cancels both bodies, since it only reads headers", async () => {
+    const fetchMock = stubFetch({ [ORIGINAL]: "100000", [PROCESSED]: "25000" });
+    const { res } = makeRes();
+
+    await handler(makeReq("GET", { originalSrc: ORIGINAL, currentSrc: PROCESSED }), res);
+
+    expect(fetchMock.cancel).toHaveBeenCalledTimes(2);
   });
 });
 
