@@ -9,6 +9,10 @@ services:
     envVars:
       - key: PORT
         value: 9999
+      # The proxy already runs one transform per core. More libvips threads on one CPU cost
+      # up to 8% CPU and 3% larger AVIFs: docs/research/2026-12-23-encoder-cpu
+      - key: VIPS_CONCURRENCY
+        value: 1
 
   # A static site
   - type: web
