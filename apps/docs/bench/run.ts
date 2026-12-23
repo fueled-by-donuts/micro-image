@@ -22,7 +22,8 @@
  * BENCH_APP_ROOT is another checkout of this repo, already built, whose proxy and
  * docs app are measured instead of this one's. CI uses it to measure the base
  * branch with the PR's harness, so a difference between the two results comes
- * from the apps and never from the measuring code.
+ * from the apps and never from the measuring code. BENCH_PORT moves the three
+ * servers (3100), so two checkouts can be measured at once.
  */
 import { spawn, type ChildProcess } from "child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
@@ -52,17 +53,21 @@ const SOURCE = join(__dirname, "..", "public", "neom-bA32w6lebJg-unsplash.jpg");
 const OUT = resolve(process.env.BENCH_OUT ?? join(__dirname, "results"));
 
 const HOST = "127.0.0.1";
+/** The docs app's port. The fixtures take the next one up, and the proxy sits 1000 above. */
+const PORT = Number(process.env.BENCH_PORT) || 3100;
 /** Serves the docs app, and the fixtures to the `next-image` row. */
-const ORIGIN = `http://${HOST}:3100`;
+const ORIGIN = `http://${HOST}:${PORT}`;
 /**
  * Serves the fixtures to the proxy, and is the one origin the proxy is told to
  * trust. It is a separate server so the runner can count what the proxy fetches.
  */
-const FIXTURE_ORIGIN = `http://${HOST}:3101`;
+const FIXTURE_ORIGIN = `http://${HOST}:${PORT + 1}`;
 // the proxy binds `localhost` (apps/cache/src/index.ts)
-const PROXY_ROOT = "http://localhost:4100";
+const PROXY_ROOT = `http://localhost:${PORT + 1000}`;
 const PROXY = `${PROXY_ROOT}/cache`;
 
+/** Warm-up loads in flight at once. Measured loads always run one at a time. */
+const WARMUPS = 4;
 const RUNS = Number(process.env.BENCH_RUNS) || 3;
 const HAR = process.env.BENCH_HAR === "1";
 /**
@@ -131,10 +136,20 @@ async function main() {
 
   const fixtureServer = serveFixtures();
   const children = [
-    start("proxy", ["dist/index.js"], CACHE, { PORT: "4100", TRUSTED_ORIGINS: FIXTURE_ORIGIN }),
+    start("proxy", ["dist/index.js"], CACHE, {
+      PORT: String(PORT + 1000),
+      TRUSTED_ORIGINS: FIXTURE_ORIGIN,
+    }),
     start(
       "docs",
-      [require.resolve("next/dist/bin/next", { paths: [DOCS] }), "start", "-H", HOST, "-p", "3100"],
+      [
+        require.resolve("next/dist/bin/next", { paths: [DOCS] }),
+        "start",
+        "-H",
+        HOST,
+        "-p",
+        String(PORT),
+      ],
       DOCS,
       { NODE_ENV: "production", BENCH_ORIGIN: FIXTURE_ORIGIN, BENCH_PROXY_URL: PROXY }
     ),
@@ -183,7 +198,7 @@ function serveFixtures() {
       .writeHead(200, { "Content-Type": "image/jpeg" })
       .end(readFileSync(join(FIXTURES, match[1])));
   });
-  server.listen(3101, HOST);
+  server.listen(PORT + 1, HOST);
   return server;
 }
 
@@ -196,10 +211,14 @@ async function measureAll() {
   let retries = 0;
   try {
     for (const layout of layoutsToRun) {
+      // per layout, so a full run's warm variants aren't evicted before they're measured
+      const warmed = await warmUp(browser, layout);
       for (const strategy of strategiesToRun) {
         for (const viewport of viewportsToRun) {
           const name = `${layout} ${strategy} ${viewport.name}`;
           try {
+            const warmUpError = warmed.get(`${strategy} ${viewport.name}`);
+            if (warmUpError) throw warmUpError;
             const measured = await measure(browser, layout, strategy, viewport);
             retries += measured.retries;
             const cell = summarize(layout, strategy, viewport, measured.loads);
@@ -222,6 +241,40 @@ async function measureAll() {
     await browser.close();
   }
   return { cells, failures, missing, retries };
+}
+
+/**
+ * Loads every cell of a layout once, which fills the proxy's and Next's caches so
+ * measured loads don't pay for encoding. Nothing here is recorded except the
+ * error of a cell that didn't load. Most of a load is fixed waiting, so the cells
+ * share the wait.
+ */
+async function warmUp(browser: Browser, layout: LayoutName): Promise<Map<string, Error>> {
+  const errors = new Map<string, Error>();
+  const cells = strategiesToRun.flatMap((strategy) =>
+    viewportsToRun.map((viewport) => ({ strategy, viewport }))
+  );
+  const worker = async () => {
+    for (let cell = cells.shift(); cell; cell = cells.shift()) {
+      const { strategy, viewport } = cell;
+      try {
+        // Unthrottled: about one throttled load in 300 stalls for good, and a cold
+        // 3840w encode is slow enough that a stall can't be told from work.
+        await load(browser, pageUrl(layout, strategy), viewport, {
+          timeout: 180_000,
+          throttle: null,
+        });
+      } catch (error) {
+        errors.set(`${strategy} ${viewport.name}`, error as Error);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: WARMUPS }, worker));
+  return errors;
+}
+
+function pageUrl(layout: LayoutName, strategy: StrategyName): string {
+  return `${ORIGIN}/bench?strategy=${encodeURIComponent(strategy)}&layout=${layout}`;
 }
 
 class NoSuchPage extends Error {}
@@ -275,18 +328,14 @@ async function cutSmallFixtures() {
   }
 }
 
-/** One warm-up load, then RUNS measured loads, each retried once. */
+/** RUNS measured loads of a warmed cell, each retried once. */
 async function measure(
   browser: Browser,
   layout: LayoutName,
   strategy: StrategyName,
   viewport: Viewport
 ): Promise<{ loads: Load[]; retries: number }> {
-  const url = `${ORIGIN}/bench?strategy=${encodeURIComponent(strategy)}&layout=${layout}`;
-  // fills the proxy's and Next's caches, so measured loads don't pay for encoding;
-  // a cold 3840w encode under throttling can take most of a minute
-  await load(browser, url, viewport, { timeout: 180_000 });
-
+  const url = pageUrl(layout, strategy);
   const loads: Load[] = [];
   let retries = 0;
   for (let run = 0; run < RUNS; run++) {
@@ -320,11 +369,18 @@ interface Load {
   cls: number;
 }
 
+interface LoadOptions {
+  timeout?: number;
+  har?: string;
+  /** Null loads at full speed. */
+  throttle?: typeof THROTTLE | null;
+}
+
 async function load(
   browser: Browser,
   url: string,
   viewport: Viewport,
-  { timeout = 30_000, har }: { timeout?: number; har?: string } = {}
+  { timeout = 30_000, har, throttle = THROTTLE }: LoadOptions = {}
 ): Promise<Load> {
   // a fresh context is a cold cache; Chromium otherwise reuses a wider cached candidate
   const context = await browser.newContext({
@@ -339,8 +395,8 @@ async function load(
 
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
-  if (THROTTLE) {
-    await cdp.send("Network.emulateNetworkConditions", { offline: false, ...THROTTLE });
+  if (throttle) {
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, ...throttle });
   }
   // CDP timestamps are monotonic seconds; the document request is time zero
   let navigationStart = 0;
