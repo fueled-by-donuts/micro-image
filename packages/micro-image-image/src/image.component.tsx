@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useImageCacheConfig } from "./image-cache-provider";
 import { IProviderOptions, UrlForWidth } from "./providers/base";
 
@@ -97,9 +97,12 @@ function resolveImage<GeneratorOptions extends IProviderOptions>(
 function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   props: IImageProps<GeneratorOptions>
 ): React.JSX.Element {
-  const config = useImageCacheConfig();
-  const { urlBuilder } = config;
+  const { cacheProxyUrl, defaultGeneratorOptions, generateUrl, urlBuilder } = useImageCacheConfig();
   const { src, width, height } = resolveImage(props);
+  const { alt, objectFit, sizes } = props;
+  // Compared by value below: callers write `generatorOptions` inline, so the
+  // object itself is new on every render.
+  const { format, quality, blur } = { ...defaultGeneratorOptions, ...props.generatorOptions };
 
   /**
    * The src that failed to load, rather than a boolean.
@@ -111,38 +114,12 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const failed = failedSrc === src;
 
-  const blurredImageSrc = config.generateUrl({
-    ...config.defaultGeneratorOptions,
-    ...props.generatorOptions,
-    url: config.cacheProxyUrl,
-    src,
-    width: 500,
-    blur: 5,
-  });
-
   /**
    * Only the build knows the source's real width. A written `width` sets the
    * aspect ratio and is often the display size (`width={183}` on a 5272px
    * photo), so capping at it would serve a blurry image.
    */
   const intrinsicWidth = props._micro?.width;
-
-  const srcSet = useMemo(() => {
-    const urlForWidth = urlBuilder({
-      ...config.defaultGeneratorOptions,
-      ...props.generatorOptions,
-      url: config.cacheProxyUrl,
-      src,
-    });
-    return generateSrcSet(intrinsicWidth, urlForWidth);
-  }, [
-    src,
-    intrinsicWidth,
-    props.generatorOptions,
-    config.cacheProxyUrl,
-    urlBuilder,
-    config.defaultGeneratorOptions,
-  ]);
 
   const loading = props.loading ?? "lazy";
 
@@ -151,7 +128,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
    * the slot before layout. Rather than guess the viewport, it waits for its
    * box to be measured, and ships no srcset until then.
    */
-  const measured = loading === "eager" && props.sizes === undefined;
+  const measured = loading === "eager" && sizes === undefined;
 
   const imageRef = useRef<HTMLImageElement | null>(null);
 
@@ -162,8 +139,22 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
    */
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
 
-  useEffect(() => {
+  /**
+   * The src whose real image has loaded. The inline placeholder comes off then,
+   * or it would show through any transparent pixels for the life of the page.
+   *
+   * Only a measured image shows one, so any other load is kept in a ref: as
+   * state, a page of N lazy images would render N more times as they arrive.
+   */
+  const lastLoadedSrc = useRef<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const placeholder = measured && loadedSrc !== src ? props._micro?.placeholder : undefined;
+
+  useLayoutEffect(() => {
     if (!measured) return;
+    // It may have loaded while it was lazy. A layout effect, so that a placeholder
+    // it no longer needs comes off before the browser paints.
+    setLoadedSrc(lastLoadedSrc.current);
     const img = imageRef.current;
     if (!img) return;
 
@@ -193,98 +184,123 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     // `failed` remounts the element, so the observer must follow the new node
   }, [measured, failed]);
 
-  /**
-   * The src whose real image has loaded. The inline placeholder comes off then,
-   * or it would show through any transparent pixels for the life of the page.
-   */
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const placeholder = loadedSrc === src ? undefined : props._micro?.placeholder;
+  const ratio = width / height;
 
-  let imgSources: Pick<React.ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet" | "sizes">;
-  if (!measured) {
-    // the first paint carries a real `sizes`, so no JavaScript gates the fetch
-    imgSources = {
-      src: blurredImageSrc,
-      srcSet,
-      sizes: props.sizes ?? defaultSizes(intrinsicWidth),
-    };
-  } else if (measuredWidth === null) {
-    // nothing to fetch yet; the inline placeholder, if any, fills the box
-    imgSources = {};
-  } else {
-    imgSources = { srcSet, sizes: `${measuredWidth}px` };
-  }
+  // React skips a subtree whose element is the one it rendered last time, so a
+  // parent that re-renders with the same props costs no diff here.
+  return useMemo(() => {
+    const srcSet = generateSrcSet(
+      intrinsicWidth,
+      urlBuilder({ url: cacheProxyUrl, src, format, quality, blur })
+    );
 
-  return (
-    <div
-      style={
-        {
-          "--ratio": width / height,
-          position: "relative",
-          width: "100%",
-          height: 0,
-          paddingBottom: "calc((1 / var(--ratio)) * 100%)",
-        } as React.CSSProperties
-      }
-    >
+    let imgSources: Pick<React.ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet" | "sizes">;
+    if (!measured) {
+      // the first paint carries a real `sizes`, so no JavaScript gates the fetch
+      imgSources = {
+        src: generateUrl({ url: cacheProxyUrl, src, format, quality, width: 500, blur: 5 }),
+        srcSet,
+        sizes: sizes ?? defaultSizes(intrinsicWidth),
+      };
+    } else if (measuredWidth === null) {
+      // nothing to fetch yet; the inline placeholder, if any, fills the box
+      imgSources = {};
+    } else {
+      imgSources = { srcSet, sizes: `${measuredWidth}px` };
+    }
+
+    return (
       <div
-        style={{
-          position: "absolute",
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-          ...(measured && placeholder
-            ? {
-                backgroundImage: `url("${placeholder}")`,
-                // With `w` descriptors the browser gives the image the `sizes`
-                // width as its natural width, so even `none` paints it at about
-                // the box width: only `contain` letterboxes.
-                backgroundSize: props.objectFit === "contain" ? "contain" : "cover",
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-              }
-            : {}),
-        }}
+        style={
+          {
+            "--ratio": ratio,
+            position: "relative",
+            width: "100%",
+            height: 0,
+            paddingBottom: "calc((1 / var(--ratio)) * 100%)",
+          } as React.CSSProperties
+        }
       >
-        {measured && !failed && (
-          // Without JavaScript nothing measures the box, so this copy carries
-          // the viewport fallback. With scripting on, a browser never parses a
-          // noscript's content, so it costs no fetch.
-          <noscript>
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            ...(placeholder
+              ? {
+                  backgroundImage: `url("${placeholder}")`,
+                  // With `w` descriptors the browser gives the image the `sizes`
+                  // width as its natural width, so even `none` paints it at about
+                  // the box width: only `contain` letterboxes.
+                  backgroundSize: objectFit === "contain" ? "contain" : "cover",
+                  backgroundPosition: "center",
+                  backgroundRepeat: "no-repeat",
+                }
+              : {}),
+          }}
+        >
+          {measured && !failed && (
+            // Without JavaScript nothing measures the box, so this copy carries
+            // the viewport fallback. With scripting on, a browser never parses a
+            // noscript's content, so it costs no fetch.
+            <noscript>
+              <img
+                srcSet={srcSet}
+                sizes={defaultSizes(intrinsicWidth)}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: objectFit || "none",
+                }}
+                alt={alt || ""}
+              />
+            </noscript>
+          )}
+          {!failed && (
             <img
-              srcSet={srcSet}
-              sizes={defaultSizes(intrinsicWidth)}
+              {...imgSources}
+              ref={imageRef}
+              loading={loading}
+              onLoad={() => {
+                lastLoadedSrc.current = src;
+                if (measured) setLoadedSrc(src);
+              }}
+              onError={() => setFailedSrc(src)}
               style={{
-                position: "absolute",
-                inset: 0,
                 width: "100%",
                 height: "100%",
-                objectFit: props.objectFit || "none",
+                objectFit: objectFit || "none",
               }}
-              alt={props.alt || ""}
+              // until it has sources, the noscript copy is the image a no-JS reader meets
+              alt={measured && measuredWidth === null ? "" : alt || ""}
             />
-          </noscript>
-        )}
-        {!failed && (
-          <img
-            {...imgSources}
-            ref={imageRef}
-            loading={loading}
-            onLoad={() => setLoadedSrc(src)}
-            onError={() => setFailedSrc(src)}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: props.objectFit || "none",
-            }}
-            // until it has sources, the noscript copy is the image a no-JS reader meets
-            alt={measured && measuredWidth === null ? "" : props.alt || ""}
-          />
-        )}
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  }, [
+    alt,
+    blur,
+    cacheProxyUrl,
+    failed,
+    format,
+    generateUrl,
+    intrinsicWidth,
+    loading,
+    measured,
+    measuredWidth,
+    objectFit,
+    placeholder,
+    quality,
+    ratio,
+    sizes,
+    src,
+    urlBuilder,
+  ]);
 }
 
 Image.displayName = "Image";

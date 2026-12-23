@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  */
 import React from "react";
-import { describe, it, expect, afterEach } from "vitest";
-import { renderHook, cleanup } from "@testing-library/react";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { render, renderHook, cleanup } from "@testing-library/react";
 import { ImageCacheProvider, useImageCacheConfig, defaultConfig } from "./image-cache-provider";
 
 afterEach(() => {
@@ -64,5 +64,28 @@ describe("useImageCacheConfig — current behaviour", () => {
     const config = configIn({ cacheProxyUrl: "" });
 
     expect(config.cacheProxyUrl).toBe(defaultConfig.cacheProxyUrl);
+  });
+});
+
+describe("ImageCacheProvider — re-renders", () => {
+  it("re-renders its consumers only when a value in the config changes", () => {
+    const onRender = vi.fn();
+    function Consumer() {
+      onRender(useImageCacheConfig().defaultGeneratorOptions?.quality);
+      return null;
+    }
+    const consumer = <Consumer />;
+    // the options are written inline, so each page holds a new object
+    const page = (value: number) => (
+      <ImageCacheProvider provider="ipx" defaultGeneratorOptions={{ quality: value }}>
+        {consumer}
+      </ImageCacheProvider>
+    );
+
+    const { rerender } = render(page(60));
+    rerender(page(60));
+    rerender(page(70));
+
+    expect(onRender.mock.calls).toEqual([[60], [70]]);
   });
 });

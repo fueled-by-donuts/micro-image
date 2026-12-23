@@ -1,3 +1,8 @@
+/**
+ * `ImageCacheProvider` and `Image` read `quality`, `format` and `blur` by name, so
+ * that a new object holding the same values costs no work. A new option has to be
+ * added in both.
+ */
 export interface IProviderOptions {
   url: string;
   src: string;
