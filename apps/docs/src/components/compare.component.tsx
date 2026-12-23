@@ -39,7 +39,9 @@ export default function Compare(props: IDocsImageWrapperProps) {
       return;
     }
 
-    image.onload = () => {
+    let stale = false;
+
+    const measure = () => {
       const params = new URLSearchParams({
         originalSrc: props.originalSrc,
         currentSrc: image.currentSrc,
@@ -47,9 +49,19 @@ export default function Compare(props: IDocsImageWrapperProps) {
       fetch("/api/meta?" + params)
         .then((res) => res.json())
         .then((data) => {
+          if (stale) return;
           setOriginal(data.original);
           setProcessed(data.processed);
         });
+    };
+
+    image.addEventListener("load", measure);
+    // a fast or cached image finishes before hydration, and its load event is gone
+    if (image.complete && image.naturalWidth > 0) measure();
+
+    return () => {
+      stale = true;
+      image.removeEventListener("load", measure);
     };
   }, [props.originalSrc]);
 
