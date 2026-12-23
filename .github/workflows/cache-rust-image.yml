@@ -36,7 +36,9 @@ jobs:
             -v cache:/cache -e CACHE_DIR=/cache micro-image-cache
           python3 -m http.server 8000 --bind 127.0.0.1 --directory apps/docs/public &
           url='http://127.0.0.1:4000/cache?width=400&image=http://127.0.0.1:8000/neom-bA32w6lebJg-unsplash.jpg'
-          curl --retry 20 --retry-connrefused --retry-delay 1 -sSf -o /dev/null http://127.0.0.1:4000/
+          for port in 8000 4000; do
+            curl --retry 20 --retry-connrefused --retry-delay 1 -sSf -o /dev/null http://127.0.0.1:$port/
+          done
           curl -sSf -o out.avif -H 'Accept: image/avif' "$url"
           head -c 12 out.avif | grep -a ftypavif
           # the disk cache is written after the response
