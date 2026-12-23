@@ -1,0 +1,4 @@
+aom314-s6-iq	aom-o3	aom	42,46,50,54,58	-	speed=6
+aommain-s6-iq	aommain	aom	42,46,50,54,58	-	speed=6
+aom314-s7-iq	aom-o3	aom	42,50,54,58,65	-	speed=7
+aommain-s7-iq	aommain	aom	42,50,54,58,65	-	speed=7

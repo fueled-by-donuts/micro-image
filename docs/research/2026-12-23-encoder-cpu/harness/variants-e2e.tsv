@@ -1,0 +1,5 @@
+stock			4
+o3	LD_PRELOAD=/w/lib/o3.so		4
+stock+drop		drop	4
+aommain	LD_PRELOAD=/w/lib/main.so		4
+aommain+drop	LD_PRELOAD=/w/lib/main.so	drop	4

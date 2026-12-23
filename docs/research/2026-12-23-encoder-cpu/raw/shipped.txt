@@ -1,0 +1,4 @@
+libvips | cpu ms, 20 images | factor | per-round range | rounds faster | outputs equal to stock | outputs stable
+stock | 4408 | 1.00x | 1.00-1.00 | 0/6 | 20/20 | True
+o3 | 2913 | 1.50x | 1.47-1.56 | 6/6 | 20/20 | True
+build.sh | 1407 | 3.12x | 3.10-3.20 | 6/6 | 1/20 | True

@@ -1,0 +1,5 @@
+neom-landscape.jpg 400 avif
+neom-landscape.jpg 1200 avif
+skin-portrait.jpg 1200 avif
+skin-portrait.jpg 1200 jpeg
+skin-portrait.jpg 1200 webp

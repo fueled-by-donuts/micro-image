@@ -93,6 +93,14 @@ The proxy also reads two optional settings for keeping responses on disk, so tha
 not encode everything again. `CACHE_DIR` is the directory, and without it nothing is written.
 `CACHE_DISK_MAX_BYTES` is how much it may hold, 1 GB by default. An entry expires after 30 days.
 
+Two more trade nothing visible for CPU. Both are measured in
+`docs/research/2026-12-23-encoder-cpu/`:
+
+- `JPEG_DROP_SCANS=0` turns off the removal of progressive JPEG scans that a 1/8 decode ignores.
+  It is on by default, because the output is identical.
+- `LIBVIPS_PATH` is the absolute path of a libvips built by `apps/cache/libvips`. `npm start`
+  preloads it in place of sharp's own, and the proxy refuses to boot if that did not happen.
+
 ## Deployment
 
 `render.yaml` defines three services: the cache proxy (node), the docs site (node), and

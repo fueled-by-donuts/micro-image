@@ -1,0 +1,15 @@
+neom-landscape.jpg | 1200 | full | 222.8 ms decode+resize | ssim2 100.00 | after AVIF 65.56 | 51752 B
+neom-landscape.jpg | 1200 | no last luma bit | 165.3 ms decode+resize | ssim2 92.73 | after AVIF 65.32 | 51454 B
+neom-landscape.jpg | 1200 | no last two luma bits | 131.6 ms decode+resize | ssim2 91.42 | after AVIF 65.12 | 50996 B
+neom-landscape.jpg | 640 | full | 170.2 ms decode+resize | ssim2 100.00 | after AVIF 66.27 | 16509 B
+neom-landscape.jpg | 640 | no last luma bit | 125.8 ms decode+resize | ssim2 94.90 | after AVIF 66.30 | 16439 B
+neom-landscape.jpg | 640 | no last two luma bits | 93.3 ms decode+resize | ssim2 94.51 | after AVIF 66.09 | 16469 B
+foliage-mtb.jpg | 400 | full | 19.2 ms decode+resize | ssim2 100.00 | after AVIF 67.68 | 16724 B
+foliage-mtb.jpg | 400 | no last luma bit | 14.1 ms decode+resize | ssim2 95.09 | after AVIF 66.82 | 16529 B
+foliage-mtb.jpg | 400 | no last two luma bits | 10.5 ms decode+resize | ssim2 91.60 | after AVIF 66.68 | 16268 B
+dirt-texture-mtb.jpg | 400 | full | 23.8 ms decode+resize | ssim2 100.00 | after AVIF 61.44 | 10440 B
+dirt-texture-mtb.jpg | 400 | no last luma bit | 13.9 ms decode+resize | ssim2 93.48 | after AVIF 60.67 | 10276 B
+dirt-texture-mtb.jpg | 400 | no last two luma bits | 10.9 ms decode+resize | ssim2 88.89 | after AVIF 59.97 | 10067 B
+foliage-mtb.jpg | 828 | full | 29.7 ms decode+resize | ssim2 100.00 | after AVIF 67.12 | 53593 B
+foliage-mtb.jpg | 828 | no last luma bit | 22.8 ms decode+resize | ssim2 88.28 | after AVIF 65.69 | 50826 B
+foliage-mtb.jpg | 828 | no last two luma bits | 19.6 ms decode+resize | ssim2 77.72 | after AVIF 61.30 | 47038 B

@@ -1,0 +1,12 @@
+build | cpu ms, 20 images | factor | rounds faster | outputs equal to first | outputs stable
+aom-os | 4601 | 1.00x | 0/6 | 20/20 | True
+aom-o3 | 2827 | 1.62x | 6/6 | 20/20 | True
+aom-o3v3 | 2877 | 1.59x | 6/6 | 20/20 | True
+aom-o3v3nr | 2824 | 1.64x | 6/6 | 20/20 | True
+o3pgo | 2784 | 1.66x | 6/6 | 20/20 | True
+aom315 | 2879 | 1.58x | 6/6 | 20/20 | True
+aommain | 1336 | 3.45x | 6/6 | 1/20 | True
+mainpgo | 1349 | 3.45x | 6/6 | 1/20 | True
+mainv3 | 1349 | 3.41x | 6/6 | 1/20 | True
+mainclang | 1349 | 3.38x | 6/6 | 1/20 | True
+mainclangv3 | 1345 | 3.40x | 6/6 | 1/20 | True
