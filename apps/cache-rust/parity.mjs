@@ -171,7 +171,7 @@ const get = (port, path, headers = {}) =>
       .on("error", reject);
   });
 
-async function start(command, args, port, chroma) {
+async function start(command, args, port, chroma, allowed) {
   const env = {
     ...process.env,
     PORT: port,
@@ -179,6 +179,7 @@ async function start(command, args, port, chroma) {
     MALLOC_ARENA_MAX: "2",
     TRUSTED_ORIGINS: at,
     AVIF_CHROMA: chroma,
+    ALLOWED_IMAGE_ORIGINS: allowed,
     UPSTREAM_MAX_BYTES: String(files["photo.jpg"] ? 4_000_000 : 2_900_000),
   };
   const child = spawn(command, args, { env, stdio: ["ignore", "ignore", "inherit"] });
@@ -261,9 +262,9 @@ const digest = ({ status, headers, body }) =>
 
 let compares = 0;
 let different = 0;
-async function compare(chroma, cases) {
-  const node = await start("node", [`${here}../cache/dist/index.js`], 4711, chroma);
-  const rust = await start(binary, [], 4712, chroma);
+async function compare(chroma, cases, allowed = "") {
+  const node = await start("node", [`${here}../cache/dist/index.js`], 4711, chroma, allowed);
+  const rust = await start(binary, [], 4712, chroma, allowed);
   for (const [query, headers] of cases) {
     const path = `/cache?${query}`;
     const answers = [];
@@ -293,6 +294,17 @@ const avif = Object.keys(files).flatMap((name) => [
 ]);
 await compare("", avif);
 await compare("4:4:4", avif);
+await compare(
+  "",
+  [
+    `${source("rgb.png")}&width=100`,
+    "image=https://b.example/a.jpg",
+    "image=https://a.example@b.example/a.jpg",
+    "image=http://10.0.0.1/a.jpg",
+    "image=not-a-url",
+  ].map((query) => [query]),
+  `${at}, https://a.example`
+);
 console.log(`${compares} cases, ${different} different`);
 
 origin.close();

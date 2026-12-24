@@ -129,10 +129,10 @@ function parseHttpUrl(value: string): URL | undefined {
 }
 
 /**
- * Origins that skip the address check, compared on scheme, host and port. A bad
- * entry throws at startup rather than silently trusting nothing.
+ * Origins compared on scheme, host and port. A bad entry throws at startup rather
+ * than silently matching nothing. `kind` names the list in that error.
  */
-export function parseTrustedOrigins(entries: readonly string[]): Set<string> {
+function parseOrigins(entries: readonly string[], kind: string): Set<string> {
   const origins = new Set<string>();
 
   for (const entry of entries) {
@@ -145,13 +145,23 @@ export function parseTrustedOrigins(entries: readonly string[]): Set<string> {
     const url = parseHttpUrl(trimmed);
 
     if (!url) {
-      throw new Error(`trusted origin "${trimmed}" is not an http(s) URL`);
+      throw new Error(`${kind} "${trimmed}" is not an http(s) URL`);
     }
 
     origins.add(url.origin);
   }
 
   return origins;
+}
+
+/** Origins that skip the address check. */
+export function parseTrustedOrigins(entries: readonly string[]): Set<string> {
+  return parseOrigins(entries, "trusted origin");
+}
+
+/** The only origins an image may be requested from. Empty allows every one. */
+export function parseAllowedOrigins(entries: readonly string[]): Set<string> {
+  return parseOrigins(entries, "allowed image origin");
 }
 
 /**
@@ -205,11 +215,18 @@ const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 
 export interface UpstreamOptions {
   trustedOrigins: ReadonlySet<string>;
+  /** See `parseAllowedOrigins`. */
+  allowedOrigins?: ReadonlySet<string>;
   timeoutMs: number;
   maxBytes: number;
 }
 
-export function createUpstream({ trustedOrigins, timeoutMs, maxBytes }: UpstreamOptions) {
+export function createUpstream({
+  trustedOrigins,
+  allowedOrigins = new Set(),
+  timeoutMs,
+  maxBytes,
+}: UpstreamOptions) {
   async function request<T>(url: string, config: AxiosRequestConfig<T>): Promise<AxiosResponse<T>> {
     // One deadline for the whole chain, so redirects cannot stretch the limit.
     const deadline = Date.now() + timeoutMs;
@@ -252,9 +269,20 @@ export function createUpstream({ trustedOrigins, timeoutMs, maxBytes }: Upstream
   }
 
   return {
-    /** Throws an `UpstreamError` for a malformed URL or a blocked IP literal. */
+    /**
+     * Throws an `UpstreamError` for a malformed URL, a blocked IP literal, or an
+     * origin outside `allowedOrigins`. A redirect is not held to that list: an
+     * allowed origin decides where its images live. The address check still runs
+     * on every hop.
+     */
     check(url: string): void {
       agentsFor(url, trustedOrigins);
+
+      const { origin } = new URL(url);
+
+      if (allowedOrigins.size > 0 && !allowedOrigins.has(origin)) {
+        throw new UpstreamError(`images from ${origin} are not allowed`, 403);
+      }
     },
 
     fetch(url: string) {

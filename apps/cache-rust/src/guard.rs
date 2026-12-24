@@ -123,6 +123,8 @@ pub struct Upstream {
     guarded: reqwest::Client,
     trusted: reqwest::Client,
     trusted_origins: HashSet<String>,
+    /// The only origins an image may be requested from. Empty allows every one.
+    allowed_origins: HashSet<String>,
     timeout: Duration,
     max_bytes: u64,
 }
@@ -156,23 +158,33 @@ enum Pool {
     Trusted,
 }
 
-impl Upstream {
-    /// parseTrustedOrigins: a bad entry fails the boot.
-    pub fn new(trusted: &str, timeout: Duration, max_bytes: u64) -> Result<Self, String> {
-        let mut trusted_origins = HashSet::new();
-        for entry in trusted.split(',') {
-            let t = entry.trim();
-            if t.is_empty() {
-                continue;
-            }
-            let url = parse_http_url(t)
-                .ok_or_else(|| format!("trusted origin \"{t}\" is not an http(s) URL"))?;
-            trusted_origins.insert(url.origin().ascii_serialization());
+/// parseOrigins: a bad entry fails the boot.
+fn parse_origins(entries: &str, kind: &str) -> Result<HashSet<String>, String> {
+    let mut origins = HashSet::new();
+    for entry in entries.split(',') {
+        let t = entry.trim();
+        if t.is_empty() {
+            continue;
         }
+        let url =
+            parse_http_url(t).ok_or_else(|| format!("{kind} \"{t}\" is not an http(s) URL"))?;
+        origins.insert(url.origin().ascii_serialization());
+    }
+    Ok(origins)
+}
+
+impl Upstream {
+    pub fn new(
+        trusted: &str,
+        allowed: &str,
+        timeout: Duration,
+        max_bytes: u64,
+    ) -> Result<Self, String> {
         Ok(Self {
             guarded: client(Some(Arc::new(GuardedResolver))),
             trusted: client(None),
-            trusted_origins,
+            trusted_origins: parse_origins(trusted, "trusted origin")?,
+            allowed_origins: parse_origins(allowed, "allowed image origin")?,
             timeout,
             max_bytes,
         })
@@ -208,8 +220,18 @@ impl Upstream {
         Ok((url, Pool::Guarded))
     }
 
+    /// Redirects are not held to `allowed_origins`: an allowed origin decides where its images
+    /// live. The address check still runs on every hop.
     pub fn check(&self, url: &str) -> Result<(), UpstreamError> {
-        self.pool_for(url).map(|_| ())
+        let origin = self.pool_for(url)?.0.origin().ascii_serialization();
+        if !self.allowed_origins.is_empty() && !self.allowed_origins.contains(&origin) {
+            return Err(UpstreamError::new(
+                format!("images from {origin} are not allowed"),
+                403,
+                None,
+            ));
+        }
+        Ok(())
     }
 
     /// Manual redirects, one deadline for the chain, size cap while streaming.
@@ -358,7 +380,8 @@ mod tests {
 
     #[test]
     fn checks_literals_in_every_spelling() {
-        let upstream = Upstream::new("http://127.0.0.1:9000", Duration::from_secs(1), 1).unwrap();
+        let upstream =
+            Upstream::new("http://127.0.0.1:9000", "", Duration::from_secs(1), 1).unwrap();
         for url in [
             "http://0x7f.1/",
             "http://2130706433/",
@@ -385,8 +408,31 @@ mod tests {
     }
 
     #[test]
-    fn a_bad_trusted_origin_fails_the_boot() {
-        assert!(Upstream::new("example.com", Duration::from_secs(1), 1).is_err());
-        assert!(Upstream::new(" , https://example.com ,", Duration::from_secs(1), 1).is_ok());
+    fn a_bad_origin_fails_the_boot() {
+        let boots =
+            |trusted, allowed| Upstream::new(trusted, allowed, Duration::from_secs(1), 1).is_ok();
+        assert!(!boots("example.com", ""));
+        assert!(!boots("", "example.com"));
+        assert!(boots(
+            " , https://example.com ,",
+            " , https://example.com ,"
+        ));
+    }
+
+    #[test]
+    fn allows_only_the_listed_origins() {
+        let allowed = "https://a.example/ignored, http://b.example:8080";
+        let upstream = Upstream::new("", allowed, Duration::from_secs(1), 1).unwrap();
+        for url in ["https://a.example/x.jpg", "http://b.example:8080/x.jpg"] {
+            assert!(upstream.check(url).is_ok(), "{url}");
+        }
+        for url in [
+            "http://a.example/x.jpg",
+            "https://a.example.evil.test/x.jpg",
+            "https://a.example@evil.test/x.jpg",
+            "http://b.example/x.jpg",
+        ] {
+            assert_eq!(upstream.check(url).unwrap_err().status, 403, "{url}");
+        }
     }
 }
