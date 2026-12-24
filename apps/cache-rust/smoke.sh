@@ -5,7 +5,8 @@ set -e
 docker run -d --name proxy --network host -e TRUSTED_ORIGINS=http://127.0.0.1:8000 \
   -e ALLOWED_IMAGE_ORIGINS=http://127.0.0.1:8000 -v cache:/cache -e CACHE_DIR=/cache "$1"
 python3 -m http.server 8000 --bind 127.0.0.1 --directory apps/docs/public &
-trap 'kill %1; docker logs proxy; docker rm -f proxy' EXIT
+origin=$!
+trap 'kill $origin; docker logs proxy; docker rm -f proxy' EXIT
 for port in 8000 4000; do
   curl --retry 20 --retry-connrefused --retry-delay 1 -sSf -o /dev/null http://127.0.0.1:$port/
 done
