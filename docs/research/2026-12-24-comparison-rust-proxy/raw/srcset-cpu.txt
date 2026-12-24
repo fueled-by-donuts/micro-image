@@ -1,0 +1,7 @@
+CPU per image in ms over 19 widths (100-1900) of the 5272px photo, 5 rounds, 3 requests in flight
+avif ours cpu/img 162.1 range 163.7,162.1,161.6,163.2,161.6 wall 1419 KB 842 origin hits 1
+avif imgp cpu/img 382.1 range 387.4,382.1,382.1,382.1,380.0 wall 2781 KB 836 origin hits 19
+webp ours cpu/img 101.1 range 100.5,101.1,102.1,101.6,101.1 wall 982 KB 1244 origin hits 1
+webp imgp cpu/img 213.7 range 213.7,213.2,215.3,213.2,213.7 wall 1524 KB 1227 origin hits 19
+jpeg ours cpu/img 76.8 range 76.3,77.9,76.8,76.8,76.3 wall 824 KB 1512 origin hits 1
+jpeg imgp cpu/img 155.3 range 153.2,154.2,160.0,155.3,156.3 wall 1051 KB 1920 origin hits 19
