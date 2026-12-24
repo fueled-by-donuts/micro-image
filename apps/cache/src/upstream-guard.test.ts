@@ -1,6 +1,11 @@
 import type { LookupAddress } from "dns";
 import { describe, it, expect } from "vitest";
-import { guardedLookup, isBlockedAddress, parseTrustedOrigins } from "./upstream-guard";
+import {
+  guardedLookup,
+  isBlockedAddress,
+  parseAllowedOrigins,
+  parseTrustedOrigins,
+} from "./upstream-guard";
 
 describe("isBlockedAddress", () => {
   it.each([
@@ -82,5 +87,6 @@ describe("parseTrustedOrigins", () => {
 
   it.each(["127.0.0.1:4100", "ftp://files.lan", "not a url"])("throws on %j", (entry) => {
     expect(() => parseTrustedOrigins([entry])).toThrow(/trusted origin/);
+    expect(() => parseAllowedOrigins([entry])).toThrow(/allowed image origin/);
   });
 });

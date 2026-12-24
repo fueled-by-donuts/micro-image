@@ -59,6 +59,7 @@ async fn stop_signal() {
 async fn run(cores: f64) -> Result<(), String> {
     let app = App::new(Config {
         trusted_origins: env::var("TRUSTED_ORIGINS").unwrap_or_default(),
+        allowed_origins: env::var("ALLOWED_IMAGE_ORIGINS").unwrap_or_default(),
         upstream_timeout: Duration::from_millis(
             number("UPSTREAM_TIMEOUT_MS", 10_000.0, positive) as u64
         ),

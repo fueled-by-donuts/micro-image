@@ -18,6 +18,7 @@ import { overrideIdentity } from "./libvips-override";
 import { createLimit, transformConcurrency } from "./limit";
 import {
   createUpstream,
+  parseAllowedOrigins,
   parseTrustedOrigins,
   toUpstreamError,
   UpstreamError,
@@ -528,6 +529,8 @@ export interface BuildServerOptions {
   maxUpstreamBytes?: number;
   /** Origins that skip the address check. Overrides `TRUSTED_ORIGINS`. */
   trustedOrigins?: readonly string[];
+  /** The only origins images may come from. Overrides `ALLOWED_IMAGE_ORIGINS`. */
+  allowedOrigins?: readonly string[];
   /** Image transforms allowed at once. Overrides `TRANSFORM_CONCURRENCY`. */
   transformConcurrency?: number;
   /** Keeps responses on disk too. Overrides `CACHE_DIR`; false turns it off. */
@@ -555,6 +558,9 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   const upstream = createUpstream({
     trustedOrigins: parseTrustedOrigins(
       options.trustedOrigins ?? (process.env.TRUSTED_ORIGINS ?? "").split(",")
+    ),
+    allowedOrigins: parseAllowedOrigins(
+      options.allowedOrigins ?? (process.env.ALLOWED_IMAGE_ORIGINS ?? "").split(",")
     ),
     timeoutMs:
       options.upstreamTimeoutMs ??

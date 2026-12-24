@@ -38,6 +38,7 @@ const PIPELINE: &str = "rust/1";
 
 pub struct Config {
     pub trusted_origins: String,
+    pub allowed_origins: String,
     pub upstream_timeout: Duration,
     pub upstream_max_bytes: u64,
     pub cache_max_bytes: usize,
@@ -110,6 +111,7 @@ impl App {
         Ok(Box::leak(Box::new(Self {
             upstream: Upstream::new(
                 &config.trusted_origins,
+                &config.allowed_origins,
                 config.upstream_timeout,
                 config.upstream_max_bytes,
             )?,

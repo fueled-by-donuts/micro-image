@@ -1201,6 +1201,46 @@ describe("GET /cache — error handling [BUG-26]", () => {
   });
 });
 
+describe("GET /cache — ALLOWED_IMAGE_ORIGINS", () => {
+  it("refuses an origin outside the list before any fetch", async () => {
+    origin = await startOrigin({
+      "/cat.jpg": { body: await makeJpeg(), contentType: "image/jpeg" },
+    });
+    app = buildServer({
+      logger: false,
+      trustedOrigins: [origin.url],
+      allowedOrigins: ["https://example.com"],
+    });
+    const res = await get({ image: `${origin.url}/cat.jpg` });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: `images from ${origin.url} are not allowed` });
+    expect(origin.totalHits()).toBe(0);
+  });
+
+  it("serves an origin on the list, and follows its redirects elsewhere", async () => {
+    const elsewhere = await startOrigin({
+      "/cat.jpg": { body: await makeJpeg(), contentType: "image/jpeg" },
+    });
+    origin = await startOrigin({
+      "/moved.jpg": { body: "", status: 302, headers: { location: `${elsewhere.url}/cat.jpg` } },
+    });
+
+    try {
+      app = buildServer({
+        logger: false,
+        trustedOrigins: [origin.url, elsewhere.url],
+        allowedOrigins: [origin.url],
+      });
+
+      expect((await get({ image: `${origin.url}/moved.jpg` })).statusCode).toBe(200);
+      expect((await get({ image: `${elsewhere.url}/cat.jpg` })).statusCode).toBe(403);
+    } finally {
+      await elsewhere.close();
+    }
+  });
+});
+
 describe("GET /cache — SSRF [BUG-25]", () => {
   const secret = "INTERNAL-ONLY-PAYLOAD";
 
