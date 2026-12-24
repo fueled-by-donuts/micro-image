@@ -2,7 +2,7 @@
 
 `apps/cache` in Rust: the same route, the same environment variables, and the same bytes. It links the libvips that sharp installs, so both servers run one image library.
 
-`parity.mjs` sends 1,961 requests to both servers and compares status, content type, `Cache-Control`, `Vary`, `ETag` and body. All of them match.
+`parity.mjs` sends 1,966 requests to both servers and compares status, content type, `Cache-Control`, `Vary`, `ETag` and body. All of them match.
 
 ## Why it exists
 
@@ -20,7 +20,7 @@ npm run native:build --workspace=micro-image-cache-rust
 
 ## Deploy it
 
-The container needs nothing beside it and runs on any host. From the repository root:
+The container needs nothing beside it and runs on any host. `ghcr.io/fueled-by-donuts/micro-image-cache` is built from `main` for amd64. To build it yourself, from the repository root:
 
 ```sh
 docker build -f apps/cache-rust/Dockerfile -t micro-image-cache .
@@ -32,6 +32,7 @@ docker run -p 4000:4000 -v micro-image-cache:/cache -e CACHE_DIR=/cache micro-im
 - **The disk cache is off until `CACHE_DIR` is set.** `/cache` is there for it and belongs to the user the server runs as. Mount a volume on it, or the cache goes with the container. After a new image with another libvips, old entries are ignored and make room as the budget fills.
 - **Give it about 800 MB**, or lower `CACHE_MAX_BYTES`, `SOURCE_CACHE_MAX_BYTES` and `DECODED_CACHE_MAX_BYTES`. With their defaults and four transforms at once it peaked at 670 to 775 MB under uncached requests, then settled near 450 MB.
 - **It encodes each image on one thread** (`VIPS_CONCURRENCY=1`), which costs the least CPU when requests keep the cores busy. On a mostly idle machine with several cores, a higher value answers a lone AVIF request sooner, for up to 8% more CPU and 3% larger AVIFs.
+- **Set `ALLOWED_IMAGE_ORIGINS`** to the sites whose images it serves, separated by commas. Without it, anyone can have it transform any public image.
 - **`GET /` answers 200** once the server is up, for a health check.
 - **A CDN in front needs `Accept` in its cache key.** The response format depends on it, and `Vary: Accept` says so.
 

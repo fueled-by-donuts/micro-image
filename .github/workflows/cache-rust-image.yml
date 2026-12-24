@@ -9,6 +9,7 @@ on:
       - apps/cache-rust/Dockerfile.dockerignore
       - apps/cache-rust/build.rs
       - apps/cache-rust/package.json
+      - apps/cache-rust/smoke.sh
       - apps/cache/libvips/**
       - .github/workflows/cache-rust-image.yml
 
@@ -31,16 +32,4 @@ jobs:
         run: docker build -f apps/cache-rust/Dockerfile -t micro-image-cache .
 
       - name: Start it and transform an image
-        run: |
-          docker run -d --name proxy --network host -e TRUSTED_ORIGINS=http://127.0.0.1:8000 \
-            -v cache:/cache -e CACHE_DIR=/cache micro-image-cache
-          python3 -m http.server 8000 --bind 127.0.0.1 --directory apps/docs/public &
-          url='http://127.0.0.1:4000/cache?width=400&image=http://127.0.0.1:8000/neom-bA32w6lebJg-unsplash.jpg'
-          for port in 8000 4000; do
-            curl --retry 20 --retry-connrefused --retry-delay 1 -sSf -o /dev/null http://127.0.0.1:$port/
-          done
-          curl -sSf -o out.avif -H 'Accept: image/avif' "$url"
-          head -c 12 out.avif | grep -a ftypavif
-          # the disk cache is written after the response
-          sleep 1
-          docker exec proxy sh -c 'ls /cache | grep "\.img$"'
+        run: apps/cache-rust/smoke.sh micro-image-cache
