@@ -6,15 +6,15 @@ Operational detail for working in this repo. `CLAUDE.md` is the charter; this fi
 
 npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 
-| Path                            | Name                     | What it is                                               | Published |
-| ------------------------------- | ------------------------ | -------------------------------------------------------- | --------- |
-| `apps/cache`                    | `micro-image-cache`      | Fastify + sharp image proxy. Downloads, resizes, caches. | no        |
-| `apps/cache-rust`               | `micro-image-cache-rust` | `apps/cache` in Rust, as a container. Not deployed.      | no        |
-| `apps/docs`                     | `@micro-image/docs`      | Next.js docs site (pages router, Tailwind).              | no        |
-| `apps/imgproxy`                 | `imgproxy`               | Dockerfile only — imgproxy deployed as a render service. | no        |
-| `packages/micro-image-image`    | `@micro-image/image`     | The React `<Image>` + `ImageCacheProvider`.              | **yes**   |
-| `packages/micro-image-utils`    | `@micro-image/utils`     | Shared React utilities.                                  | **yes**   |
-| `packages/micro-image-tsconfig` | `@micro-image/tsconfig`  | Shared tsconfigs.                                        | no        |
+| Path                            | Name                     | What it is                                                | Published |
+| ------------------------------- | ------------------------ | --------------------------------------------------------- | --------- |
+| `apps/cache`                    | `micro-image-cache`      | Fastify + sharp image proxy. Downloads, resizes, caches.  | no        |
+| `apps/cache-rust`               | `micro-image-cache-rust` | `apps/cache` in Rust, as a container. The production one. | no        |
+| `apps/docs`                     | `@micro-image/docs`      | Next.js docs site (pages router, Tailwind).               | no        |
+| `apps/imgproxy`                 | `imgproxy`               | Dockerfile only — imgproxy deployed as a render service.  | no        |
+| `packages/micro-image-image`    | `@micro-image/image`     | The React `<Image>` + `ImageCacheProvider`.               | **yes**   |
+| `packages/micro-image-utils`    | `@micro-image/utils`     | Shared React utilities.                                   | **yes**   |
+| `packages/micro-image-tsconfig` | `@micro-image/tsconfig`  | Shared tsconfigs.                                         | no        |
 
 `.changeset/config.json` ignores the unpublished ones. Any change to a published package
 needs a changeset; `CHANGELOG.md` files are generated, never hand-edited.
@@ -89,6 +89,10 @@ comma-separated list of origins (`http://localhost:3000`) that skip the SSRF add
 in `apps/cache/src/upstream-guard.ts`. Everything else that resolves to loopback, private,
 or link-local space is refused, so local docs development needs its own origin listed there.
 
+`ALLOWED_IMAGE_ORIGINS`, in the same format, is the list of sites the proxy may be asked for
+images from. Unset, it transforms any public image for anyone. Redirects are not held to it.
+Set it on a host that also runs something else.
+
 The proxy also reads two optional settings for keeping responses on disk, so that a restart does
 not encode everything again. `CACHE_DIR` is the directory, and without it nothing is written.
 `CACHE_DISK_MAX_BYTES` is how much it may hold, 1 GB by default, counted by each process: two that share a directory can fill it twice over. An
@@ -113,7 +117,10 @@ quality. Measured in `docs/research/2026-12-23-avif-text-chroma/`.
 imgproxy (docker, `apps/imgproxy/Dockerfile`, with `IMGPROXY_KEY`/`IMGPROXY_SALT` unsynced).
 
 `apps/cache-rust/Dockerfile` builds the Rust proxy with its faster libvips as one container, for
-any host. Its README lists what a deployment needs. Nothing runs it yet.
+any host. Its README lists what a deployment needs. It is the production proxy (ADR 0012).
+`cache-rust-publish.yml` publishes it as `ghcr.io/fueled-by-donuts/micro-image-cache` when it
+changes on `main`. `apps/cache` stays as the reference that the parity test compares it with,
+and as the rollback.
 
 The imgproxy provider generates **unsigned** URLs — it emits the literal `insecure` in the
 signature position, because computing the HMAC would mean shipping the key to the browser. So

@@ -1,0 +1,54 @@
+name: Publish Rust cache image
+
+# Publishes the production proxy when something that goes into it changes on main.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - apps/cache-rust/**
+      - apps/cache/libvips/**
+      - .github/workflows/cache-rust-publish.yml
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/micro-image-cache
+
+jobs:
+  publish:
+    name: Publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Log in to the registry
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+
+      # the cache holds the compiled libvips, which takes minutes and rarely changes
+      - name: Build
+        run: |
+          docker buildx create --use
+          docker buildx build --load -f apps/cache-rust/Dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --cache-from "type=registry,ref=$IMAGE:buildcache" \
+            --cache-to "type=registry,ref=$IMAGE:buildcache,mode=max" \
+            -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA" .
+
+      - name: Start it and transform an image
+        run: apps/cache-rust/smoke.sh "$IMAGE:latest"
+
+      - name: Push
+        run: docker push "$IMAGE:$GITHUB_SHA" && docker push "$IMAGE:latest"
