@@ -24,6 +24,10 @@
  * branch with the PR's harness, so a difference between the two results comes
  * from the apps and never from the measuring code. BENCH_PORT moves the three
  * servers (3100), so two checkouts can be measured at once.
+ *
+ * BENCH_PROXY_RUNNING=1 measures a proxy that is already up, such as the Rust
+ * container, instead of starting `apps/cache`. It has to listen on the proxy's
+ * port (4100) with the fixture origin (http://127.0.0.1:3101) in TRUSTED_ORIGINS.
  */
 import { spawn, type ChildProcess } from "child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
@@ -65,6 +69,7 @@ const FIXTURE_ORIGIN = `http://${HOST}:${PORT + 1}`;
 // the proxy binds `localhost` (apps/cache/src/index.ts)
 const PROXY_ROOT = `http://localhost:${PORT + 1000}`;
 const PROXY = `${PROXY_ROOT}/cache`;
+const PROXY_RUNNING = process.env.BENCH_PROXY_RUNNING === "1";
 
 /** Warm-up loads in flight at once. Measured loads always run one at a time. */
 const WARMUPS = 4;
@@ -116,12 +121,12 @@ const viewportsToRun = only(viewports, process.env.BENCH_VIEWPORTS, (v) => v.nam
 async function main() {
   if (
     !existsSync(join(DOCS, ".next", "BUILD_ID")) ||
-    !existsSync(join(CACHE, "dist", "index.js"))
+    (!PROXY_RUNNING && !existsSync(join(CACHE, "dist", "index.js")))
   ) {
     throw new Error("build first: npm run build");
   }
   // a server left on any of the ports would answer and be measured instead
-  for (const url of [ORIGIN, FIXTURE_ORIGIN, PROXY_ROOT]) {
+  for (const url of [ORIGIN, FIXTURE_ORIGIN, ...(PROXY_RUNNING ? [] : [PROXY_ROOT])]) {
     if (await isUp(url)) throw new Error(`${url} is already in use`);
   }
 
@@ -136,10 +141,6 @@ async function main() {
 
   const fixtureServer = serveFixtures();
   const children = [
-    start("proxy", ["dist/index.js"], CACHE, {
-      PORT: String(PORT + 1000),
-      TRUSTED_ORIGINS: FIXTURE_ORIGIN,
-    }),
     start(
       "docs",
       [
@@ -154,6 +155,14 @@ async function main() {
       { NODE_ENV: "production", BENCH_ORIGIN: FIXTURE_ORIGIN, BENCH_PROXY_URL: PROXY }
     ),
   ];
+  if (!PROXY_RUNNING) {
+    children.push(
+      start("proxy", ["dist/index.js"], CACHE, {
+        PORT: String(PORT + 1000),
+        TRUSTED_ORIGINS: FIXTURE_ORIGIN,
+      })
+    );
+  }
   try {
     await waitFor(PROXY_ROOT);
     await waitFor(ORIGIN);
