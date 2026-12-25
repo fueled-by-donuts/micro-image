@@ -15,6 +15,19 @@ name: Browser benchmark
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+    # Everything except what neither page nor proxy is built from. A list of what to leave out
+    # means a new folder is measured until someone says otherwise. GitHub looks at the whole PR
+    # here, not the last push, and this check is not a required one.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!.changeset/**"
+      - "!.claude/**"
+      - "!docs/**"
+      - "!apps/cache-rust/**"
+      - "!apps/imgproxy/**"
+      - "!.github/workflows/**"
+      - .github/workflows/browser-benchmark.yml
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
