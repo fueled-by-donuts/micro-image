@@ -89,6 +89,28 @@ and this is the fragment that follows it."'
 check allow 'quoted string, one line' 'gh pr create --body "One line paragraph that is perfectly fine."'
 
 echo
+echo "a heredoc is a body only when gh gets it:"
+wrapped_text='This is prose that an agent hard wrapped at about eighty columns,
+which is exactly the habit this gate exists to catch.'
+check allow 'a script, then gh' "python3 - <<'E'
+s = open('body.md').read()
+s = s.replace('a', 'b')
+E
+gh pr edit 12 --body-file $fixtures/clean.md"
+check block 'the body file, then gh' "cat > $fixtures/new.md <<'E'
+$wrapped_text
+E
+gh pr create --body-file $fixtures/new.md"
+check block 'gh, continued over lines' "gh pr create --title x \\
+  --body-file - <<'E'
+$wrapped_text
+E"
+check allow 'another file, then gh' "cat > notes.txt <<'E'
+$wrapped_text
+E
+gh pr create --body-file $fixtures/clean.md"
+
+echo
 echo "trailing flags are flags, not prose:"
 check allow 'clean body then --label/--assignee' 'gh pr create --body "One line paragraph that is perfectly fine." \
   --label chore \
