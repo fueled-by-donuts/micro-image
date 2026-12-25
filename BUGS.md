@@ -208,6 +208,12 @@ gated on [ADR 0011](docs/adr/0011-provider-selection.md), which is still `propos
 > its slot before layout, and a viewport guess fetched 1.2–3× the needed width for a column or
 > grid cell in the browser benchmark.
 
+> **BUG-11 was closed the same way** — see
+> [#19](https://github.com/veksen/micro-image/issues/19). `getImageProportions` read the size of
+> an image whose url a visitor had typed into the docs home page. The page now offers photos
+> whose sizes it already has, so nothing called it. `image-utils.ts` and its test file are gone,
+> the BUG-11 and BUG-11b ledger tests with them.
+
 ## Coverage
 
 | #   | Bug                                                                 | Test file                                                   | Ledger                                                             |
@@ -222,7 +228,7 @@ gated on [ADR 0011](docs/adr/0011-provider-selection.md), which is still `propos
 | 8   | `useImage` cleanup calls `removeEventListener` on property handlers | — (see correction)                                          | **fixed** ([#16](https://github.com/veksen/micro-image/issues/16)) |
 | 9   | `loaded` / `fetching` returned but never gate rendering             | — (see correction)                                          | **fixed** ([#16](https://github.com/veksen/micro-image/issues/16)) |
 | 10  | first paint ships no `srcset` / `sizes` for the preload scanner     | `image.component.test.tsx`                                  | **fixed** ([#17](https://github.com/veksen/micro-image/issues/17)) |
-| 11  | `getImageProportions` downloads the full original for two integers  | `image-utils.test.ts`                                       | yes                                                                |
+| 11  | `getImageProportions` downloads the full original for two integers  | — (see correction)                                          | **fixed** ([#19](https://github.com/veksen/micro-image/issues/19)) |
 | 12  | `Compare` clobbers `onload` and never cleans up                     | `compare.component.test.tsx`                                | **fixed** ([#14](https://github.com/veksen/micro-image/issues/14)) |
 | 13  | `/api/meta` mishandles a missing `content-length` (see correction)  | `__tests__/api-meta.test.ts`                                | yes                                                                |
 | 14  | `/api/meta` never responds to non-GET                               | `__tests__/api-meta.test.ts`                                | yes                                                                |
@@ -266,8 +272,7 @@ Tests sit next to the code they cover, as `*.test.ts` / `*.test.tsx`.
 ```
 apps/cache/src/            cache.test.ts, is-animated.test.ts, server.test.ts
                            test-helpers.ts      fixture images + a real local origin
-apps/docs/src/             image-utils.test.ts, components/compare.component.test.tsx
-                           __tests__/api-meta.test.ts
+apps/docs/src/             components/compare.component.test.tsx, __tests__/api-meta.test.ts
 packages/micro-image-image/src/  providers/*.test.ts, use-image.hook.test.tsx,
                                  image.component.test.tsx, image-cache-provider.test.tsx
                                  tree-shaking.test.ts   the entry graph, not one module
