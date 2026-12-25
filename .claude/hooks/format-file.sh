@@ -19,5 +19,11 @@ case "$file" in
   *) exit 0 ;;
 esac
 
-npx --no-install oxfmt "$file" >/dev/null 2>&1 || true
+# The installed binary, without npx: npx starts npm to find it, which takes seconds on a busy
+# machine. A file in another worktree is formatted by that worktree's own install, or by the one
+# beside this hook when that worktree has none.
+root=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null)
+oxfmt="$root/node_modules/.bin/oxfmt"
+[ -x "$oxfmt" ] || oxfmt="$(cd "$(dirname "$0")/../.." && pwd)/node_modules/.bin/oxfmt"
+[ -n "$root" ] && [ -x "$oxfmt" ] && (cd "$root" && "$oxfmt" "$file") >/dev/null 2>&1
 exit 0
