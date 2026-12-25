@@ -21,9 +21,18 @@ text = sys.stdin.read()
 # third. Collect every one of them rather than guessing which is in play.
 bodies = []
 
-# 1. Heredoc payload, for a body written inline.
-for m in re.finditer(r"<<-?[\x27\"]?(\w+)[\x27\"]?\n(.*?)\n\1\b", text, re.S):
-    bodies.append(m.group(2))
+# 1. Heredoc payload, for a body written inline: one that opens on the line of the
+# gh command, or that writes the file gh is given. Any other heredoc in the same
+# call is a script, and its short lines are not wrapped prose.
+body_files = re.findall(
+    r"(?:--body-file|(?<![\w-])-F)[=\s]+[\x27\"]?([^\x27\"\s]+)", text
+)
+for m in re.finditer(r"<<-?[\x27\"]?(\w+)[\x27\"]?[^\n]*\n(.*?)\n\1\b", text, re.S):
+    # a backslash at the end of a line continues it
+    opener = re.split(r"(?<!\\)\n", text[: m.start()])[-1] + m.group(0).split("\n")[0]
+    written = re.search(r">\s*[\x27\"]?([^\x27\"\s>]+)", opener)
+    if re.search(r"gh (pr|issue) ", opener) or (written and written.group(1) in body_files):
+        bodies.append(m.group(2))
 
 # 2. --body-file/-F names a file. The upstream hook missed this entirely: its
 # fallback matched `--body\b`, and \b matches inside `--body-file` because `-`
