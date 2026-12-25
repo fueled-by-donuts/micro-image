@@ -34,7 +34,7 @@ Domain terms live in `GLOSSARY.md`, in the format the `domain-modeling` skill re
 
 | Command             | Effect                                                     |
 | ------------------- | ---------------------------------------------------------- |
-| `npm ci`            | Install. The default — see Toolchain below.                |
+| `npm run deps`      | Install. The default — see Toolchain below.                |
 | `npm run test`      | `turbo run test` → vitest in cache, docs, and image.       |
 | `npm run typecheck` | `turbo run typecheck` → `tsc --noEmit` in every package.   |
 | `npm run lint`      | `oxlint` over the whole repo. Not a turbo task.            |
@@ -74,7 +74,10 @@ Every dependency is pinned to an explicit range. Nothing resolves `latest`.
 
 ### Installing
 
-`npm ci` is the default: it installs exactly what the lockfile records and never rewrites it.
+`npm run deps` is the default. The first time this machine sees a lockfile it runs `npm ci` and
+keeps a copy in `~/.cache/micro-image/deps`. Every later worktree clones that copy, which takes
+about a second instead of the 20 to 130 `npm ci` takes, and shares its disk blocks on APFS.
+Anywhere but macOS it is `npm ci`. Neither one rewrites the lockfile.
 Use `npm install` only when deliberately changing a dependency, then commit the lockfile it
 produces. `.claude/hooks/guard-write.sh` enforces that the lockfile is not hand-edited.
 

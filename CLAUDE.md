@@ -31,9 +31,11 @@ state the plan and proceed.
 ## Constraints
 
 - **Do not run `npm run dev`.** It starts persistent watchers that never exit.
-- **Default to `npm ci`.** It installs exactly what the lockfile records and never rewrites
-  it. `npm install` is the deliberate tool for changing a dependency — run it on purpose,
-  then commit the lockfile it produces. Never hand-edit the lockfile.
+- **Install with `npm run deps`.** It gives you what `npm ci` would, cloned in about a second
+  when this machine has installed the same lockfile before. A new worktree has no `node_modules`,
+  so run it first. It never rewrites the lockfile. `npm install` is the deliberate tool for
+  changing a dependency — run it on purpose, then commit the lockfile it produces. Never
+  hand-edit the lockfile.
 - **Never commit on `main`.** Branch first (`.claude/rules/git-workflow.md`). A PreToolUse
   hook enforces this.
 - **Never revert without asking.** Prefer a forward fix. If a revert genuinely looks right,
