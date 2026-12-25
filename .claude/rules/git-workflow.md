@@ -45,9 +45,9 @@
 ## Concurrent work
 
 More than one agent works this repo at a time, in separate worktrees. Before editing shared
-files — root `package.json`, `turbo.json`, `render.yaml`, CI workflows — check whether another
-branch is already touching them (`git worktree list`, then `git status` in each). Prefer
-changes that do not touch shared files at all.
+files — root `package.json`, `turbo.json`, CI workflows — check whether another branch is
+already touching them (`git worktree list`, then `git status` in each). Prefer changes that do
+not touch shared files at all.
 
 ## PR Convention
 
