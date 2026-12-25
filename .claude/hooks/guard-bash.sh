@@ -3,7 +3,18 @@
 # directly on main.
 cmd=$(jq -r '.tool_input.command // ""')
 
-case "$cmd" in
+# Two deletes are taken out of the text before the check below, which refuses every absolute path
+# and dot folder: the apt cache line every Dockerfile has, and one plainly named folder directly
+# in /tmp. Both must be the whole command, up to a separator. A trailing slash is refused, because
+# on a link it deletes what the link points at. Add an exact shape here rather than loosen the
+# check: judging paths by how deep they are let `rm -rf ./{dist,.git}` through.
+deletes=$(printf '%s' "$cmd" | perl -0777 -pe '
+  my $end = qr/(?=\s*(?:&&|\|\||[;|\n]|\z))/;
+  my $name = qr/(?!claude)[A-Za-z0-9_][\w-]*(?:\.[\w-]+)*/;
+  s{rm -rf /var/lib/apt/lists/\*$end}{:}g;
+  s{rm -rf /tmp/$name$end}{:}g;
+') && [ -n "$deletes" ] || deletes=$cmd # without a working perl, nothing is taken out
+case "$deletes" in
   *"rm -rf /"* | *"rm -rf ~"* | *"rm -rf ."* | *"git reset --hard"*)
     echo "Blocked: destructive command. Use a safer alternative." >&2
     exit 2
@@ -78,8 +89,26 @@ fi
 
 # Block commits while HEAD is on main. Checks the actual branch, not the commit message, so
 # messages that mention "main" are not falsely blocked.
+#
+# The session often sits in the main checkout while the work is in a worktree. A command that opens
+# with `cd <folder>` is then judged by that folder, as long as nothing after it can move to another
+# folder or branch. Any other shape is judged by where the session is.
 if echo "$cmd" | grep -qE '(^|\s|&&|\|\||;)\s*git\s+commit'; then
   branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+  if [ "$branch" = "main" ]; then
+    folder=$(printf '%s' "$cmd" | perl -0777 -ne '
+      if (m{^\s*cd\s+(~?[\w./\@+-]+|"[\w./\@+ -]+"|\x27[\w./\@+ -]+\x27)\s*(?:&&|;|\n)(.*)}s) {
+        my ($to, $rest) = ($1, $2);
+        $to =~ tr/"\x27//d;
+        my $moves = qr/\b(?:cd|pushd|popd|switch|checkout|co|rebase|merge|worktree|symbolic-ref)\b/;
+        print $to unless $to =~ /\.\./ || $rest =~ /$moves|(?:^|\s)-C|GIT_|\bgit\s+branch\b|(?<![&>])&(?![&>])/;
+      }
+    ')
+    folder=${folder/#\~/$HOME}
+    there=
+    [ -d "$folder" ] && there=$(git -C "$folder" rev-parse --abbrev-ref HEAD 2>/dev/null)
+    branch=${there:-main}
+  fi
   if [ "$branch" = "main" ]; then
     echo "Blocked: cannot commit directly to 'main'. Create a feature branch first (git checkout -b <type>/<desc>)." >&2
     exit 2
