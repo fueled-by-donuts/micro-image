@@ -2,29 +2,30 @@
 # PreToolUse(Bash): force tooling through npm scripts so the agent, hooks, and CI all run the
 # identical command.
 #
-# Only the leading program of each command segment is inspected, so tool names appearing inside
-# arguments (a commit message mentioning "oxfmt", say) are not blocked.
-cmd=$(jq -r '.tool_input.command // ""')
+# Only the leading program of each command segment is inspected. Text the shell does not run as a
+# command is removed first: heredoc bodies (a script being written to a file, or sent to another
+# machine), quoted strings and comments.
+#
+# One perl for the whole command. Starting a process per line made a 300-line heredoc wait 9 s on
+# a busy machine before it ran.
+jq -r '.tool_input.command // ""' | perl -0777 -ne '
+  s{
+      (?<!<)<<-?[ \t]*(["\x27]?)(\w+)\1([^\n]*\n)(?:.*?\n)??[ \t]*\2(?=\n|\z)
+    | \\.
+    | \x27[^\x27]*\x27
+    | "(?:[^"\\]|\\.)*"
+    | (?:^|(?<=\s))\#[^\n]*
+  }{defined $3 ? " $3" : " _ "}gsex;
 
-# Split on shell separators (&& || ; | and newlines) into one segment per line.
-segments=$(printf '%s' "$cmd" | sed -E 's/(\&\&|\|\||;|\|)/\n/g')
+  for (split /&&|\|\||[;|\n]/) {
+    my ($first, $second) = split;
+    next unless defined $first;
+    $first = $second // "" if $first eq "npx";
+    exit 3 if $first =~ /^(?:turbo|oxlint|oxfmt|vitest|tsdown|tsc)$/;
+  }
+'
 
-blocked=0
-while IFS= read -r seg; do
-  seg="${seg#"${seg%%[![:space:]]*}"}"
-  first=$(printf '%s' "$seg" | awk '{print $1}')
-  # `npx <tool>` — inspect the tool, not npx.
-  if [ "$first" = "npx" ]; then
-    first=$(printf '%s' "$seg" | awk '{print $2}')
-  fi
-  case "$first" in
-    turbo | oxlint | oxfmt | vitest | tsdown | tsc) blocked=1 ;;
-  esac
-done <<EOF
-$segments
-EOF
-
-if [ "$blocked" -eq 1 ]; then
+if [ "${PIPESTATUS[1]}" -eq 3 ]; then
   echo "Blocked: do not invoke turbo/oxlint/oxfmt/vitest/tsdown/tsc directly. Use the project's npm scripts (npm run lint, npm run format, npm run typecheck, npm run test, npm run build) so you run what CI runs." >&2
   exit 2
 fi
