@@ -19,8 +19,6 @@ export default defineConfig({
         "src/**/*.test.{ts,tsx}",
         "src/__tests__/**",
         "src/**/*.d.ts",
-        // scaffolding the suite imports; covering it measures the tests
-        "src/**/test-helpers.ts",
         // The rendered pages are Next.js's to call, not something a test
         // imports; counting them reports the docs site as mostly uncovered and
         // drowns the packages this number is actually about. Scoped to the

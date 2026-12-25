@@ -7,9 +7,9 @@ import {
 } from "micro-image-cache/src/upstream-guard";
 
 /**
- * The page can ask for the size of any image a visitor types in, so this fetches
- * through the proxy's guard, which refuses private addresses. The site's own
- * services are exempt: in development they are on localhost.
+ * Anyone can call this with any url, so it fetches through the proxy's guard,
+ * which refuses private addresses. The site's own services are exempt: in
+ * development they are on localhost.
  */
 const upstream = createUpstream({
   trustedOrigins: parseTrustedOrigins([

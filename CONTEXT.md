@@ -169,8 +169,7 @@ From `VISION.md`. Each step is independently useful and does not strictly requir
    srcset, aspect-ratio via CSS. No server changes.
 2. **Proxy quick wins** — `Cache-Control` on hits, request coalescing, `Accept`-based
    AVIF/WebP, and format in the cache key.
-3. **Proxy `?meta` endpoint** — retires `getImageProportions`, which downloads a whole image
-   to read two integers.
+3. **Proxy `?meta` endpoint** — an image's dimensions without downloading the image.
 4. **Component `?meta` fallback** — dynamic `src` becomes one small JSON request.
 5. **`unplugin` scaffold + `?micro` loader** — framework-agnostic core, no JSX transform yet.
 6. **React JSX transform** — the transparent DX layer, lowered onto step 5.

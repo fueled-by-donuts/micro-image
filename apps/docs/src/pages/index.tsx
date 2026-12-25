@@ -1,75 +1,18 @@
 import Image, { ImageCacheProvider } from "@micro-image/image";
 import React from "react";
 import Compare from "../components/compare.component";
-import { getImageProportions } from "../image-utils";
 
-interface IYourImageActive {
-  url: string;
-  active: true;
-  error: false;
-  proportions: { width: number; height: number };
-}
-
-interface IYourImageInactive {
-  url: string;
-  active: false;
-  error: false;
-  loading: false;
-  proportions: null;
-}
-
-interface IYourImageLoading {
-  url: string;
-  active: false;
-  error: false;
-  loading: true;
-  proportions: null;
-}
-
-interface IYourImageError {
-  url: string;
-  active: false;
-  error: true;
-  loading: false;
-  proportions: null;
-}
-
-type YourImageState = IYourImageActive | IYourImageInactive | IYourImageLoading | IYourImageError;
+/** All on picsum.photos: the proxy refuses any site missing from its `ALLOWED_IMAGE_ORIGINS`. */
+const samplePhotos = [
+  { name: "Pug", src: "https://picsum.photos/id/1025/2400/1600" },
+  { name: "Jellyfish", src: "https://picsum.photos/id/1069/2400/1600" },
+  { name: "Strawberries", src: "https://picsum.photos/id/1080/2400/1600" },
+  { name: "Walrus", src: "https://picsum.photos/id/1084/2400/1600" },
+];
 
 export default function DocsIndex() {
-  const [yourImage, setYourImage] = React.useState<YourImageState>({
-    url: "",
-    active: false,
-    error: false,
-    loading: false,
-    proportions: null,
-  });
-
-  React.useEffect(() => {
-    if (!yourImage.url) {
-      return;
-    }
-
-    getImageProportions(yourImage.url)
-      .then((proportions) => {
-        setYourImage((prev) => ({
-          ...prev,
-          error: false,
-          loading: false,
-          active: true,
-          proportions,
-        }));
-      })
-      .catch(() => {
-        setYourImage((prev) => ({
-          ...prev,
-          error: true,
-          loading: false,
-          active: false,
-          proportions: null,
-        }));
-      });
-  }, [yourImage.url]);
+  const [sample, setSample] = React.useState<(typeof samplePhotos)[number]>();
+  const [sampleFailed, setSampleFailed] = React.useState(false);
 
   return (
     <>
@@ -136,37 +79,51 @@ export default function DocsIndex() {
         </section>
 
         <section className="max-w-[100%]">
-          <h2 className="text-lg font-bold">Try any image</h2>
-          <input
-            type="text"
-            placeholder="Image URL"
-            value={yourImage.url}
-            className="w-[100%] bg-mauve-5 dark:bg-mauvedark-5 text-mauve-12 dark:text-mauvedark-12 p-2 rounded-sm"
-            onChange={(e) => {
-              const url = e.target.value;
-              setYourImage(
-                url
-                  ? { url, active: false, error: false, loading: true, proportions: null }
-                  : { url, active: false, error: false, loading: false, proportions: null }
-              );
-            }}
-          />
+          <h2 className="text-lg font-bold">Try another photo</h2>
+          <p>Pick one to compare. Each original is 2400px wide:</p>
+          <div className="my-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {samplePhotos.map((photo) => (
+              <div key={photo.src} className="relative">
+                <Image
+                  src={photo.src}
+                  width={2400}
+                  height={1600}
+                  alt=""
+                  objectFit="cover"
+                  // a browser without `auto` would otherwise fetch the viewport's width
+                  sizes="auto, (min-width: 1000px) 186px, 25vw"
+                />
+                <button
+                  type="button"
+                  aria-label={photo.name}
+                  aria-pressed={photo === sample}
+                  onClick={() => {
+                    setSample(photo);
+                    setSampleFailed(false);
+                  }}
+                  className="absolute inset-0 cursor-pointer hover:bg-mauve-12/20 dark:hover:bg-mauvedark-12/20 aria-pressed:ring-3 ring-mauve-12 dark:ring-mauvedark-12"
+                />
+              </div>
+            ))}
+          </div>
 
-          {yourImage.active && (
-            <Compare originalSrc={yourImage.url}>
-              <Image
-                src={yourImage.url}
-                width={yourImage.proportions.width}
-                height={yourImage.proportions.height}
-                alt=""
-                objectFit="cover"
-              />
-            </Compare>
+          {sample && !sampleFailed && (
+            <div onErrorCapture={() => setSampleFailed(true)}>
+              <Compare key={sample.src} originalSrc={sample.src}>
+                <Image
+                  src={sample.src}
+                  width={2400}
+                  height={1600}
+                  alt={sample.name}
+                  objectFit="cover"
+                />
+              </Compare>
+            </div>
           )}
 
-          {yourImage.error && (
-            <div className="mt-4 bg-reddark-5 text-reddark-11 p-4 rounded-lg">
-              Failed to fetch image.
+          {sampleFailed && (
+            <div role="alert" className="mt-4 bg-reddark-5 text-reddark-11 p-4 rounded-lg">
+              That photo did not load. Click it again to retry.
             </div>
           )}
         </section>
