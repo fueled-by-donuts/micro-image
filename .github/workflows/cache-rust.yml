@@ -36,6 +36,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The compiled dependencies, which change only with the lockfile. The server itself is
+      # newer than anything cached, so cargo always rebuilds it. Runs on main fill the cache and
+      # pull requests read it.
+      - name: Read the Rust version
+        id: rust
+        run: echo "version=$(rustc --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the Rust dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            apps/cache-rust/target
+          key: cargo-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('apps/cache-rust/Cargo.lock', 'apps/cache-rust/Cargo.toml') }}
+
       - name: Test
         run: npm run native:test --workspace=micro-image-cache-rust
 

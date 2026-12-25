@@ -171,6 +171,9 @@ const get = (port, path, headers = {}) =>
       .on("error", reject);
   });
 
+const children = [];
+process.on("exit", () => children.forEach((child) => child.kill()));
+
 async function start(command, args, port, chroma, allowed) {
   const env = {
     ...process.env,
@@ -183,7 +186,8 @@ async function start(command, args, port, chroma, allowed) {
     UPSTREAM_MAX_BYTES: String(files["photo.jpg"] ? 4_000_000 : 2_900_000),
   };
   const child = spawn(command, args, { env, stdio: ["ignore", "ignore", "inherit"] });
-  for (let tries = 0; tries < 200; tries++) {
+  children.push(child);
+  for (let tries = 0; tries < 1200; tries++) {
     if (await get(port, "/").catch(() => false)) return child;
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
@@ -260,21 +264,34 @@ const digest = ({ status, headers, body }) =>
     createHash("sha1").update(body).digest("hex"),
   ].join(" | ");
 
+async function answer(port, path, headers) {
+  const first = await get(port, path, headers);
+  const again = await get(port, path, headers);
+  const tag = first.headers.etag;
+  const fresh = tag && (await get(port, path, { ...headers, "if-none-match": tag }));
+  return [digest(first), digest(again), fresh && digest(fresh)].join("\n   ");
+}
+
+/** Holds every port open until all are known, so none is handed out twice. */
+async function freePorts(count) {
+  const probes = Array.from({ length: count }, () => http.createServer().listen(0, "127.0.0.1"));
+  await Promise.all(probes.map((probe) => once(probe, "listening")));
+  const ports = probes.map((probe) => probe.address().port);
+  await Promise.all(probes.map((probe) => once(probe.close(), "close")));
+  return ports;
+}
+
 let compares = 0;
 let different = 0;
-async function compare(chroma, cases, allowed = "") {
-  const node = await start("node", [`${here}../cache/dist/index.js`], 4711, chroma, allowed);
-  const rust = await start(binary, [], 4712, chroma, allowed);
+/** Starts one of each server, and sends every case to both at once, in order. */
+async function compare(ports, chroma, cases, allowed = "") {
+  const [node, rust] = await Promise.all([
+    start("node", [`${here}../cache/dist/index.js`], ports[0], chroma, allowed),
+    start(binary, [], ports[1], chroma, allowed),
+  ]);
   for (const [query, headers] of cases) {
     const path = `/cache?${query}`;
-    const answers = [];
-    for (const port of [4711, 4712]) {
-      const first = await get(port, path, headers);
-      const again = await get(port, path, headers);
-      const tag = first.headers.etag;
-      const fresh = tag && (await get(port, path, { ...headers, "if-none-match": tag }));
-      answers.push([digest(first), digest(again), fresh && digest(fresh)].join("\n   "));
-    }
+    const answers = await Promise.all(ports.map((port) => answer(port, path, headers)));
     compares++;
     if (answers[0] !== answers[1]) {
       different++;
@@ -287,24 +304,31 @@ async function compare(chroma, cases, allowed = "") {
   await Promise.all([rust, node].map((child) => child.exitCode ?? once(child, "exit")));
 }
 
-await compare("4:2:0", cases);
 const avif = Object.keys(files).flatMap((name) => [
   [`${source(name)}&width=300&format=avif`],
   [`${source(name)}&width=101&format=avif&quality=50`],
 ]);
-await compare("", avif);
-await compare("4:4:4", avif);
-await compare(
-  "",
-  [
-    `${source("rgb.png")}&width=100`,
-    "image=https://b.example/a.jpg",
-    "image=https://a.example@b.example/a.jpg",
-    "image=http://10.0.0.1/a.jpg",
-    "image=not-a-url",
-  ].map((query) => [query]),
-  `${at}, https://a.example`
-);
+const allowlist = [
+  `${source("rgb.png")}&width=100`,
+  "image=https://b.example/a.jpg",
+  "image=https://a.example@b.example/a.jpg",
+  "image=http://10.0.0.1/a.jpg",
+  "image=not-a-url",
+].map((query) => [query]);
+// The photo's cases reuse decodes the server holds, so they stay together and in order. They are
+// also half of the work.
+const ofPhoto = ([query]) => query.startsWith(source("photo.jpg"));
+
+// each round has servers of its own, so none can change what another one tests
+const rounds = [
+  ["4:2:0", cases.filter(ofPhoto)],
+  ["4:2:0", cases.filter((one) => !ofPhoto(one))],
+  ["", avif],
+  ["4:4:4", avif],
+  ["", allowlist, `${at}, https://a.example`],
+];
+const ports = await freePorts(rounds.length * 2);
+await Promise.all(rounds.map((round, i) => compare(ports.slice(i * 2, i * 2 + 2), ...round)));
 console.log(`${compares} cases, ${different} different`);
 
 origin.close();
