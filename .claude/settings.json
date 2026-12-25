@@ -36,6 +36,10 @@
           {
             "type": "command",
             "command": ".claude/hooks/block-hard-wrapped-body.sh"
+          },
+          {
+            "type": "command",
+            "command": ".claude/hooks/block-foreground-wait.sh"
           }
         ]
       }
