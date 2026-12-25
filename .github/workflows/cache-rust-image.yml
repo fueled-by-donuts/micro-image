@@ -1,7 +1,8 @@
 name: Rust cache image
 
 # Compiling libvips takes minutes, so this runs only when a file that goes into the
-# container's build changes. cache-rust.yml tests the server itself on every change to it.
+# container's build changes, and starts from the layers cache-rust-publish.yml last built on
+# main. cache-rust.yml tests the server itself on every change to it.
 on:
   pull_request:
     paths:
@@ -28,8 +29,14 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v7
 
+      # The package is public, so this needs no login and works for a fork. The default builder
+      # cannot read a registry cache. Without one the build is slower, not broken.
       - name: Build
-        run: docker build -f apps/cache-rust/Dockerfile -t micro-image-cache .
+        run: |
+          docker buildx create --use
+          docker buildx build --load -f apps/cache-rust/Dockerfile \
+            --cache-from "type=registry,ref=ghcr.io/$GITHUB_REPOSITORY_OWNER/micro-image-cache:buildcache" \
+            -t micro-image-cache .
 
       - name: Start it and transform an image
         run: apps/cache-rust/smoke.sh micro-image-cache
