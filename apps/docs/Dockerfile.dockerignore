@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!turbo.json
+!apps/cache
+!apps/docs
+!packages
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/.env*
