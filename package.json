@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "deps": "node scripts/install-deps.mjs",
     "build": "turbo run build",
     "dev": "dotenv -- turbo run dev --no-cache --continue",
     "typecheck": "turbo run typecheck",

@@ -73,6 +73,7 @@
       "Bash(git worktree list*)",
       "Bash(gh *)",
       "Bash(npm ci*)",
+      "Bash(npm run deps*)",
       "Bash(npm run test*)",
       "Bash(npm run lint*)",
       "Bash(npm run typecheck*)",

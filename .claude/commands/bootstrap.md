@@ -16,7 +16,7 @@ the next return costs minutes rather than an afternoon of rediscovery.
 
 - `node --version` against `.nvmrc`. The toolchain assumes Node 24; TypeScript 7 and Vite 8
   will fail in confusing ways on an older runtime.
-- `npm ci`. Not `npm install` — `ci` installs exactly what the lockfile records and never
+- `npm run deps`. Not `npm install` — `deps` installs exactly what the lockfile records and never
   rewrites it. `npm install` is the deliberate tool for changing a dependency.
 
 ## 3. Establish the baseline
