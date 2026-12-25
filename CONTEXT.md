@@ -80,9 +80,10 @@ produces. `.claude/hooks/guard-write.sh` enforces that the lockfile is not hand-
 
 ## Environment variables
 
-`turbo.json` `globalEnv` and `render.yaml` must stay in sync. A `NEXT_PUBLIC_*` added to one
-and not the other is silently `undefined` in the deployed docs site. Currently four:
-`PORT`, `NEXT_PUBLIC_DOCS_URL`, `NEXT_PUBLIC_IMAGE_PROXY_URL`, `NEXT_PUBLIC_IMGPROXY_URL`.
+`turbo.json` `globalEnv` and the `ARG`s in `apps/docs/Dockerfile` must stay in sync. A
+`NEXT_PUBLIC_*` added to one and not the other is silently `undefined` in the deployed docs
+site. Currently three: `NEXT_PUBLIC_DOCS_URL`, `NEXT_PUBLIC_IMAGE_PROXY_URL`,
+`NEXT_PUBLIC_IMGPROXY_URL`.
 
 The proxy reads `TRUSTED_ORIGINS` at runtime, so it belongs in neither list. It is a
 comma-separated list of origins (`http://localhost:3000`) that skip the SSRF address check
@@ -113,8 +114,21 @@ quality. Measured in `docs/research/2026-12-23-avif-text-chroma/`.
 
 ## Deployment
 
-`render.yaml` defines three services: the cache proxy (node), the docs site (node), and
-imgproxy (docker, `apps/imgproxy/Dockerfile`, with `IMGPROXY_KEY`/`IMGPROXY_SALT` unsynced).
+Production is three applications in the `micro-image` project on Dokploy:
+
+| App        | Address                          | What it runs                                        |
+| ---------- | -------------------------------- | --------------------------------------------------- |
+| `docs`     | `https://micro-image.sirois.xyz` | `apps/docs/Dockerfile`, built from `main`           |
+| `proxy`    | `https://images.sirois.xyz`      | `ghcr.io/fueled-by-donuts/micro-image-cache:latest` |
+| `imgproxy` | `https://imgproxy.sirois.xyz`    | `apps/imgproxy/Dockerfile`, built from `main`       |
+
+Webhooks on the GitHub repo redeploy them. A push to `main` rebuilds `docs` or `imgproxy` when
+it changes a path that app watches, and a newly published proxy image restarts `proxy`. The
+watched paths, the proxy's variables and the CPU and memory limits are set in Dokploy.
+
+The proxy only takes images from the docs site and picsum.photos, because the server is shared
+and anyone could use it otherwise. To show an image from another site in the docs, add that
+site to `ALLOWED_IMAGE_ORIGINS` first.
 
 `apps/cache-rust/Dockerfile` builds the Rust proxy with its faster libvips as one container, for
 any host. Its README lists what a deployment needs. It is the production proxy (ADR 0012).
@@ -124,7 +138,7 @@ and as the rollback.
 
 The imgproxy provider generates **unsigned** URLs — it emits the literal `insecure` in the
 signature position, because computing the HMAC would mean shipping the key to the browser. So
-that imgproxy service has to run with no key and no salt set; setting either one makes it
+the imgproxy app has to run with no key and no salt set; setting either one makes it
 reject everything `@micro-image/image` generates. The docs showcase renders its imgproxy
 section only when `NEXT_PUBLIC_IMGPROXY_URL` is set, and says so when it is not.
 

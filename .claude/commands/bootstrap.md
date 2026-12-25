@@ -39,8 +39,8 @@ Several agents work this repo in separate worktrees.
 - `git fetch origin && git branch -r`
 - `gh pr list --state open`
 
-Note anything touching the files you are about to touch — root `package.json`, `turbo.json`,
-`render.yaml`, and CI workflows are the usual collisions.
+Note anything touching the files you are about to touch — root `package.json`, `turbo.json`, and
+CI workflows are the usual collisions.
 
 ## 5. Pick the work
 
