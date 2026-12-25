@@ -3,6 +3,8 @@
 const showcaseImages = ["/neom-bA32w6lebJg-unsplash.jpg", "/sniffa.gif"];
 
 module.exports = {
+  // The Dockerfile sets this to "standalone". Everywhere else runs `next start`.
+  output: process.env.NEXT_OUTPUT,
   reactStrictMode: true,
   // /api/meta shares the proxy's address guard, which is TypeScript source
   transpilePackages: ["micro-image-cache"],
