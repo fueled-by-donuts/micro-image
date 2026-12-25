@@ -18,6 +18,19 @@ npm run native:build --workspace=micro-image-cache-rust
 ./apps/cache-rust/target/release/micro-image-cache
 ```
 
+## Change it
+
+A release build takes about 40 s after every edit, because the whole server is optimized as one unit. While you are editing, use the debug build, which takes about 3 s. libvips does the image work in both, and the parity check passes with either.
+
+```sh
+npm run native:dev --workspace=micro-image-cache-rust        # target/debug/micro-image-cache
+npm run native:dev:test --workspace=micro-image-cache-rust
+npm run build --workspace=micro-image-cache                  # the Node proxy parity compares with
+npm run native:parity --workspace=micro-image-cache-rust -- target/debug/micro-image-cache
+```
+
+Build the release once at the end, and always before measuring speed.
+
 ## Deploy it
 
 The container needs nothing beside it and runs on any host. `ghcr.io/fueled-by-donuts/micro-image-cache` is built from `main` for amd64. To build it yourself, from the repository root:

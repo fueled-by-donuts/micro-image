@@ -4,6 +4,8 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "native:dev": "cargo build --locked",
+    "native:dev:test": "cargo test --locked",
     "native:build": "cargo build --release --locked",
     "native:test": "cargo test --release --locked",
     "native:parity": "node parity.mjs"
