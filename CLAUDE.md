@@ -10,8 +10,8 @@ when a change touches them.
 
 ## Stack
 
-Node 24, npm workspaces, turbo 2. TypeScript 7 everywhere. tsdown builds the two published
-packages; oxlint and oxfmt cover the whole repo as single binaries, not per-package tasks.
+Node 24, npm workspaces, turbo 2. TypeScript 7 everywhere. tsdown builds the published
+package; oxlint and oxfmt cover the whole repo as single binaries, not per-package tasks.
 `apps/cache` is Fastify + sharp, `apps/docs` is Next.js 16 (pages router) on Tailwind 4, and
 the React component targets React 19. Tests are vitest 4.
 
@@ -40,9 +40,9 @@ state the plan and proceed.
   hook enforces this.
 - **Never revert without asking.** Prefer a forward fix. If a revert genuinely looks right,
   propose it and wait for a yes.
-- **The published surface is an API.** `@micro-image/image` and `@micro-image/utils` ship to
-  npm. Changing their exported names, prop shapes, `exports` map, or the URL a provider
-  generates is a breaking change and needs a changeset. Adding an optional prop is not.
+- **The published surface is an API.** `@micro-image/image` ships to npm. Changing its exported
+  names, prop shapes, `exports` map, or the URL a provider generates is a breaking change and
+  needs a changeset. Adding an optional prop is not.
 - **Wait in the background.** Run the job, or a loop that ends when the job does, with
   `run_in_background: true`, and watch CI with T3 Code's `watch_pull_request`. Both wake you. A
   foreground `sleep` of 30 s or more is blocked by a hook.

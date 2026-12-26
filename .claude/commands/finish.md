@@ -16,9 +16,9 @@ Do not claim a step passed without running it. Paste the evidence.
 6. **Self-review:** `/code-review` over the diff. Resolve findings.
 7. **UI checks:** If the diff touches `apps/docs/src`, any `.css`, or what the published
    component renders, run `/design-review` and resolve every `[lint]` and `[axe]` finding.
-8. **Changeset:** If the diff changes `@micro-image/image` or `@micro-image/utils` — exports,
-   prop names, the `exports` map, or the URL a provider generates — it is a published-API
-   change and needs `npm run changeset`. Say so if you decide it doesn't.
+8. **Changeset:** If the diff changes `@micro-image/image` — exports, prop names, the `exports`
+   map, or the URL a provider generates — it is a published-API change and needs
+   `npm run changeset`. Say so if you decide it doesn't.
 9. **Scope check:** Confirm the diff contains only task-related changes. Revert unrelated
    hunks, including stray formatter reflows and any `package-lock.json` churn you did not
    intend.

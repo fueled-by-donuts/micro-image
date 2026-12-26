@@ -13,7 +13,6 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `apps/docs`                     | `@micro-image/docs`      | Next.js docs site (pages router, Tailwind).               | no        |
 | `apps/imgproxy`                 | `imgproxy`               | Dockerfile only — imgproxy deployed as a render service.  | no        |
 | `packages/micro-image-image`    | `@micro-image/image`     | The React `<Image>` + `ImageCacheProvider`.               | **yes**   |
-| `packages/micro-image-utils`    | `@micro-image/utils`     | Shared React utilities.                                   | **yes**   |
 | `packages/micro-image-tsconfig` | `@micro-image/tsconfig`  | Shared tsconfigs.                                         | no        |
 
 `.changeset/config.json` ignores the unpublished ones. Any change to a published package
@@ -63,8 +62,8 @@ Every dependency is pinned to an explicit range. Nothing resolves `latest`.
   `tailwind.config.js`. PostCSS loads `@tailwindcss/postcss`; autoprefixer is built in.
   `tailwindcss-radix-colors` 2.x is a pure-CSS package with no JS plugin — the old
   `disableSemantics: true` is now an import of `dist/all-colors-only.css`.
-- **React** 19, Next.js 16 pages router, **tsdown** for the published packages. Both publish
-  dual ESM/CJS behind an `exports` map and declare `"type": "module"`.
+- **React** 19, Next.js 16 pages router, **tsdown** for the published package. It ships
+  dual ESM/CJS behind an `exports` map and declares `"type": "module"`.
 - **vitest** 4 on Vite 8. `apps/cache` and `apps/docs` name their configs `vitest.config.mts`
   because neither package is `"type": "module"` and Vite will not load an ESM `.ts` config.
 - **rolldown** 1.2, a devDependency of `packages/micro-image-image` and
