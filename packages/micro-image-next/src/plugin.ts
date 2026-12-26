@@ -43,8 +43,11 @@ export function withMicroImage(
     return async (phase, context) => withMicroImage(await nextConfig(phase, context), options);
   }
 
+  const origin = process.env.NODE_ENV === "development" ? devOrigin(options) : options.origin;
   const metaOptions: MetaLoaderOptions = {
-    origin: process.env.NODE_ENV === "development" ? devOrigin(options) : options.origin,
+    // Left out when there is none: Next refuses an undefined option while it reads the
+    // config, before the loader can say which image needed it.
+    ...(origin !== undefined && { origin }),
     // Next keeps `cache` when it empties the output directory, and so do CI hosts.
     cacheDirectory: join(nextConfig.distDir ?? ".next", "cache", "micro-image"),
   };

@@ -70,6 +70,15 @@ describe("withMicroImage", () => {
     expect(metaOptions(withMicroImage()).origin).toBeUndefined();
   });
 
+  it("passes Turbopack only what JSON keeps, or Next stops before the loader runs", () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    for (const options of [{}, { origin: "https://a.example" }]) {
+      const passed = metaOptions(withMicroImage({}, options));
+      expect(JSON.parse(JSON.stringify(passed))).toStrictEqual(passed);
+    }
+  });
+
   it("points the proxy at the dev server in dev, whatever the built site's origin", () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("PORT", "3005");
