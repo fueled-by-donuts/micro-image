@@ -6,6 +6,7 @@ COPY package.json package-lock.json turbo.json ./
 COPY apps/cache/package.json apps/cache/
 COPY apps/docs/package.json apps/docs/
 COPY packages/micro-image-image/package.json packages/micro-image-image/
+COPY packages/micro-image-markup/package.json packages/micro-image-markup/
 COPY packages/micro-image-tsconfig/package.json packages/micro-image-tsconfig/
 RUN npm ci
 COPY apps/cache apps/cache
