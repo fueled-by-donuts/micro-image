@@ -1,0 +1,28 @@
+# Examples
+
+One small app per framework, outside the npm workspaces. Each installs the packages the way a user
+does, from tarballs, so a missing file or a wrong `exports` entry fails here and not after a release.
+
+```sh
+npm run build -- --filter=@micro-image/next --filter=@micro-image/astro
+
+node examples/run.mjs astro
+node examples/run.mjs next              # Turbopack
+node examples/run.mjs next --webpack
+node examples/run.mjs next --with next@16.2.0
+```
+
+Each run copies the app to a temporary directory, installs it, builds it, and checks the HTML: the
+`srcset`, the `sizes`, the shape of the box, and that every original the proxy would fetch exists.
+
+To look at one in a browser, keep the directory and point it at a proxy:
+
+```sh
+node examples/run.mjs astro --dir /tmp/astro-example
+TRUSTED_ORIGINS=http://localhost:4321 npm run start -w micro-image-cache
+
+cd /tmp/astro-example && npx astro build && npx astro preview
+```
+
+`SITE_ORIGIN` is the site's own address. The proxy's is `IMAGE_PROXY_URL` in the Astro app and
+`NEXT_PUBLIC_IMAGE_PROXY_URL` in the Next.js one.

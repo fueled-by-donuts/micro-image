@@ -1,0 +1,57 @@
+name: Examples
+
+# Installs each example from packed tarballs, builds it, and checks its HTML. The
+# unit tests run on workspace links, which hide a file missing from a package.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - examples/**
+      - packages/**
+      - package-lock.json
+      - .github/workflows/examples.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    name: Examples
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the packages
+        run: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro
+
+      - name: Astro
+        run: node examples/run.mjs astro
+
+      - name: Next.js with Turbopack
+        run: node examples/run.mjs next
+
+      - name: Next.js with webpack
+        run: node examples/run.mjs next --webpack
+
+      # The oldest versions the packages accept
+      - name: Astro 7.0
+        run: node examples/run.mjs astro --with astro@7.0.0
+
+      - name: Next.js 16.2
+        run: node examples/run.mjs next --with next@16.2.0
