@@ -69,6 +69,10 @@ symptom is worse: `Compare` renders `props.contentLength ? … : "loading..."`, 
 `0` is falsy, so the panel sits on "loading…" forever. A header that is present
 but non-numeric never arrives: Node's HTTP parser refuses the response.
 
+> **Half fixed.** `Compare` now shows "size unknown" for a length of zero, so
+> BUG-13c is closed. `/api/meta` still answers `0` for a missing header, so
+> BUG-13 stays open — see [#13](https://github.com/veksen/micro-image/issues/13).
+
 **BUG-18 is far more severe than "theoretically possible".** The report said
 non-GIF input "happens to fall through to `delayTime = 0`". It does not. Byte 10
 of a JPEG — where this function expects the GIF logical screen descriptor — is

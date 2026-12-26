@@ -1,124 +1,98 @@
 import React from "react";
+import { widthOf } from "../figures/download";
+import { formatBytes, type Format } from "../figures/ladder";
+import { useFileSizes, type FileSizes } from "../figures/use-file-sizes";
+import { useImageLoad } from "../figures/use-image-load";
+import { useServedFormat } from "../figures/use-screen";
 
-interface IDocsImageWrapperProps {
-  children: React.ReactNode;
+interface CompareProps {
+  /** What the image in `children` was cut from. */
   originalSrc: string;
-}
-
-interface IMetaValues {
-  src: string;
-  contentLength: number;
-}
-
-function getReadableFileSizeString(bytes: number) {
-  const byteUnits = [" kB", " MB", " GB", " TB", "PB", "EB", "ZB", "YB"];
-  let i = -1;
-
-  do {
-    bytes /= 1024;
-    i++;
-  } while (bytes > 1024);
-
-  return Math.max(bytes, 0.1).toFixed(1) + byteUnits[i];
-}
-
-export default function Compare(props: IDocsImageWrapperProps) {
-  const ref = React.useRef<HTMLDivElement>(null);
-
-  const [original, setOriginal] = React.useState<IMetaValues>();
-  const [processed, setProcessed] = React.useState<IMetaValues>();
-
-  React.useEffect(() => {
-    if (!ref.current) {
-      return;
-    }
-
-    const image = ref.current.querySelector("img");
-
-    if (!image) {
-      return;
-    }
-
-    let stale = false;
-
-    const measure = () => {
-      const params = new URLSearchParams({
-        originalSrc: props.originalSrc,
-        currentSrc: image.currentSrc,
-      });
-      fetch("/api/meta?" + params)
-        .then((res) => res.json())
-        .then((data) => {
-          if (stale) return;
-          setOriginal(data.original);
-          setProcessed(data.processed);
-        });
-    };
-
-    image.addEventListener("load", measure);
-    // a fast or cached image finishes before hydration, and its load event is gone
-    if (image.complete && image.naturalWidth > 0) measure();
-
-    return () => {
-      stale = true;
-      image.removeEventListener("load", measure);
-    };
-  }, [props.originalSrc]);
-
-  const diff = React.useMemo(() => {
-    if (!processed || !original) {
-      return undefined;
-    }
-
-    return processed.contentLength / original.contentLength;
-  }, [processed, original]);
-
-  return (
-    <div ref={ref} className="flex gap-2">
-      <CompareImage
-        title="processed"
-        src={processed?.src}
-        contentLength={processed?.contentLength}
-        diff={diff}
-      >
-        {props.children}
-      </CompareImage>
-      <CompareImage title="original" src={original?.src} contentLength={original?.contentLength}>
-        <img src={props.originalSrc} className="w-[100%]" />
-      </CompareImage>
-    </div>
-  );
-}
-
-interface ICompareImage {
-  title: string;
   children: React.ReactNode;
-  src?: string;
-  contentLength?: number;
-  diff?: number;
 }
 
-function CompareImage(props: ICompareImage) {
+/** An image, and what it cost against downloading its original. */
+export default function Compare({ originalSrc, children }: CompareProps) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  /** What the browser loaded. `currentSrc` is null if the photo failed. */
+  const [outcome, setOutcome] = React.useState<{
+    originalSrc: string;
+    currentSrc: string | null;
+  }>();
+
+  useImageLoad(ref, (image, loaded) =>
+    setOutcome({ originalSrc, currentSrc: loaded ? image.currentSrc || image.src : null })
+  );
+
+  const currentSrc = outcome?.originalSrc === originalSrc ? outcome.currentSrc : undefined;
+  const sizes = useFileSizes(originalSrc, currentSrc ?? undefined);
+
   return (
-    <div className="flex flex-col gap-2 w-[50%]">
-      <h2 className="text-bold">{props.title}</h2>
-      <div>{props.children}</div>
-      <div className="flex flex-col gap-1">
-        {props.contentLength ? (
-          <>
-            <div className="flex gap-1 font-bold">
-              <span>{getReadableFileSizeString(props.contentLength)}</span>
-              {props.diff && props.diff < 1 && (
-                <span>({((1 - props.diff) * 100).toFixed(1)}% smaller)</span>
-              )}
-              {props.diff && props.diff === 1 && <span>(Not compressed)</span>}
-            </div>
-            <div className="text-wrap">{props.src}</div>
-          </>
+    <div className="@container overflow-hidden rounded-xl border border-line bg-panel">
+      <div ref={ref}>{children}</div>
+      {/* tall enough for the numbers before they are in: two lines, or one in a wide card */}
+      <div
+        className="flex min-h-26 flex-col justify-center px-4 py-4 sm:px-5 @lg:min-h-19"
+        aria-live="polite"
+      >
+        {currentSrc === null ? (
+          <p className="text-sm text-muted">The photo did not load.</p>
         ) : (
-          "loading..."
+          <Cost sizes={sizes} currentSrc={currentSrc} />
         )}
       </div>
     </div>
   );
+}
+
+function Cost({ sizes, currentSrc }: { sizes: FileSizes; currentSrc?: string }) {
+  const format = useServedFormat();
+  if (sizes.status !== "measured") {
+    return (
+      <p className="text-sm text-muted">
+        {sizes.status === "failed" ? "The file's size could not be read." : "Measuring the file…"}
+      </p>
+    );
+  }
+
+  const { original, file } = sizes;
+  const share = original && file ? file / original : undefined;
+  const width = currentSrc ? widthOf(currentSrc) : undefined;
+
+  return (
+    <>
+      {/* the whole bar is the original */}
+      <div className="hatch h-3 border border-line-strong">
+        {share !== undefined && (
+          <div
+            className="h-full min-w-0.5 bg-signal"
+            style={{ width: `${Math.min(share, 1) * 100}%` }}
+          />
+        )}
+      </div>
+      <dl className="mt-3 flex flex-col gap-1 text-sm @lg:flex-row @lg:justify-between">
+        <div className="flex items-baseline gap-2">
+          <dt className="text-muted">Downloaded</dt>
+          <dd className="font-semibold tabular-nums">{sizeText(file)}</dd>
+          {share !== undefined && (
+            <dd className="text-muted tabular-nums">{describe(share, width, format)}</dd>
+          )}
+        </div>
+        <div className="flex items-baseline gap-2">
+          <dt className="text-muted">Original</dt>
+          <dd className="font-semibold tabular-nums">{sizeText(original)}</dd>
+        </div>
+      </dl>
+    </>
+  );
+}
+
+const sizeText = (bytes: number | undefined) =>
+  bytes === undefined ? "size unknown" : formatBytes(bytes);
+
+/** `share` is the file's part of its original. */
+function describe(share: number, width: number | undefined, format: Format) {
+  if (share >= 1) return "sent as it is";
+  const smaller = `${((1 - share) * 100).toFixed(1)}% smaller`;
+  return width ? `${width}px ${format.toUpperCase()}, ${smaller}` : smaller;
 }

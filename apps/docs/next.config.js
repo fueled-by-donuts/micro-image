@@ -2,7 +2,11 @@
 // A day, not immutable: the names carry no content hash.
 const showcaseImages = ["/neom-bA32w6lebJg-unsplash.jpg", "/sniffa.gif"];
 
+const { version } = require("../../packages/micro-image-image/package.json");
+
 module.exports = {
+  // shown in the header
+  env: { MICRO_IMAGE_VERSION: version },
   // The Dockerfile sets this to "standalone". Everywhere else runs `next start`.
   output: process.env.NEXT_OUTPUT,
   reactStrictMode: true,
