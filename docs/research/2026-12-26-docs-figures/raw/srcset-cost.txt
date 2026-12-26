@@ -1,0 +1,2 @@
+1 image(s): <Image> 2499 B raw, 412 B gzip; <img> 164 B raw, 128 B gzip; difference 2335 B raw, 284 B gzip
+12 image(s): <Image> 30030 B raw, 1348 B gzip; <img> 1974 B raw, 222 B gzip; difference 28056 B raw, 1126 B gzip
