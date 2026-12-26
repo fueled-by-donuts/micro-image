@@ -1,0 +1,84 @@
+# @micro-image/react
+
+Responsive images for React on Vite, sized to the container they sit in and served by your own image
+proxy. You write a relative path. The build reads the file, so there is no width or height to type,
+and no import to add.
+
+For Next.js, use `@micro-image/next`.
+
+## Install
+
+```sh
+npm install @micro-image/react
+```
+
+```ts
+// vite.config.ts
+import microImage from "@micro-image/react/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), react()],
+});
+```
+
+Then name the proxy once, around the app:
+
+```tsx
+import { ImageCacheProvider } from "@micro-image/react";
+
+<ImageCacheProvider cacheProxyUrl="https://images.example.com/cache">
+  <App />
+</ImageCacheProvider>;
+```
+
+## Use
+
+```tsx
+import Image from "@micro-image/react";
+
+export function Hero() {
+  return <Image src="./hero.jpg" alt="Sandstone towers at sunset" />;
+}
+```
+
+The page reserves a box with the photo's own shape, so nothing moves while it loads. If you render on
+the server or prerender, the HTML carries the full `srcset` and `sizes` too, and the image starts
+before any JavaScript runs.
+
+## Props
+
+| Prop               | What it does                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `src`              | A quoted relative path to an avif, gif, jpg, png or webp file. A full URL also works, with `width` and `height`. |
+| `alt`              | The alt text. Left out, it is empty, which marks the image as decorative.                                        |
+| `loading`          | `lazy` by default. Pass `eager` for the image above the fold.                                                    |
+| `sizes`            | Needed only for an eager image. Without it, the image waits for JavaScript to measure its box.                   |
+| `objectFit`        | `cover`, `contain` or `none` (the default).                                                                      |
+| `generatorOptions` | `quality`, `format` and `blur` for the proxy.                                                                    |
+
+The image fills the width of its parent. To make it narrower, put it in a narrower element.
+
+## Options
+
+| Option      | Default                    | What it does                                                       |
+| ----------- | -------------------------- | ------------------------------------------------------------------ |
+| `origin`    | none, and a build needs it | Where the proxy fetches the originals from: your site's URL.       |
+| `devOrigin` | the dev server's local URL | The same in `vite dev`. Set it when the proxy runs in a container. |
+
+The proxy fetches originals over HTTP, so it has to be allowed to reach them. For a local site, start
+it with `TRUSTED_ORIGINS=http://localhost:5173`.
+
+## When `src` is not a quoted path
+
+The build rewrites `<Image src="./file.jpg">` when it can read the path in the source. For anything
+else, such as a variable or a spread, import the file yourself:
+
+```tsx
+import hero from "./hero.jpg?micro";
+
+<Image _micro={hero} alt="Sandstone towers at sunset" />;
+```
+
+Needs Vite 7 or 8, and React 19.

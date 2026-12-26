@@ -25,6 +25,7 @@ Coming soon :)
 - `@micro-image/image`: React image component
 - `@micro-image/astro`: the component and build plugin for Astro, not published yet
 - `@micro-image/next`: the component and build plugin for Next.js, not published yet
+- `@micro-image/react`: the component and build plugin for React on Vite, not published yet
 - `@micro-image/tsconfig`: shared `tsconfig.json`s used throughout the monorepo
 
 Each package and app is 100% [TypeScript](https://www.typescriptlang.org/).
