@@ -32,7 +32,7 @@ install per framework. The bundler, when there is a choice of one, is a subpath.
 | ----------------------------------- | --------------------- | ----------------------------------------------------------- | ------------------------------------------------------- |
 | Astro                               | `@micro-image/astro`  | `import microImage from "@micro-image/astro"`               | `import { Image } from "@micro-image/astro/components"` |
 | Next.js                             | `@micro-image/next`   | `import { withMicroImage } from "@micro-image/next/plugin"` | `import Image from "@micro-image/next"`                 |
-| Vite + React, planned               | `@micro-image/react`  | `import microImage from "@micro-image/react/vite"`          | `import Image from "@micro-image/react"`                |
+| Vite + React                        | `@micro-image/react`  | `import microImage from "@micro-image/react/vite"`          | `import Image from "@micro-image/react"`                |
 | Vue, Svelte, Solid, Preact, planned | `@micro-image/vue`, … | `import microImage from "@micro-image/vue/vite"`            | `import Image from "@micro-image/vue"`                  |
 
 - **The root is the component**, except in Astro, where `astro add` needs the integration there.
@@ -41,8 +41,8 @@ install per framework. The bundler, when there is a choice of one, is a subpath.
   the packages above and stay `private`. A user cannot install a mismatched pair, and the core can
   change without a release of its own.
 - **`@micro-image/image` stays**, as the React component on its own, for an app with no build
-  plugin. `@micro-image/next` depends on it. When `@micro-image/react` ships it will hold the same
-  component plus the plugin, and whether `image` then points at it is a separate decision.
+  plugin. `@micro-image/next` and `@micro-image/react` depend on it and re-export the same
+  component, each with the plugin for its bundler.
 
 ## Rejected
 

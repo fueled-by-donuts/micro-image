@@ -17,6 +17,7 @@
     "@micro-image/markup",
     "@micro-image/next",
     "@micro-image/astro",
+    "@micro-image/react",
     "@micro-image/example-vite"
   ],
   "privatePackages": { "version": true, "tag": true }

@@ -15,6 +15,7 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `packages/micro-image-image`        | `@micro-image/image`        | The React `<Image>` + `ImageCacheProvider`.                | **yes**     |
 | `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | when named  |
 | `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | when named  |
+| `packages/micro-image-react`        | `@micro-image/react`        | React on Vite: `<Image>`, and the Vite plugin.             | when named  |
 | `packages/micro-image-markup`       | `@micro-image/markup`       | `srcset`, `sizes`, the box, the providers. No framework.   | no, bundled |
 | `packages/micro-image-unplugin`     | `@micro-image/unplugin`     | The build core: reads a file, writes its `?micro` module.  | no, bundled |
 | `packages/micro-image-plugin-react` | `@micro-image/plugin-react` | Finds `<Image>` in JSX and points it at `?micro`.          | no, bundled |
@@ -26,8 +27,8 @@ needs a changeset; `CHANGELOG.md` files are generated, never hand-edited.
 "When named" means the package is ready and `private` until ADR `0013` is confirmed. "Bundled"
 means its code ships inside the published ones, so a change to it needs a changeset for them.
 
-`examples/next` and `examples/astro` are apps outside the workspaces. `node examples/run.mjs next`
-installs one from packed tarballs, builds it and checks the HTML, the way a user would meet it.
+`examples/next`, `examples/astro` and `examples/react` are apps outside the workspaces.
+`node examples/run.mjs next` installs one from packed tarballs, builds it and checks the HTML, the way a user would meet it.
 
 ## Providers
 
