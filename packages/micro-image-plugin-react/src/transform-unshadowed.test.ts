@@ -1,6 +1,6 @@
 import { parseAst } from "rolldown/parseAst";
 import { describe, expect, it, vi } from "vitest";
-import { mayRewrite } from "./rewrite";
+import { mayRewrite, reactImages } from "./rewrite";
 import { transformReact } from "./transform";
 import { transformUnshadowed, type Parse } from "./transform-unshadowed";
 
@@ -15,7 +15,7 @@ describe("mayRewrite", () => {
     ["has a relative path that is no raster", `${importImage} import a from "./a"; <Image />;`],
     ["has a relative path and a raster in two strings", `${importImage} f("./a", "b.jpg");`],
   ])("rules out a file that %s", (_, code) => {
-    expect(mayRewrite(code)).toBe(false);
+    expect(mayRewrite(code, reactImages)).toBe(false);
     expect(transformReact(code, id)).toBeNull();
   });
 
@@ -33,7 +33,7 @@ describe("mayRewrite", () => {
   ])("keeps an element written as %s", (src) => {
     const code = `${importImage} <Image ${src} />;`;
 
-    expect(mayRewrite(code)).toBe(true);
+    expect(mayRewrite(code, reactImages)).toBe(true);
     expect(transformReact(code, id)?.code).toContain("<Image _micro={_micro} />");
   });
 });

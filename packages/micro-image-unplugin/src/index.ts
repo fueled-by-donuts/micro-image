@@ -1,9 +1,10 @@
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import type { UnpluginFactory } from "unplugin";
 import type { ViteDevServer } from "vite";
-import { readSourceMeta } from "./meta";
+import { metaModule } from "./meta-module";
 
 export type { SourceMeta } from "./meta";
+export { metaModule, type MetaModuleOptions } from "./meta-module";
 
 export interface MicroImageOptions {
   /**
@@ -13,15 +14,19 @@ export interface MicroImageOptions {
    * for a build. In dev it defaults to `server.origin`, then to the URL the dev
    * server listens on. The proxy can only reach either if `TRUSTED_ORIGINS`
    * lists it.
+   *
+   * A host that learns its URL later than its config passes a function, which is
+   * called as each image loads. One that returns undefined falls back as above.
    */
-  origin?: string;
+  origin?: string | (() => string | undefined);
 }
 
 const query = "?micro";
 
 /**
- * Only `./vite` wraps this. The loader leans on Vite's `?no-inline` and its
- * asset URLs, so the other bundlers unplugin targets would build wrong output.
+ * Only `./vite` wraps this. It leans on Vite's `?no-inline` and its asset URLs, so
+ * the other bundlers unplugin targets would build wrong output. Next.js has its
+ * own loader over `metaModule`, because unplugin has no Turbopack target.
  * ADR 0008: a bundler is claimed once it is verified.
  */
 export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (options = {}) => {
@@ -30,7 +35,8 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
   let cacheDirectory: string | undefined;
 
   const resolveOrigin = () => {
-    if (options.origin) return options.origin;
+    const origin = typeof options.origin === "function" ? options.origin() : options.origin;
+    if (origin) return origin;
     if (!serving) {
       throw new Error(
         "micro-image: set the `origin` option. The proxy fetches each image by absolute URL, " +
@@ -56,21 +62,15 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
       async handler(id) {
         const file = id.slice(0, -query.length);
         this.addWatchFile(file);
-        const meta = await readSourceMeta(file, cacheDirectory);
-        const origin = resolveOrigin();
-
-        // The bundler emits and hashes the file itself; `no-inline` stops Vite
-        // turning a small one into a data URI the proxy could not fetch.
-        const asset = JSON.stringify(`./${basename(file)}?no-inline`);
-        return [
-          `import url from ${asset};`,
-          `export default {`,
-          `  src: new URL(url, ${JSON.stringify(origin)}).href,`,
-          `  width: ${meta.width},`,
-          `  height: ${meta.height},`,
-          `  placeholder: ${JSON.stringify(meta.placeholder)},`,
-          `};`,
-        ].join("\n");
+        return metaModule({
+          file,
+          origin: resolveOrigin(),
+          cacheDirectory,
+          // `no-inline` stops Vite turning a small file into a data URI, which the
+          // proxy could not fetch.
+          assetQuery: "?no-inline",
+          assetUrl: "asset",
+        });
       },
     },
     vite: {
