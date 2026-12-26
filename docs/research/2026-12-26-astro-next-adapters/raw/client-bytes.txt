@@ -1,0 +1,6 @@
+turbopack  no image           176.4 kB gzip
+turbopack  @micro-image/next  178.3 kB gzip
+turbopack  next/image         182.2 kB gzip
+webpack    no image           173.9 kB gzip
+webpack    @micro-image/next  176.5 kB gzip
+webpack    next/image         180.1 kB gzip
