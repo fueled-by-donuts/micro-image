@@ -38,8 +38,7 @@ actively constraining the model away from the median. No constraints = slop, eve
 If your output has these without a deliberate reason, it's slop:
 
 - **Purple/indigo or blue→purple gradients** as the default accent. Also the generic "blue glow."
-- **Inter font** (or Arial/system) chosen by default, with no type personality. (This starter
-  has not chosen one yet — the docs site inherits the browser default. Choosing it is open work.)
+- **Inter font** (or Arial/system) chosen by default, with no type personality.
 - **Three-box icon-grid feature sections** ("three cards with an icon, a heading, a sentence").
 - **Card nesting** — cards inside cards inside cards. Containers used as a substitute for real
   hierarchy.
