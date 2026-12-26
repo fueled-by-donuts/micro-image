@@ -13,6 +13,7 @@ function stubMetaFetch(body: unknown) {
   // a URL and the call-args assertions below read it. Declare the parameters so
   // `mock.calls` is typed as what is actually passed, not as an empty tuple.
   const fetchMock = vi.fn(async (..._args: Parameters<typeof fetch>) => ({
+    ok: true,
     json: async () => body,
   }));
   vi.stubGlobal("fetch", fetchMock);
@@ -46,12 +47,14 @@ const META = {
   processed: { src: "http://localhost:4000/cache?image=cat.jpg&width=300", contentLength: 25_000 },
 };
 
+const MEASURING = "Measuring the file…";
+
 describe("Compare — current behaviour", () => {
-  it("shows loading until the meta request resolves", () => {
+  it("says it is measuring until the meta request resolves", () => {
     stubMetaFetch(META);
     renderCompare();
 
-    expect(screen.getAllByText("loading...")).toHaveLength(2);
+    expect(screen.getByText(MEASURING)).toBeDefined();
   });
 
   it("renders both sizes once meta resolves", async () => {
@@ -62,8 +65,8 @@ describe("Compare — current behaviour", () => {
       fireEvent.load(target());
     });
 
-    expect(screen.getByText("97.7 kB")).toBeDefined();
-    expect(screen.getByText("24.4 kB")).toBeDefined();
+    expect(screen.getByText("97.7 KB")).toBeDefined();
+    expect(screen.getByText("24.4 KB")).toBeDefined();
   });
 
   it("reports the percentage saved", async () => {
@@ -74,22 +77,33 @@ describe("Compare — current behaviour", () => {
       fireEvent.load(target());
     });
 
-    expect(screen.getByText("(75.0% smaller)")).toBeDefined();
+    expect(screen.getByText("300px AVIF, 75.0% smaller")).toBeDefined();
   });
 
-  it("stays on loading forever when content-length was absent", async () => {
-    // /api/meta reports 0 for a missing content-length, and 0 is falsy here
-    stubMetaFetch({
-      original: { src: ORIGINAL, contentLength: 0 },
-      processed: { src: "x", contentLength: 0 },
-    });
+  it("measures the format the browser was sent, not the one a server gets", async () => {
+    const fetchMock = stubMetaFetch(META);
     const { target } = renderCompare();
 
     await act(async () => {
       fireEvent.load(target());
     });
 
-    expect(screen.getAllByText("loading...")).toHaveLength(2);
+    const measured = new URL(String(fetchMock.mock.calls[0][0]), "http://localhost");
+    expect(measured.searchParams.get("currentSrc")).toContain("format=avif");
+  });
+
+  it("says so when the sizes can't be read", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 502 }))
+    );
+    const { target } = renderCompare();
+
+    await act(async () => {
+      fireEvent.load(target());
+    });
+
+    expect(screen.getByText("The file's size could not be read.")).toBeDefined();
   });
 });
 
@@ -104,7 +118,7 @@ describe("Compare — load handling", () => {
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("24.4 kB")).toBeDefined();
+    expect(screen.getByText("24.4 KB")).toBeDefined();
   });
 
   it("does not measure an image that failed before the effect ran", async () => {
@@ -119,11 +133,23 @@ describe("Compare — load handling", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("says so when the photo itself does not load", async () => {
+    const fetchMock = stubMetaFetch(META);
+    const { target } = renderCompare();
+
+    await act(async () => {
+      fireEvent.error(target());
+    });
+
+    expect(screen.getByText("The photo did not load.")).toBeDefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("ignores a response for the previous originalSrc", async () => {
     let answer = (_body: unknown) => {};
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => ({ json: () => new Promise((resolve) => (answer = resolve)) }))
+      vi.fn(async () => ({ ok: true, json: () => new Promise((resolve) => (answer = resolve)) }))
     );
     const { target, rerender } = renderCompare();
     await act(async () => {
@@ -139,7 +165,7 @@ describe("Compare — load handling", () => {
       answer(META);
     });
 
-    expect(screen.getAllByText("loading...")).toHaveLength(2);
+    expect(screen.getByText(MEASURING)).toBeDefined();
   });
 });
 
@@ -180,7 +206,7 @@ describe("bug ledger", () => {
     expect(previous).toHaveBeenCalled();
   });
 
-  it.fails("BUG-13c: a zero content-length should render as unknown, not loading", async () => {
+  it("BUG-13c: a zero content-length should render as unknown, not loading", async () => {
     stubMetaFetch({
       original: { src: ORIGINAL, contentLength: 0 },
       processed: { src: "x", contentLength: 0 },
@@ -191,6 +217,7 @@ describe("bug ledger", () => {
       fireEvent.load(target());
     });
 
-    expect(screen.queryAllByText("loading...")).toHaveLength(0);
+    expect(screen.queryByText(MEASURING)).toBeNull();
+    expect(screen.getAllByText("size unknown")).toHaveLength(2);
   });
 });

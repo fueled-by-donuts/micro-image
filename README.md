@@ -21,7 +21,7 @@ Coming soon :)
 ### Apps and Packages
 
 - `cache`: image proxy powered by [Fastify](https://fastify.dev/)
-- `docs`: A placeholder documentation site powered by [Next.js](https://nextjs.org/)
+- `docs`: documentation site powered by [Next.js](https://nextjs.org/)
 - `@micro-image/image`: React image component
 - `@micro-image/astro`: the component and build plugin for Astro
 - `@micro-image/next`: the component and build plugin for Next.js

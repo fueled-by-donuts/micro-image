@@ -1,39 +1,98 @@
-import { useRouter } from "next/router";
-import React from "react";
 import cx from "classnames";
+import type { ReactElement } from "react";
+import { keepName } from "../components/prose.component";
+import { nav } from "./nav";
+import SiteLayout, { NavList, useIsCurrent, type PageMeta } from "./site";
 
-function Link({ href, children }: React.PropsWithChildren<{ href: string }>) {
-  const { asPath } = useRouter();
-  // Both paths are root-relative, so any base resolves them; pathname drops query and hash.
-  const isActive = new URL(href, "http://n").pathname === new URL(asPath, "http://n").pathname;
+/** Section titles by the id their heading carries. */
+export type Sections = Readonly<Record<string, string>>;
 
+/** The page script marks the section in view. These pages ship no React to do it. */
+function OnThisPage({ sections }: { sections: Sections }) {
   return (
-    <a
-      className={cx(
-        "hover:underline text-mauve-11 dark:text-mauvedark-11 hover:text-mauve-12 dark:hover:text-mauvedark-12",
-        { "font-bold": isActive }
-      )}
-      href={href}
-    >
-      {children}
-    </a>
+    <nav aria-label="On this page" data-on-this-page className="text-sm">
+      <p className="mb-2 font-semibold">On This Page</p>
+      <ul>
+        {Object.entries(sections).map(([id, title]) => (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              className="block py-1.5 leading-snug text-muted transition-colors duration-150 hover:text-ink aria-[current=location]:text-signal-ink"
+            >
+              {keepName(title)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
-export default function Layout({ children }: React.PropsWithChildren) {
+function PreviousAndNext() {
+  const isCurrent = useIsCurrent();
+  const links = nav.flatMap((group) => group.links);
+  const index = links.findIndex((link) => isCurrent(link.href));
+  const previous = links[index - 1];
+  const next = links[index + 1];
+  const linkClass =
+    "group flex min-h-16 flex-col justify-center gap-0.5 py-3 text-muted transition-colors duration-150 hover:text-ink";
+
   return (
-    <div className="flex">
-      <aside className="flex flex-col gap-2 w-[200px] p-4 bg-mauve-3 dark:bg-mauvedark-3">
-        <Link href="/">Showcase</Link>
-        <Link href="/install">Installation</Link>
-        <Link href="/usage">Usage</Link>
-        <Link href="/comparison">Comparison</Link>
-        <Link href="/roadmap">Roadmap</Link>
-        <Link href="/motivation">Motivation</Link>
-      </aside>
-      <main className="flex flex-col grow shrink min-w-0 items-center max-w-[800px] p-4 mx-auto">
-        <div className="flex flex-col items-stretch gap-8 w-[100%]">{children}</div>
-      </main>
-    </div>
+    <nav
+      aria-label="Previous and next page"
+      className="mt-20 grid grid-cols-2 border-t border-line text-sm"
+    >
+      <div>
+        {previous && (
+          <a href={previous.href} className={linkClass}>
+            Previous
+            <span className="text-base font-semibold text-ink">{previous.label}</span>
+          </a>
+        )}
+      </div>
+      <div className="border-l border-line pl-6 text-right">
+        {next && (
+          <a href={next.href} className={linkClass}>
+            Next
+            <span className="text-base font-semibold text-ink">{next.label}</span>
+          </a>
+        )}
+      </div>
+    </nav>
   );
+}
+
+/**
+ * The layout of a docs page, for its `getLayout`. `sections` fills "On This Page",
+ * and `wide` gives that column to the page's figures instead.
+ */
+export default function docsLayout({
+  sections,
+  wide = false,
+  ...meta
+}: PageMeta & { sections?: Sections; wide?: boolean }) {
+  return function getLayout(page: ReactElement) {
+    return (
+      <SiteLayout {...meta} title={`${meta.title} · micro-image`}>
+        <div className="mx-auto flex w-full max-w-[88rem] px-5 sm:px-8">
+          <div className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 overflow-y-auto border-r border-line py-10 pr-6 lg:block">
+            <nav aria-label="All pages">
+              <NavList />
+            </nav>
+          </div>
+          <main id="content" className="min-w-0 grow py-10 lg:pl-12 xl:py-14 xl:pl-16">
+            <div className={cx("mx-auto lg:mx-0", wide ? "max-w-[60rem]" : "max-w-[46rem]")}>
+              {page}
+              <PreviousAndNext />
+            </div>
+          </main>
+          {sections && !wide && (
+            <div className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-52 shrink-0 overflow-y-auto py-14 pl-8 xl:block">
+              <OnThisPage sections={sections} />
+            </div>
+          )}
+        </div>
+      </SiteLayout>
+    );
+  };
 }

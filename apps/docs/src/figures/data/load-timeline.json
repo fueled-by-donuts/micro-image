@@ -1,0 +1,65 @@
+{
+  "eager-sizes": {
+    "html": {
+      "start": 0,
+      "end": 159,
+      "bytes": 958
+    },
+    "script": {
+      "start": 182,
+      "end": 765,
+      "bytes": 61547
+    },
+    "image": {
+      "start": 184,
+      "end": 587,
+      "bytes": 24270,
+      "width": 800
+    },
+    "firstPaint": 236,
+    "hydrated": 863,
+    "imagePainted": 608
+  },
+  "lazy": {
+    "html": {
+      "start": 0,
+      "end": 156,
+      "bytes": 903
+    },
+    "script": {
+      "start": 180,
+      "end": 757,
+      "bytes": 61530
+    },
+    "image": {
+      "start": 227,
+      "end": 621,
+      "bytes": 24270,
+      "width": 800
+    },
+    "firstPaint": 232,
+    "hydrated": 826,
+    "imagePainted": 648
+  },
+  "eager": {
+    "html": {
+      "start": 0,
+      "end": 160,
+      "bytes": 910
+    },
+    "script": {
+      "start": 185,
+      "end": 646,
+      "bytes": 61538
+    },
+    "image": {
+      "start": 777,
+      "end": 1083,
+      "bytes": 30454,
+      "width": 900
+    },
+    "firstPaint": 244,
+    "hydrated": 754,
+    "imagePainted": 1116
+  }
+}
