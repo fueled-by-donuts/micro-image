@@ -8,7 +8,7 @@ package.
 | Package                      | Config              | Tests                                                 |
 | ---------------------------- | ------------------- | ----------------------------------------------------- |
 | `apps/cache`                 | `vitest.config.mts` | `src/*.test.ts` — proxy, cache keys, GIF guard        |
-| `packages/micro-image-image` | `vitest.config.ts`  | `src/**/*.test.{ts,tsx}` — providers, component, hook |
+| `packages/micro-image-image` | `vitest.config.ts`  | `src/**/*.test.{ts,tsx}` — component, provider, entry |
 | `apps/docs`                  | `vitest.config.mts` | `src/**/*.test.{ts,tsx}` + `src/__tests__/`           |
 
 The `.mts` extension is load-bearing. `apps/cache` and `apps/docs` are not

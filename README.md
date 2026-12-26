@@ -23,6 +23,8 @@ Coming soon :)
 - `cache`: image proxy powered by [Fastify](https://fastify.dev/)
 - `docs`: A placeholder documentation site powered by [Next.js](https://nextjs.org/)
 - `@micro-image/image`: React image component
+- `@micro-image/astro`: the component and build plugin for Astro, not published yet
+- `@micro-image/next`: the component and build plugin for Next.js, not published yet
 - `@micro-image/tsconfig`: shared `tsconfig.json`s used throughout the monorepo
 
 Each package and app is 100% [TypeScript](https://www.typescriptlang.org/).

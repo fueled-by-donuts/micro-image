@@ -1,7 +1,10 @@
 # Shared core, thin adapters
 
-The build-time plugin ships as **`unplugin`**, so one implementation covers Vite, Rollup,
-Webpack, esbuild, Rspack, and Rolldown.
+Two private packages hold what the frameworks share, and each published package bundles them.
+`micro-image-unplugin` is the build core. `micro-image-markup` turns its output into attributes.
+
+Vite runs the core through **`unplugin`**. Turbopack and webpack run it through the loaders in
+`micro-image-next`, because `unplugin` has no Turbopack target (ADR `0008`).
 
 ## The boundary
 
@@ -16,7 +19,7 @@ Webpack, esbuild, Rspack, and Rolldown.
 The core has **zero framework knowledge**.
 
 **Each adapter does exactly one thing:** find `<Image>` elements whose import binding resolves
-to `@micro-image/image`, and rewrite them to hoist a `?micro` import and pass its result as the
+to that framework's component, and rewrite them to hoist a `?micro` import and pass its result as the
 `_micro` prop (ADR `0006`).
 
 ```jsx
@@ -28,14 +31,18 @@ import _micro0 from "./hero.jpg?micro";
 <Image _micro={_micro0} alt="…" />;
 ```
 
-| Package                      | Transforms                    | Parser              |
-| ---------------------------- | ----------------------------- | ------------------- |
-| `@micro-image/plugin-react`  | JSX in `.jsx`/`.tsx`          | babel or oxc        |
-| `@micro-image/plugin-solid`  | JSX (same shape as React)     | babel               |
-| `@micro-image/plugin-preact` | JSX (same shape as React)     | babel               |
-| `@micro-image/plugin-vue`    | `<Image>` in SFC `<template>` | `@vue/compiler-sfc` |
-| `@micro-image/plugin-svelte` | `<Image>` in `.svelte`        | `svelte/compiler`   |
-| `@micro-image/plugin-astro`  | `<Image>` in `.astro`         | `@astrojs/compiler` |
+| Package                        | Transforms                    | Parser                 |
+| ------------------------------ | ----------------------------- | ---------------------- |
+| `@micro-image/next`            | JSX, through `plugin-react`   | babel                  |
+| `@micro-image/astro`           | `<Image>` in `.astro`         | `@astrojs/compiler-rs` |
+| `@micro-image/react`, planned  | JSX, through `plugin-react`   | babel                  |
+| `@micro-image/solid`, planned  | JSX (same shape as React)     | babel                  |
+| `@micro-image/preact`, planned | JSX (same shape as React)     | babel                  |
+| `@micro-image/vue`, planned    | `<Image>` in SFC `<template>` | `@vue/compiler-sfc`    |
+| `@micro-image/svelte`, planned | `<Image>` in `.svelte`        | `svelte/compiler`      |
+
+ADR `0013` holds the naming rule. `micro-image-plugin-react` is the private JSX rewrite that the
+React-based packages bundle, and it is not published under that name.
 
 **An adapter that grows a second job is a bug.** The moment file reading or resizing leaks
 into one, the next framework costs thousands of lines instead of hundreds — and the success
@@ -44,8 +51,12 @@ criterion in `VISION.md` is explicitly that adding a framework stays in the hund
 ## Binding detection
 
 Do **not** hand-roll data-flow analysis. Use the parser's own scope/binding API to check that
-a given `<Image>` identifier resolves to a module import from `@micro-image/image`. That
-handles renames, shadowing, and reassignment for free, and safely skips anything indirect.
+a given `<Image>` identifier resolves to a module import of the component. That handles
+renames, shadowing, and reassignment for free, and safely skips anything indirect.
+
+A parser with no scope API gets the narrow rule instead: rewrite only when the component's name
+is used for nothing else in the file, which leaves nothing to shadow it. Astro's parser is one,
+and `rewriteUnshadowed()` in `micro-image-plugin-react` is that rule.
 
 ## Precision, not recall
 
@@ -63,16 +74,16 @@ query-import stays available as an explicit override:
 
 ```ts
 import hero from "./hero.jpg?micro";
-<Image {...hero} />;
+<Image _micro={hero} />;
 ```
 
 Not the DX the north star promises, but the pressure valve for the 1% the sugar can't reach.
 
 ## Scope guard
 
-**Don't ship framework packages until the shared core stabilizes.** React first, then
-Vue/Svelte/Astro, then Solid/Preact. Six adapters against an unstable core means six rewrites.
+**One framework at a time.** React, Astro and Next.js are built. Vue and Svelte come next, then
+Solid and Preact. A framework is done when an app installed from its packed tarball builds and
+`examples/run.mjs` checks the HTML.
 
-`0005` (framework integration — coexist with `getImage()`/`<NuxtImg>` or ship our own
-everywhere) and `0008` (Turbopack/Rspack coverage) are open ADRs that shape this. Resolve
-before building the adapter they affect.
+We ship our own `<Image>` beside the host's (ADR `0005`), and claim a bundler once a real project
+builds under it (ADR `0008`).

@@ -27,7 +27,7 @@ the core feature and must stay.**
 When two of these conflict, the higher one wins. Say which one lost in the PR.
 
 1. **Trust.** The code does what the docs say. URLs and props do not change without a
-   changeset. No framework adapter or launch ships before the core is stable.
+   changeset. No launch before the core is stable.
 2. **Speed.** How fast an image loads end to end: the component's markup, the browser's
    variant choice, and the proxy's response. This is the top workstream. Any part of the
    stack can be replaced, the proxy's language included, but only when a benchmark shows the
@@ -146,14 +146,19 @@ benchmark replaces it with whatever measures better.
 
 ### Shared core, thin adapters
 
-The build-time plugin ships as **`unplugin`** (Vite, Rollup, Webpack, esbuild, Rspack,
-Rolldown). The core owns the `?micro` module loader, the cache layer, the `ImageMeta` codec,
-and config resolution — with zero framework knowledge.
+The build core reads the image and writes the `?micro` module. It owns the cache layer, the
+`ImageMeta` codec and config resolution, with zero framework knowledge. Vite runs it through
+**`unplugin`**, Turbopack and webpack through a loader in the Next.js package. A bundler counts as
+supported once a real project builds under it (ADR `0008`).
 
-Each framework package does exactly one thing: **find `<Image>` elements whose import
-binding resolves to `@micro-image/image`, and rewrite them to hoist a `?micro` import and
-pass its result as the `_micro` prop.** File reading, sharp, caching, and LQIP never leak into
-an adapter.
+A second shared package turns that metadata into markup: the `srcset`, the `sizes`, the reserved
+box and the proxy URLs. Every framework's component renders from it.
+
+Each framework package does one thing at build time: **find `<Image>` elements whose import
+binding resolves to its own component, and rewrite them to hoist a `?micro` import and pass its
+result as the `_micro` prop.** File reading, sharp, caching, and LQIP never leak into an adapter.
+The packages are named after the framework: `@micro-image/astro`, `@micro-image/next` (ADR
+`0013`).
 
 Binding detection uses the parser's own scope/binding API — never hand-rolled data-flow
 analysis. Bias toward **precision, not recall**: never transform what you cannot prove is
@@ -171,8 +176,8 @@ transform is a pure optimization.
 - **Not eliminating the proxy for static images.** Keeping the proxy authoritative avoids
   duplicating resize logic and lets one deployment serve static and dynamic uniformly.
 - **Not importing non-local URLs at build.** That would make CI depend on the external network.
-- **Not shipping framework packages until the shared core stabilizes.** React first, then
-  Vue/Svelte/Astro, then Solid/Preact.
+- **Not shipping every framework at once.** React, Astro and Next.js run on the shared core today.
+  Vue and Svelte come next, then Solid and Preact, one at a time.
 
 ## Success criteria
 
@@ -205,10 +210,10 @@ transform is a pure optimization.
 
 ## Open decisions
 
-Nine design questions are unresolved and tracked as ADRs in `docs/adr/` (`0002`–`0011`).
-Resolve one before writing code that assumes an answer.
+Eight design questions are unresolved and tracked as ADRs in `docs/adr/`. Resolve one before
+writing code that assumes an answer.
 
-Eight are `proposed`. `0003` (srcset ladder) is `blocked`: its cost model was arithmetic rather
+Seven are `proposed`. `0003` (srcset ladder) is `blocked`: its cost model was arithmetic rather
 than measurement, and checking it inverted the answer. It stays blocked until the benchmark
 supplies a bytes-vs-width curve over real content and codecs. Prefer a blocked ADR to a
 plausible one — a decision recorded on an assumption is harder to dislodge later than an
