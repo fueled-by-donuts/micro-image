@@ -1,5 +1,56 @@
 # @micro-image/image
 
+## 0.0.5
+
+### Patch Changes
+
+- c7c0bbc: Let imgproxy choose the output format and quality.
+
+  When the caller set no `format` and no `quality`, imgproxy URLs used to end in `.jpg` and carry
+  `q:75`. The extension forced JPEG even for a browser that accepts AVIF. imgproxy URLs now carry
+  an extension only when `generatorOptions.format` is set, and `q:` only when
+  `generatorOptions.quality` is set.
+
+  To get AVIF and WebP, run imgproxy with `IMGPROXY_AUTO_AVIF=true`, `IMGPROXY_AUTO_WEBP=true` and
+  `IMGPROXY_FORMAT_QUALITY=avif=50`. Measured on imgproxy 4.0.26 with those settings, a 400px cut
+  of a 1600px JPEG photo goes from 9,666 bytes of JPEG to 5,970 bytes of AVIF.
+
+  A deployment without those variables keeps the source format. A JPEG source stays JPEG, now at
+  the server's `IMGPROXY_QUALITY` (80 by default) instead of 75: 11,000 bytes instead of 9,666 for
+  the same cut. A GIF source stays GIF, which imgproxy cuts to its first frame by default: 15,639
+  bytes instead of a 6,851-byte JPEG for a 400px cut of a 19-frame GIF. With the variables set,
+  the same cut is 3,713 bytes of AVIF.
+
+  `format: "original"` used to produce a URL ending in `.original`, which imgproxy answers with a 404. It now produces the same URL as no format.
+
+- 52f84f6: Let ipx serve AVIF and WebP, and stop sending it quality 75.
+
+  When the caller set no `format` and no `quality`, ipx URLs carried `quality_75` and no format, so
+  ipx served the source format whatever the browser accepted. ipx URLs now carry `format_auto`, and
+  `quality_` only when `generatorOptions.quality` is set. ipx picks AVIF, WebP or JPEG from the
+  `Accept` header and encodes at sharp's defaults: 50 for AVIF, 80 for WebP and JPEG. No ipx setting
+  is needed.
+
+  Measured on ipx 4.1.0, a 400px cut of the docs' landscape photo goes from 16,906 bytes of JPEG to
+  8,242 bytes of AVIF, at 1900px from 269,172 to 123,214. The AVIF scores 4–5 SSIMULACRA2 points
+  below the JPEG it replaces. A WebP-only browser gets 0.85× today's bytes at the same score at
+  400px. A JPEG-only browser gets 1.14–1.18× the bytes at quality 80 instead of 75.
+
+  Responses now vary on `Accept`, so a CDN in front of ipx has to include `Accept` in its cache key.
+
+  A source whose path ends in `.gif` or `.svg` gets no format and keeps its source format, as before:
+  `format_auto` would turn an animated GIF into a still and rasterize an SVG. For an animated GIF or
+  an SVG served from a URL without that extension, pass `format: "original"`.
+
+  `format: "original"` used to send `format_original`, which ipx answers by rasterizing an SVG source
+  to JPEG. It now sends no format, which keeps the source format.
+
+- d30f42a: Skip re-renders that change nothing. A parent or an `ImageCacheProvider` that re-renders with the
+  same values no longer rebuilds the URLs of the images below it, even when the options are written
+  inline, and a lazy image no longer renders again when it loads. The rendered HTML does not change.
+- 047c35c: Build an image's `srcset` from one encoded source instead of encoding it again for each of the 19
+  candidates. The URLs and the rendered HTML do not change.
+
 ## 0.0.4
 
 ### Patch Changes
