@@ -27,10 +27,10 @@ purple/indigo accents, bare `focus:`, and disabled paste. The baseline in
 `scripts/design-lint-baseline.json` is **empty** — the repo has zero violations today, so any
 new one fails CI. Burn nothing down; just don't add to it.
 
-**There is no brand accent yet.** `globals.css` imports `tailwindcss` plus
-`tailwindcss-radix-colors/dist/all-colors-only.css`, which gives raw `--color-<hue>-<step>`
-scales and no semantic utilities. Radix hands you scales; it does not pick one. Choosing the
-accent is an open decision — make it deliberately and record it in `@theme`.
+**Colors and fonts are tokens in `globals.css`.** Sand neutrals, one orange accent (`signal`),
+Archivo for text, Martian Mono for code and numbers. A rebrand edits that file and nothing else,
+so use the tokens, not the scales under them. In a figure, orange is what micro-image downloads
+or what the reader can act on, and the hatch is pixels downloaded and never shown.
 
 **Check both themes.** `globals.css` declares `@custom-variant dark (&:where(.dark, .dark *))`
 and the root `<Html>` carries the class. A contrast check against one theme is half a check.
