@@ -19,6 +19,11 @@
   },
   "sideEffects": false,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fueled-by-donuts/micro-image.git",
+    "directory": "packages/micro-image-image"
+  },
   "files": [
     "dist/**"
   ],
