@@ -1,0 +1,10 @@
+---
+import config from "virtual:micro-image/config";
+import { imageMarkup, type ImageProps } from "../dist/markup.mjs";
+
+type Props = ImageProps;
+
+const { frame, box, image } = imageMarkup(Astro.props, config);
+---
+
+<div style={frame}><div style={box}><img {...image} /></div></div>
