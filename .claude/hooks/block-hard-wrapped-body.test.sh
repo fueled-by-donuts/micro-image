@@ -127,6 +127,27 @@ GitHub renders every newline in a PR body as a line break.
 Prose wrapped at 72 columns therefore arrives ragged."'
 
 echo
+echo "a wrapped body that reaches gh through a file or a variable:"
+WRAPPED=$'The first line stops here\nand the second goes on.'
+check block 'heredoc in a variable' "BODY=\$(cat <<'E'
+$WRAPPED
+E
+)
+gh pr create --title t --body \"\$BODY\""
+check block 'heredoc file read back' "cat > /tmp/none-b.md <<'E'
+$WRAPPED
+E
+gh pr edit 1 --body \"\$(cat /tmp/none-b.md)\""
+check block 'heredoc through tee' "tee /tmp/none-b.md <<'E'
+$WRAPPED
+E
+gh pr edit 1 --body-file /tmp/none-b.md"
+check block 'second redirection' "cat 2>/dev/null > /tmp/none-b.md <<'E'
+$WRAPPED
+E
+gh pr edit 1 --body-file /tmp/none-b.md"
+
+echo
 echo "unrelated commands still fine:"
 check allow 'npm run test' 'npm run test'
 check allow 'gh pr view' 'gh pr view 68'

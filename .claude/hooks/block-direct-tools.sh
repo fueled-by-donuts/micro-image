@@ -9,6 +9,7 @@
 # One perl for the whole command. Starting a process per line made a 300-line heredoc wait 9 s on
 # a busy machine before it ran.
 jq -r '.tool_input.command // ""' | perl -0777 -ne '
+  s/\\\n/ /g; # a backslash at the end of a line continues it
   s{
       (?<!<)<<-?[ \t]*(["\x27]?)(\w+)\1([^\n]*\n)(?:.*?\n)??[ \t]*\2(?=\n|\z)
     | \\.

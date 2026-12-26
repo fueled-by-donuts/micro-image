@@ -31,6 +31,8 @@ check block 'on a later line' $'git status\nnpx vitest run src/a.test.ts 2>&1'
 check block 'after a heredoc closes' $'cat > a.txt <<\'E\'\nsome text\nE\nnpx turbo run build'
 check block 'on the line that opens a heredoc' $'cat <<E && npx vitest run\ntext\nE'
 check block 'after an apostrophe in a comment' $'# don\'t skip this\nnpx vitest run'
+check block 'after a continued line' $'cd apps/docs && \\\n  npx vitest run'
+check block 'continued after npx' $'npx \\\n  vitest run'
 check block 'after a here-string' $'cat <<<EOF\nnpx vitest run'
 
 echo
