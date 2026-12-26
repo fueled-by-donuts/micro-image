@@ -28,7 +28,7 @@ Note: The image will always take 100% of the width of the parent, that's intende
 
 `src`: For @micro-image/proxy-image, that's the full URL of the image. For ipx, that's the stored path to your image, within ipx.
 
-`width` and `height`: Used for aspect ratio, must be provided.
+`width` and `height`: Used for aspect ratio. Must be provided, unless a build plugin reads them from a relative `src`.
 
 `objectFit`: "cover" | "contain" | "none", optional, defaults to "none".
 
