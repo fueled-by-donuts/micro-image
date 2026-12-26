@@ -35,7 +35,7 @@ import _micro0 from "./hero.jpg?micro";
 | ------------------------------ | ----------------------------- | ---------------------- |
 | `@micro-image/next`            | JSX, through `plugin-react`   | babel                  |
 | `@micro-image/astro`           | `<Image>` in `.astro`         | `@astrojs/compiler-rs` |
-| `@micro-image/react`, planned  | JSX, through `plugin-react`   | babel                  |
+| `@micro-image/react`           | JSX, through `plugin-react`   | babel                  |
 | `@micro-image/solid`, planned  | JSX (same shape as React)     | babel                  |
 | `@micro-image/preact`, planned | JSX (same shape as React)     | babel                  |
 | `@micro-image/vue`, planned    | `<Image>` in SFC `<template>` | `@vue/compiler-sfc`    |

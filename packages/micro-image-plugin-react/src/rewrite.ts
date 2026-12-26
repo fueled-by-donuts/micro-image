@@ -7,10 +7,11 @@ export interface ImageExport {
   name: string;
 }
 
-/** `@micro-image/next` re-exports the React component. */
+/** `@micro-image/next` and `@micro-image/react` re-export the React component. */
 export const reactImages: ImageExport[] = [
   { module: "@micro-image/image", name: "default" },
   { module: "@micro-image/next", name: "default" },
+  { module: "@micro-image/react", name: "default" },
 ];
 
 export interface TransformResult {
