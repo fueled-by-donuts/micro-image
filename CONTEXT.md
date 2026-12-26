@@ -6,21 +6,32 @@ Operational detail for working in this repo. `CLAUDE.md` is the charter; this fi
 
 npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 
-| Path                            | Name                     | What it is                                                | Published |
-| ------------------------------- | ------------------------ | --------------------------------------------------------- | --------- |
-| `apps/cache`                    | `micro-image-cache`      | Fastify + sharp image proxy. Downloads, resizes, caches.  | no        |
-| `apps/cache-rust`               | `micro-image-cache-rust` | `apps/cache` in Rust, as a container. The production one. | no        |
-| `apps/docs`                     | `@micro-image/docs`      | Next.js docs site (pages router, Tailwind).               | no        |
-| `apps/imgproxy`                 | `imgproxy`               | Dockerfile only — imgproxy deployed as a render service.  | no        |
-| `packages/micro-image-image`    | `@micro-image/image`     | The React `<Image>` + `ImageCacheProvider`.               | **yes**   |
-| `packages/micro-image-tsconfig` | `@micro-image/tsconfig`  | Shared tsconfigs.                                         | no        |
+| Path                                | Name                        | What it is                                                 | Published   |
+| ----------------------------------- | --------------------------- | ---------------------------------------------------------- | ----------- |
+| `apps/cache`                        | `micro-image-cache`         | Fastify + sharp image proxy. Downloads, resizes, caches.   | no          |
+| `apps/cache-rust`                   | `micro-image-cache-rust`    | `apps/cache` in Rust, as a container. The production one.  | no          |
+| `apps/docs`                         | `@micro-image/docs`         | Next.js docs site (pages router, Tailwind).                | no          |
+| `apps/imgproxy`                     | `imgproxy`                  | Dockerfile only — imgproxy deployed as a render service.   | no          |
+| `packages/micro-image-image`        | `@micro-image/image`        | The React `<Image>` + `ImageCacheProvider`.                | **yes**     |
+| `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | when named  |
+| `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | when named  |
+| `packages/micro-image-markup`       | `@micro-image/markup`       | `srcset`, `sizes`, the box, the providers. No framework.   | no, bundled |
+| `packages/micro-image-unplugin`     | `@micro-image/unplugin`     | The build core: reads a file, writes its `?micro` module.  | no, bundled |
+| `packages/micro-image-plugin-react` | `@micro-image/plugin-react` | Finds `<Image>` in JSX and points it at `?micro`.          | no, bundled |
+| `packages/micro-image-tsconfig`     | `@micro-image/tsconfig`     | Shared tsconfigs.                                          | no          |
 
 `.changeset/config.json` ignores the unpublished ones. Any change to a published package
 needs a changeset; `CHANGELOG.md` files are generated, never hand-edited.
 
+"When named" means the package is ready and `private` until ADR `0013` is confirmed. "Bundled"
+means its code ships inside the published ones, so a change to it needs a changeset for them.
+
+`examples/next` and `examples/astro` are apps outside the workspaces. `node examples/run.mjs next`
+installs one from packed tarballs, builds it and checks the HTML, the way a user would meet it.
+
 ## Providers
 
-`packages/micro-image-image/src/providers/` is the extension point: `base.ts` declares
+`packages/micro-image-markup/src/providers/` is the extension point: `base.ts` declares
 `IProviderOptions`, and `micro-image.ts`, `ipx.ts`, `imgproxy.ts` each export a `generateUrl`.
 Adding a provider is the archetypal change in this repo — see
 `.claude/skills/image-meta-contract/` before making one.
@@ -189,6 +200,6 @@ From `VISION.md`. Each step is independently useful and does not strictly requir
 4. **Component `?meta` fallback** — dynamic `src` becomes one small JSON request.
 5. **`unplugin` scaffold + `?micro` loader** — framework-agnostic core, no JSX transform yet.
 6. **React JSX transform** — the transparent DX layer, lowered onto step 5.
-7. **Vue / Svelte / Astro transforms** — one at a time, on the shared core.
+7. **Astro and Next.js** — done, unpublished. Then Vue and Svelte, one at a time, on the shared core.
 
 By the end of step 4 the runtime story is complete. Steps 5–7 unlock the zero-config DX.

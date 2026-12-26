@@ -1,10 +1,10 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Ship our own `<Image>` everywhere, coexisting with each framework's conventions
 
-**Not ratified.** Open question 4 from `VISION.md`. This is the least settled of the seven.
+Open question 4 from `VISION.md`, settled by building the Astro and Next.js packages.
 
 ## Context
 
@@ -21,7 +21,7 @@ is explicitly framework-agnostic, and integration means the `ImageMeta` contract
 survive translation into a shape each host defines and controls. That is exactly the
 divergence `.claude/skills/image-meta-contract/` exists to prevent.
 
-## Decision (proposed)
+## Decision
 
 **Coexist.** Ship `<Image>` and the adapter for each framework; do not adapt to host image
 APIs. Revisit per framework only if adoption stalls specifically on it.
@@ -37,3 +37,13 @@ APIs. Revisit per framework only if adoption stalls specifically on it.
   the main reason to coexist.
 - If this is reversed later, it should be reversed per framework with its own ADR, not
   globally.
+
+## What building it showed
+
+- **The two systems share a page without a conflict.** `examples/astro` renders our `<Image>` next
+  to `astro:assets`, and `examples/next` next to `next/image`. The names only collide when a file
+  imports both, and then one of them takes an alias.
+- **The host still emits the file.** `?micro` asks the framework for the asset's URL and does not
+  write files of its own, so hashing, `base`, `basePath` and `assetPrefix` keep working.
+- **The markup is shared, not only the metadata.** `packages/micro-image-markup` holds the `srcset`
+  ladder, `sizes`, the reserved box and the provider URLs. React and Astro both render from it.

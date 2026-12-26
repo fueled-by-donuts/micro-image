@@ -54,7 +54,7 @@ judgment, not by tooling:
 
 - **`ImageMeta` is the single source of truth.** Build-time, runtime, and no-proxy paths all
   produce the same shape. Load `.claude/skills/image-meta-contract/` before touching
-  `providers/` or any future `plugin-*` package.
+  `micro-image-markup`, `micro-image-unplugin` or a framework package.
 - **Adapters stay thin.** A framework package finds `<Image>` and rewrites it. File reading,
   sharp, caching, and LQIP live in the shared core. An adapter that grows a second job is a bug.
 

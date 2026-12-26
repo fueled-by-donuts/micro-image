@@ -1,10 +1,10 @@
 ---
-status: proposed
+status: accepted
 ---
 
-# Bundler coverage is whatever `unplugin` supports, verified per bundler before it is claimed
+# Bundler coverage is claimed per bundler, once a real project builds under it
 
-**Not ratified.** Open question 7 from `VISION.md`.
+Open question 7 from `VISION.md`, settled by building the Next.js package.
 
 ## Context
 
@@ -19,12 +19,17 @@ Claiming support that hasn't been exercised is worse than claiming less. An imag
 silently no-ops under Turbopack produces pages that look fine and are slow — the failure is
 invisible until someone measures.
 
-## Decision (proposed)
+## Decision
 
-Support what `unplugin` supports for the **loader**. For the **transform**, claim a bundler
-only once an integration test builds a real fixture project under it and asserts the output
-contains the rewritten import. Untested bundlers are documented as untested, not as broken
-and not as working.
+Claim a bundler only once an integration test builds a real project under it and checks the HTML
+that comes out. Untested bundlers are documented as untested, not as broken and not as working.
+
+| Bundler          | Through               | Checked by                             |
+| ---------------- | --------------------- | -------------------------------------- |
+| Vite             | `unplugin`            | `apps/example-vite`, `examples/astro`  |
+| Turbopack        | two loaders           | `node examples/run.mjs next`           |
+| webpack, in Next | the same two loaders  | `node examples/run.mjs next --webpack` |
+| The others       | `unplugin`, in theory | nothing yet                            |
 
 ## Consequences
 
@@ -32,5 +37,18 @@ and not as working.
 - Adding a bundler costs a fixture project and a CI job, which is real but bounded work.
 - Early releases will claim fewer bundlers than `unplugin` technically covers. That is the
   intended trade — the alternative is a matrix nobody has verified.
-- Not blocking. This ADR gates what the README claims, not what gets built. Milestone 5 can
-  ship with Vite verified and everything else marked untested.
+
+## What building it showed
+
+- **`unplugin` has no Turbopack target, and Turbopack has no plugin API.** Next.js 16.2 does run
+  webpack-style loaders, picked by a rule on the file's query or its content. So
+  `@micro-image/next` ships two loaders that call the shared core, and webpack runs the same two.
+- **The `?micro` loader answers from its pitch phase.** Next has its own loader for image files,
+  and the first pitch to answer wins.
+- **`unplugin` does not make the loader portable by itself.** The core relied on Vite's
+  `?no-inline` import. `metaModule()` now takes the import each bundler needs as an argument.
+- **webpack's cache does not see a loader's options.** A build with a changed `origin` reused the
+  URLs of the last one. The rule now carries its own `ident`, a hash of the options, which webpack
+  counts as part of the module.
+- **Next and the loader share one sharp under webpack.** Next blocks all of sharp's readers for an
+  instant the first time it blurs an image, and 1 photo in 100 failed. The loader retries once.

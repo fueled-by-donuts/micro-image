@@ -1,6 +1,6 @@
 ---
 name: image-meta-contract
-description: Use whenever touching how image metadata or image URLs are produced or consumed in this repo — adding or changing a provider under packages/micro-image-image/src/providers/, changing the <Image> component's props or its srcset/sizes/placeholder output, adding or changing the proxy's ?meta endpoint, or writing any part of the planned unplugin core or a @micro-image/plugin-* framework adapter. Covers the ImageMeta contract that every path must produce, the shared-core-vs-thin-adapter boundary, and the precision-over-recall rule for AST transforms. Load before designing the change, not after.
+description: Use whenever touching how image metadata or image URLs are produced or consumed in this repo — adding or changing a provider under packages/micro-image-markup/src/providers/, changing the <Image> component's props or its srcset/sizes/placeholder output, adding or changing the proxy's ?meta endpoint, or changing the build core (packages/micro-image-unplugin), the shared markup, or a framework package such as @micro-image/next or @micro-image/astro. Covers the ImageMeta contract that every path must produce, the shared-core-vs-thin-adapter boundary, and the precision-over-recall rule for AST transforms. Load before designing the change, not after.
 ---
 
 # The ImageMeta contract
@@ -22,8 +22,8 @@ the same `ImageMeta`. The component takes every field as an optional prop: prese
 missing → fetch it. That invariant is what lets one component serve all three. A change that makes one
 path produce a different shape is the failure mode that ends the project.
 
-**Adapters do one thing.** A `@micro-image/plugin-*` package finds `<Image>` elements whose
-import binding resolves to `@micro-image/image` and rewrites them to hoist a `?micro` import
+**Adapters do one thing.** A framework package finds `<Image>` elements whose import binding
+resolves to its own component and rewrites them to hoist a `?micro` import
 and pass its result as the `_micro` prop. File reading, sharp, caching, the `ImageMeta` codec, and LQIP live in
 the shared core. An adapter that grows a second job is a bug — it means the next framework
 costs thousands of lines instead of hundreds.
