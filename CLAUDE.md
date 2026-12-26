@@ -86,6 +86,8 @@ Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
 ## Reference
 
+- `DESIGN.md` — what the docs site looks like: colors, type, sizes, components, wording. Read it
+  before building or changing UI
 - `GLOSSARY.md` — domain terms, in the `domain-modeling` format
 - `CONTEXT.md` — package map, conventions, toolchain pins, known bugs
 - `VISION.md` — north star, architecture, non-goals, success criteria

@@ -1,7 +1,8 @@
 # Design Rules
 
 Imperative rules for any UI work in this repo. Keep this short and follow it; the long-form
-reasoning lives in review, not here.
+reasoning lives in review, not here. What the docs site looks like, with every color, font, size
+and component, is in the root `DESIGN.md`, which wins where the two overlap.
 
 The UI layer here is small and has two halves, with different rules:
 
@@ -29,24 +30,18 @@ Each rule is tagged with how it's enforced:
   tell. The accent is a named `@theme` token picked for a reason (see `design-anti-slop.md`).
   The lint baseline is currently **empty**: the repo has zero violations, so any new one fails.
   Keep it that way rather than adding entries.
-- **[review]** The accent is orange: `signal` for marks, `signal-ink` for text, `signal-soft`
-  behind text. In a figure it means what micro-image downloads or what the reader can act on, so
-  don't spend it on decoration. No text sits on solid `signal`: APCA finds ink and white both too
-  faint there.
 - **[review]** Consolidate neutrals. Scattering several radix grays across components is how a
-  palette drifts into slop. The neutral is sand, through `paper`, `panel`, `well`, `line`, `ink`
-  and `muted`. See `better-colors/` next to this file for OKLCH scales, palette generation, gamut,
-  and Tailwind 4 theming.
+  palette drifts into slop, so use the ones `DESIGN.md` names. See `better-colors/` next to this
+  file for OKLCH scales, palette generation, gamut, and Tailwind 4 theming.
 - **[axe]** Text meets contrast targets (WCAG AA: 4.5:1 body, 3:1 large/UI). Verify against the
   actual composited background. The repo carries `dark` as a `@custom-variant` on the root
   `<Html>`, so check both themes. Use the `apca-contrast` skill rather than eyeballing.
 
 ## Typography & numbers
 
-- **[review]** The font is a deliberate choice, never Inter-or-system-by-default. The docs use
-  Archivo, wide and heavy for headings (`display`), and Martian Mono for code and for numbers in
-  figures (`spec`). See `better-typography/` next to this file for scale, hierarchy, and OpenType
-  features.
+- **[review]** The font is a deliberate choice, never Inter-or-system-by-default. `display` sets a
+  heading and `spec` a number in a figure. See `better-typography/` next to this file for scale,
+  hierarchy, and OpenType features.
 - **[review]** Use `tabular-nums` for numbers the user compares or that update in place. The
   docs site's `Compare` component renders file sizes side by side and updates them after fetch;
   misaligned digits there are a bug, not a nitpick.
