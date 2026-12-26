@@ -12,8 +12,12 @@ concurrency: ${{ github.workflow }}-${{ github.ref }}
 permissions:
   # push the changeset-release/main branch
   contents: write
-  # open the Version Packages pull request
+  # open the Version Packages pull request. The repo also has to allow it, under Settings,
+  # Actions, General, "Allow GitHub Actions to create and approve pull requests".
   pull-requests: write
+  # publish to npm through trusted publishing, so there is no npm token to store. Each package
+  # names this repo and this file as its trusted publisher on npmjs.com.
+  id-token: write
 
 jobs:
   release:
@@ -40,4 +44,3 @@ jobs:
           publish: npm run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
