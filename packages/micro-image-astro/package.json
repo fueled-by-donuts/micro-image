@@ -1,7 +1,6 @@
 {
   "name": "@micro-image/astro",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.0.6",
   "description": "Responsive images for Astro, sized to their container and served by your own proxy",
   "keywords": [
     "astro",
@@ -40,6 +39,7 @@
     "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "prepack": "npm run build",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"

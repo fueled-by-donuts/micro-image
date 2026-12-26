@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A package is named after the framework you write `<Image>` in
 
-**Not ratified.** Names are permanent once they are on npm, so the maintainer confirms this
-before the first publish. Until then the new packages are `private`.
+The maintainer confirmed `@micro-image/astro` and `@micro-image/next` on 2026-12-26. Names are
+permanent once they are on npm, so each later package is `private` until its own name is confirmed.
 
 ## Context
 
@@ -23,7 +23,7 @@ integrations: [microImage()];
 
 So the package root has to be the integration, as its default export.
 
-## Decision (proposed)
+## Decision
 
 **`@micro-image/<framework>`**, where the framework is the one the `<Image>` is written in. One
 install per framework. The bundler, when there is a choice of one, is a subpath.
@@ -40,6 +40,8 @@ install per framework. The bundler, when there is a choice of one, is a subpath.
 - **The shared code has no public name.** `markup`, `unplugin` and `plugin-react` are bundled into
   the packages above and stay `private`. A user cannot install a mismatched pair, and the core can
   change without a release of its own.
+- **Published packages share one version.** `@micro-image/next` 0.0.6 goes with
+  `@micro-image/image` 0.0.6, and a new package starts at the current number.
 - **`@micro-image/image` stays**, as the React component on its own, for an app with no build
   plugin. `@micro-image/next` depends on it. When `@micro-image/react` ships it will hold the same
   component plus the plugin, and whether `image` then points at it is a separate decision.

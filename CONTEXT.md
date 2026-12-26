@@ -13,18 +13,18 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `apps/docs`                         | `@micro-image/docs`         | Next.js docs site (pages router, Tailwind).                | no          |
 | `apps/imgproxy`                     | `imgproxy`                  | Dockerfile only — imgproxy deployed as a render service.   | no          |
 | `packages/micro-image-image`        | `@micro-image/image`        | The React `<Image>` + `ImageCacheProvider`.                | **yes**     |
-| `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | when named  |
-| `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | when named  |
+| `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | **yes**     |
+| `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | **yes**     |
 | `packages/micro-image-markup`       | `@micro-image/markup`       | `srcset`, `sizes`, the box, the providers. No framework.   | no, bundled |
 | `packages/micro-image-unplugin`     | `@micro-image/unplugin`     | The build core: reads a file, writes its `?micro` module.  | no, bundled |
 | `packages/micro-image-plugin-react` | `@micro-image/plugin-react` | Finds `<Image>` in JSX and points it at `?micro`.          | no, bundled |
 | `packages/micro-image-tsconfig`     | `@micro-image/tsconfig`     | Shared tsconfigs.                                          | no          |
 
 `.changeset/config.json` ignores the unpublished ones. Any change to a published package
-needs a changeset; `CHANGELOG.md` files are generated, never hand-edited.
+needs a changeset; `CHANGELOG.md` files are generated, never hand-edited. The published packages
+share one version (`fixed` in that config), so a changeset for one releases them all.
 
-"When named" means the package is ready and `private` until ADR `0013` is confirmed. "Bundled"
-means its code ships inside the published ones, so a change to it needs a changeset for them.
+"Bundled" means its code ships inside the published ones, so a change to it needs a changeset for them.
 
 `examples/next` and `examples/astro` are apps outside the workspaces. `node examples/run.mjs next`
 installs one from packed tarballs, builds it and checks the HTML, the way a user would meet it.
