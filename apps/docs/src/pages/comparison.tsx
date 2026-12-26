@@ -79,9 +79,9 @@ export default function Comparison() {
         <p>
           These results come from one 5272px photo in four layouts on three screens, plus 10 images
           for the quality tests. They were measured on main at commit e09a91a on 2026-12-24, with
-          the Rust proxy in the container that ships it. That is newer than the 0.0.3 release on
-          npm. The runs pass src, width and height by hand; the build plugin is in the repository
-          but not published, and it was not measured.
+          the Rust proxy in the container that ships it. The 0.0.5 release on npm has the same
+          component code. The runs pass src, width and height by hand; the build plugin is in the
+          repository but not published, and it was not measured.
         </p>
       </div>
 
