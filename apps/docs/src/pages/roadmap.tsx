@@ -47,6 +47,7 @@ const Roadmap: PageWithLayout = () => (
         A package for React with Vite, with the build plugin in it.{" "}
         <A href={`${repositoryUrl}/tree/main/examples/react`}>It works in the repository</A>.
       </li>
+      <li>Packages for Vue and Svelte, one at a time.</li>
       <li>
         <A href={issue(57)}>Animated GIFs as animated WebP</A>, resized like any other image.
       </li>
@@ -62,7 +63,7 @@ const Roadmap: PageWithLayout = () => (
 
     <H2 id="later">{sections.later}</H2>
     <List>
-      <li>Packages for Vue and Svelte.</li>
+      <li>Packages for Solid and Preact.</li>
       <li>
         A dynamic image, whose URL you only have at runtime, with no <Code>width</Code> or{" "}
         <Code>height</Code> to pass. The proxy would answer with its shape.

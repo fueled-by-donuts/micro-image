@@ -129,10 +129,11 @@ const Home: PageWithLayout = () => (
         <h1 className="display max-w-[15ch] text-[clamp(2.75rem,1.4rem+4.8vw,5rem)]">
           Images Sized to the Box They Fill
         </h1>
-        <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-muted">
-          micro-image is an image component for Next.js, Astro and React, and a proxy you host. The
-          component asks for a file about as wide as the box it renders into. The proxy cuts that
-          file from your original, and sends AVIF or WebP when the browser accepts it.
+        <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-pretty text-muted">
+          micro-image is an image component for Next.js, Astro and React (
+          <A href="/roadmap#next">more coming soon</A>), and a proxy you host. The component asks
+          for a file about as wide as the box it renders into. The proxy cuts that file from your
+          original, and sends AVIF or WebP when the browser accepts it.
         </p>
       </div>
       <Commands />
