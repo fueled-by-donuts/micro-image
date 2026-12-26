@@ -1,0 +1,13 @@
+next turbopack cold static     cpu 18.39 s   wall 25.86 s   (23.4, 18.4, 17.1, 19.7, 15.9)
+next turbopack warm static     cpu 5.99 s   wall 21.17 s   (7.3, 6.0, 5.5, 6.2, 5.2)
+next turbopack cold micro      cpu 20.00 s   wall 45.26 s   (24.6, 20.3, 18.8, 20.0, 19.6)
+next turbopack warm micro      cpu 5.81 s   wall 33.17 s   (7.7, 5.3, 5.9, 5.8, 5.8)
+next webpack cold static       cpu 28.46 s   wall 93.97 s   (39.4, 27.4, 30.3, 28.5, 27.3)
+next webpack warm static       cpu 13.29 s   wall 70.22 s   (14.6, 13.3, 13.1, 13.7, 13.2)
+next webpack cold micro        cpu 34.18 s   wall 78.65 s   (38.1, 34.2, 35.5, 32.4, 32.1)
+next webpack warm micro        cpu 12.61 s   wall 42.41 s   (12.7, 13.8, 12.6, 11.3, 12.4)
+astro vite cold static         cpu 3.12 s   wall 20.92 s   (3.1, 2.8, 3.2, 3.1, 3.5)
+astro vite warm static         cpu 2.94 s   wall 24.84 s   (2.9, 3.0, 2.9, 2.8, 3.7)
+astro vite cold micro          cpu 6.69 s   wall 31.62 s   (6.1, 6.8, 6.3, 6.7, 8.8)
+astro vite warm micro          cpu 3.60 s   wall 24.80 s   (3.1, 3.4, 3.6, 3.6, 4.3)
+13:17  up 1 day, 10:27, 2 users, load averages: 71.48 75.35 134.09
