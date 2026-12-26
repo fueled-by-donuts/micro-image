@@ -10,8 +10,7 @@ discarded the radius, so `blur: 5` and `blur: 40` produced the same URL, and it 
 the parameter is absent when unset.
 
 `<Image>` spread its hardcoded `quality` after `generatorOptions`, so a caller passing
-`quality` had it silently replaced with 75. Caller values now win, and 75 remains the
-default.
+`quality` had it silently replaced with 75. Caller values now win.
 
 URLs generated for the same props change shape. Nothing carries `blur=false` any more, and
 `blur` is a number when present.
