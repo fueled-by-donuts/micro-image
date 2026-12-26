@@ -59,8 +59,10 @@ function Commands() {
         {`docker run -p 4000:4000 \\
   ghcr.io/fueled-by-donuts/micro-image-cache`}
       </Command>
-      <p className="mt-1 text-[0.9375rem]">
-        <A href="/install">Set up the component and the proxy</A>
+      <p className="-mt-1 text-[0.9375rem]">
+        <A alone href="/install">
+          Set up the component and the proxy
+        </A>
       </p>
     </div>
   );
@@ -156,9 +158,13 @@ const Home: PageWithLayout = () => (
           URL, its width or its height. In another React app, you write all three.
         </Text>
       </div>
-      <p className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-[0.9375rem]">
-        <A href="/how-it-works">See how the browser chooses</A>
-        <A href="/build-plugin">See what the build adds</A>
+      <p className="mt-3 flex flex-wrap gap-x-8 text-[0.9375rem]">
+        <A alone href="/how-it-works">
+          See how the browser chooses
+        </A>
+        <A alone href="/build-plugin">
+          See what the build adds
+        </A>
       </p>
     </Section>
 
@@ -170,8 +176,10 @@ const Home: PageWithLayout = () => (
             wide. Most of the difference is width: with <Code>sizes="100vw"</Code>, a browser
             downloads a file as wide as the window, whatever the box.
           </Lead>
-          <p className="mt-5 text-[0.9375rem]">
-            <A href="/comparison">Compare other screens and layouts</A>
+          <p className="mt-3 text-[0.9375rem]">
+            <A alone href="/comparison">
+              Compare other screens and layouts
+            </A>
           </p>
         </div>
         <div className="mt-10 lg:mt-6">

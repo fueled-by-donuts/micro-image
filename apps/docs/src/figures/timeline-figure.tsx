@@ -108,7 +108,7 @@ export default function TimelineFigure() {
       <label className="block border-t border-line px-4 pt-3 pb-1 sm:px-5">
         <span className="flex justify-between text-sm text-muted">
           Or move the clock yourself
-          <span aria-hidden="true" className="spec text-xs text-ink">
+          <span aria-hidden="true" className="spec text-ink">
             {Math.round(time)} ms
           </span>
         </span>

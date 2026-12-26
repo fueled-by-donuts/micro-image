@@ -102,11 +102,15 @@ export const Leaving = () => (
   </svg>
 );
 
-export function A({ href, children }: Props & { href: string }) {
+/** `alone`: not inside a sentence, so it is as tall as a button. */
+export function A({ href, alone, children }: Props & { href: string; alone?: boolean }) {
   return (
     <a
       href={href}
-      className="font-medium underline decoration-signal decoration-1 underline-offset-[3px] transition-[text-decoration-thickness] duration-150 hover:decoration-2"
+      className={cx(
+        "font-medium underline decoration-signal decoration-1 underline-offset-[3px] transition-[text-decoration-thickness] duration-150 hover:decoration-2",
+        alone && "inline-block min-h-9 content-center pointer-coarse:min-h-11"
+      )}
     >
       {keepName(children)}
       {href.startsWith("http") && (

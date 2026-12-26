@@ -75,7 +75,8 @@ export default function docsLayout({
     return (
       <SiteLayout {...meta} title={`${meta.title} · micro-image`}>
         <div className="mx-auto flex w-full max-w-[88rem] px-5 sm:px-8">
-          <div className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 overflow-y-auto border-r border-line py-10 pr-6 lg:block">
+          {/* wider than its text at both sides: a row's fill, and the focus ring around it */}
+          <div className="sticky top-14 -ml-4 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-line py-10 pr-6 pl-4 lg:block">
             <nav aria-label="All pages">
               <NavList />
             </nav>
