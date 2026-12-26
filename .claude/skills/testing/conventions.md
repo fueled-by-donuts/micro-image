@@ -57,6 +57,10 @@ component makes and then discards — which is exactly how BUG-1 (an image fetch
 are thrown away) is pinned. When adding a stub, record its instances for the same reason:
 a test that can only see final rendered output can't catch wasted work.
 
+`apps/docs/src/test-helpers.ts` does the same for the figures. `stubBrowser()` says how wide a
+figure is and what screen the reader has, `photoArrives()` says which file the browser picked,
+and `slide()`, `pick()` and `button()` work the figure as a reader would.
+
 ## Fixtures
 
 Byte-level tests use real encoded images, not hand-written buffers. BUG-18 exists because
