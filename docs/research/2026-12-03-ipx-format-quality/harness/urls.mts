@@ -1,7 +1,7 @@
 // Prints `label<TAB>url` for every URL the probe requests. `new` rows are built
 // by the real generateUrl. `main` rows rebuild today's URL: no format, quality
 // 75. `alt` rows are alternatives that were measured and rejected.
-import { generateUrl } from "../../../../packages/micro-image-image/src/providers/ipx.ts";
+import { generateUrl } from "../../../../packages/micro-image-markup/src/providers/ipx.ts";
 
 const url = process.argv[2];
 const rows: Array<[string, string]> = [];

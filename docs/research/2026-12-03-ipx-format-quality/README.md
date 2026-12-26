@@ -92,4 +92,4 @@ pkill -f "ipx serve"; pkill -f "ipx-1.3.2/node_modules"
 ## Feeds
 
 - #90, the default quality `<Image>` sends to ipx and imgproxy.
-- `packages/micro-image-image/src/providers/ipx.ts`, `defaultFormat`.
+- `packages/micro-image-markup/src/providers/ipx.ts`, `defaultFormat`.

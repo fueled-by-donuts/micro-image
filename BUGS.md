@@ -273,8 +273,8 @@ Tests sit next to the code they cover, as `*.test.ts` / `*.test.tsx`.
 apps/cache/src/            cache.test.ts, is-animated.test.ts, server.test.ts
                            test-helpers.ts      fixture images + a real local origin
 apps/docs/src/             components/compare.component.test.tsx, __tests__/api-meta.test.ts
-packages/micro-image-image/src/  providers/*.test.ts, use-image.hook.test.tsx,
-                                 image.component.test.tsx, image-cache-provider.test.tsx
+packages/micro-image-markup/src/ image.test.ts, providers/*.test.ts
+packages/micro-image-image/src/  image.component.test.tsx, image-cache-provider.test.tsx
                                  tree-shaking.test.ts   the entry graph, not one module
 ```
 

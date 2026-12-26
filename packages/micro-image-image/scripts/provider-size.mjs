@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 
 const PKG = dirname(dirname(fileURLToPath(import.meta.url)));
 const SRC = join(PKG, "src");
+const PROVIDER_FILES = join(PKG, "../micro-image-markup/src/providers");
 const PROVIDERS = ["micro-image", "ipx", "imgproxy"];
 
 /**
@@ -29,9 +30,9 @@ const PROVIDERS = ["micro-image", "ipx", "imgproxy"];
  * it forces.
  */
 const staticallySelected = (provider, keepDefault) => `import React from "react";
-import { urlBuilder } from "./providers/${provider}";
-${keepDefault ? `import { urlBuilder as fallback } from "./providers/${keepDefault}";` : ""}
-import { IProviderOptions } from "./providers/base";
+import { urlBuilder } from "${PROVIDER_FILES}/${provider}";
+${keepDefault ? `import { urlBuilder as fallback } from "${PROVIDER_FILES}/${keepDefault}";` : ""}
+import { IProviderOptions } from "${PROVIDER_FILES}/base";
 
 export const defaultConfig = {
   provider: "${keepDefault ?? provider}",

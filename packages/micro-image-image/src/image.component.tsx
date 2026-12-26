@@ -1,98 +1,26 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  boxStyle,
+  defaultSizes,
+  frameStyle,
+  generateSrcSet,
+  imageStyle,
+  ladderStep,
+  resolveImage,
+  type IProviderOptions,
+  type SharedImageProps,
+  type SourceProps,
+} from "@micro-image/markup";
 import { useImageCacheConfig } from "./image-cache-provider";
-import { IProviderOptions, UrlForWidth } from "./providers/base";
+
+export type { MicroImage } from "@micro-image/markup";
 
 /**
- * `auto` sizes a lazy image from its own laid-out width. A browser without
- * `auto` skips the keyword and reads the fallback: the viewport, capped at the
- * intrinsic width when the build supplied one.
+ * Either the caller writes `src`, `width` and `height`, or the build supplies
+ * them: a relative `src` becomes `_micro`, and a `?micro` import is `_micro`.
  */
-const defaultSizes = (intrinsicWidth: number | undefined) =>
-  intrinsicWidth === undefined
-    ? "auto, 100vw"
-    : `auto, (max-width: ${intrinsicWidth}px) 100vw, ${intrinsicWidth}px`;
-
-/** The ladder steps by 100px and stops here, whatever the source width. */
-const ladderStep = 100;
-const ladderCeiling = 1900;
-
-/**
- * Candidate widths, closed by the intrinsic width when it is known. A wider
- * candidate adds no pixels, only another encode and cache entry in the proxy.
- */
-const ladderWidths = (intrinsicWidth: number | undefined) => {
-  const top = Math.min(intrinsicWidth ?? ladderCeiling, ladderCeiling);
-  const widths: number[] = [];
-  for (let width = ladderStep; width < top; width += ladderStep) widths.push(width);
-  widths.push(top);
-  return widths;
-};
-
-const generateSrcSet = (intrinsicWidth: number | undefined, urlForWidth: UrlForWidth) =>
-  ladderWidths(intrinsicWidth)
-    .map((width) => `${urlForWidth(width)} ${width}w`)
-    .join(", ");
-
-/**
- * What the build knows about one image. An adapter injects it as the `_micro`
- * prop, and a `?micro` import produces it. See ADR 0006.
- */
-export interface MicroImage {
-  src: string;
-  /** Intrinsic pixel width. */
-  width: number;
-  /** Intrinsic pixel height. */
-  height: number;
-  /** Inline LQIP, painted behind an eager image while its box is measured. */
-  placeholder?: string;
-}
-
-/**
- * Either the caller writes `src`, `width` and `height`, or `_micro` supplies
- * them. With `_micro`, any of the three can still be written, and the written
- * value wins.
- */
-export type IImageProps<GeneratorOptions extends IProviderOptions> = {
-  alt?: string;
-  objectFit?: "none" | "cover" | "contain";
-  generatorOptions?: Partial<GeneratorOptions>;
-  /**
-   * Overrides the computed `sizes`. Pass it for an eager image: the layout is
-   * the one thing the component cannot know before the first paint.
-   */
-  sizes?: string;
-  /**
-   * Defaults to `lazy`, which lets the browser size the image from its own
-   * container with `sizes="auto"`. Pass `eager` for an image above the fold,
-   * together with a `sizes` that matches its layout.
-   */
-  loading?: "lazy" | "eager";
-} & (
-  | { src: string; width: number; height: number; _micro?: undefined }
-  | { _micro: MicroImage; src?: string; width?: number; height?: number }
-);
-
-/**
- * Merges written props over `_micro`.
- *
- * Width and height only set the aspect ratio, so they are taken as a pair. A
- * lone written width, mixed with `_micro`'s height, would distort the box, so
- * it is ignored and `_micro`'s intrinsic pair is used instead.
- */
-function resolveImage<GeneratorOptions extends IProviderOptions>(
-  props: IImageProps<GeneratorOptions>
-): { src: string; width: number; height: number } {
-  const micro = props._micro;
-  if (micro === undefined) {
-    return { src: props.src, width: props.width, height: props.height };
-  }
-
-  const src = props.src ?? micro.src;
-  if (props.width !== undefined && props.height !== undefined) {
-    return { src, width: props.width, height: props.height };
-  }
-  return { src, width: micro.width, height: micro.height };
-}
+export type IImageProps<GeneratorOptions extends IProviderOptions> =
+  SharedImageProps<GeneratorOptions> & SourceProps;
 
 function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   props: IImageProps<GeneratorOptions>
@@ -210,24 +138,10 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     }
 
     return (
-      <div
-        style={
-          {
-            "--ratio": ratio,
-            position: "relative",
-            width: "100%",
-            height: 0,
-            paddingBottom: "calc((1 / var(--ratio)) * 100%)",
-          } as React.CSSProperties
-        }
-      >
+      <div style={frameStyle(ratio) as React.CSSProperties}>
         <div
           style={{
-            position: "absolute",
-            top: 0,
-            right: 0,
-            bottom: 0,
-            left: 0,
+            ...boxStyle,
             ...(placeholder
               ? {
                   backgroundImage: `url("${placeholder}")`,
@@ -252,9 +166,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
                 style={{
                   position: "absolute",
                   inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: objectFit || "none",
+                  ...imageStyle(objectFit),
                 }}
                 alt={alt || ""}
               />
@@ -270,11 +182,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
                 if (measured) setLoadedSrc(src);
               }}
               onError={() => setFailedSrc(src)}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: objectFit || "none",
-              }}
+              style={imageStyle(objectFit)}
               // until it has sources, the noscript copy is the image a no-JS reader meets
               alt={measured && measuredWidth === null ? "" : alt || ""}
             />

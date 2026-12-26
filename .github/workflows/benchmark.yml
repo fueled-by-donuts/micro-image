@@ -115,7 +115,7 @@ jobs:
       - name: Micro-benchmarks
         run: |
           npm run bench -w apps/cache
-          npm run bench -w packages/micro-image-image
+          npm run bench -w packages/micro-image-markup
 
       # Main runs never overlap (the concurrency group above does not cancel
       # them), so nothing else pushes this branch mid-run and a rejected push is

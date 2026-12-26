@@ -29,7 +29,8 @@ afterEach(() => {
 });
 
 function renderImage(props: Partial<React.ComponentProps<typeof Image>> = {}) {
-  const result = render(<Image src={SRC} width={800} height={600} alt="a cat" {...props} />);
+  const merged = { src: SRC, width: 800, height: 600, alt: "a cat", ...props };
+  const result = render(<Image {...(merged as React.ComponentProps<typeof Image>)} />);
   return { ...result, img: () => result.container.querySelector("img") };
 }
 

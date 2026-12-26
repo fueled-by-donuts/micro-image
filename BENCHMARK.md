@@ -15,7 +15,7 @@ client-side URL generation.
 npm run benchmark -w apps/cache                  # end-to-end, compares against baseline
 npm run benchmark -w apps/cache -- --save-baseline
 npm run bench -w apps/cache                      # micro
-npm run bench -w packages/micro-image-image      # micro
+npm run bench -w packages/micro-image-markup     # micro
 
 BENCH_ITERATIONS=50 npm run benchmark -w apps/cache
 ```

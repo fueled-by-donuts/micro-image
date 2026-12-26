@@ -1,24 +1,11 @@
 import React from "react";
-import { urlBuilder as urlBuilderMicroImage } from "./providers/micro-image";
-import { urlBuilder as urlBuilderIpx } from "./providers/ipx";
-import { urlBuilder as urlBuilderImgProxy } from "./providers/imgproxy";
-import { IProviderOptions } from "./providers/base";
+import {
+  defaultConfig,
+  getUrlBuilder,
+  type ImageCacheConfig as IImageCacheProviderConfig,
+} from "@micro-image/markup";
 
-export const defaultConfig: IImageCacheProviderConfig = {
-  provider: "micro-image",
-  cacheProxyUrl: "http://localhost:4000/cache",
-};
-
-// TODO: maybe support cloudinary, imgix, anything else?
-type SupportedProviders = "micro-image" | "ipx" | "imgproxy";
-
-export interface IImageCacheProviderConfig<
-  GeneratorOptions extends IProviderOptions = IProviderOptions,
-> {
-  provider: SupportedProviders;
-  cacheProxyUrl: string;
-  defaultGeneratorOptions?: Partial<GeneratorOptions>;
-}
+export { defaultConfig };
 
 const ImageCacheContext = React.createContext<IImageCacheProviderConfig | null>(null);
 
@@ -39,18 +26,6 @@ export function ImageCacheProvider(config: ImageCacheProviderProps) {
   );
 
   return <ImageCacheContext.Provider value={value}>{config.children}</ImageCacheContext.Provider>;
-}
-
-function getUrlBuilder(provider: SupportedProviders) {
-  switch (provider) {
-    case "ipx":
-      return urlBuilderIpx;
-    case "imgproxy":
-      return urlBuilderImgProxy;
-    case "micro-image":
-    default:
-      return urlBuilderMicroImage;
-  }
 }
 
 export function useImageCacheConfig() {

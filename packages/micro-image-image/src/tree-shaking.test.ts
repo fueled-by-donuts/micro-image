@@ -6,18 +6,19 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 
 const SRC = dirname(fileURLToPath(import.meta.url));
+const PROVIDERS = join(SRC, "../../micro-image-markup/src/providers");
 const SELECTED = "micro-image";
 
 /**
  * This file has no single source to sit beside, so it breaks the colocation rule
  * in `.claude/skills/testing/conventions.md`. What it tests is the package's whole
- * entry graph — `index.tsx` through `image-cache-provider.tsx` into `providers/` —
+ * entry graph — `index.tsx` through `image-cache-provider.tsx` into `@micro-image/markup` —
  * and the defect it pins (BUG-35) is a property of the graph, not of one module.
  */
 
 /** Every provider module, read from disk so a newly added one is covered without an edit here. */
 async function providerNames(): Promise<string[]> {
-  const files = await readdir(join(SRC, "providers"));
+  const files = await readdir(PROVIDERS);
   return files
     .filter((file) => file.endsWith(".ts") && !file.endsWith(".d.ts"))
     .map((file) => basename(file, ".ts"))
