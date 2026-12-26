@@ -14,7 +14,6 @@ export function App() {
           No width or height typed. The React adapter rewrites this element to pass the build-time
           metadata as <code>_micro</code>.
         </p>
-        {/* @ts-expect-error Without _micro the component requires width and height. The build supplies _micro. */}
         <Image
           src="./images/hero.jpg"
           alt="Sandstone towers in a desert at sunset"
