@@ -4,8 +4,9 @@
 //   node examples/run.mjs next            turbopack, the default
 //   node examples/run.mjs next --webpack
 //   node examples/run.mjs astro
+//   node examples/run.mjs react
 //
-// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro
+// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react
 //
 // `--with next@16.2.0` replaces a version the example pins. `--dir <path>` keeps the app there.
 import { execFileSync } from "node:child_process";
@@ -30,7 +31,7 @@ const origin = "https://site.example";
 const examples = {
   next: {
     packages: ["image", "next"],
-    build: ["next", "build", ...(values.webpack ? ["--webpack"] : [])],
+    buildFlags: values.webpack ? ["--", "--webpack"] : [],
     html: ".next/server/app/index.html",
     // where a URL under the site's origin is on disk
     file: (path) => path.replace("/_next/", ".next/"),
@@ -38,8 +39,14 @@ const examples = {
   },
   astro: {
     packages: ["astro"],
-    check: ["astro", "check"],
-    build: ["astro", "build"],
+    check: true,
+    html: "dist/index.html",
+    file: (path) => `dist${path}`,
+    images: 3,
+  },
+  react: {
+    packages: ["image", "react"],
+    check: true,
     html: "dist/index.html",
     file: (path) => `dist${path}`,
     images: 3,
@@ -56,7 +63,7 @@ const run = (command, args, cwd = app) =>
     env: { ...process.env, SITE_ORIGIN: origin, NEXT_TELEMETRY_DISABLED: "1" },
   });
 
-const generated = new Set(["node_modules", ".next", ".astro", "dist"]);
+const generated = new Set(["node_modules", ".next", ".astro", "dist", "dist-server"]);
 cpSync(join(root, "examples", name), app, {
   recursive: true,
   filter: (source) => !generated.has(basename(source)),
@@ -80,8 +87,8 @@ run("npm", [
   ...values.with,
 ]);
 
-if (example.check) run("npx", example.check);
-run("npx", example.build);
+if (example.check) run("npm", ["run", "check"]);
+run("npm", ["run", "build", ...(example.buildFlags ?? [])]);
 
 const html = readFileSync(join(app, example.html), "utf8");
 const attribute = (tag, key) =>

@@ -157,8 +157,8 @@ box and the proxy URLs. Every framework's component renders from it.
 Each framework package does one thing at build time: **find `<Image>` elements whose import
 binding resolves to its own component, and rewrite them to hoist a `?micro` import and pass its
 result as the `_micro` prop.** File reading, sharp, caching, and LQIP never leak into an adapter.
-The packages are named after the framework: `@micro-image/astro`, `@micro-image/next` (ADR
-`0013`).
+The packages are named after the framework: `@micro-image/astro`, `@micro-image/next`,
+`@micro-image/react` (ADR `0013`).
 
 Binding detection uses the parser's own scope/binding API — never hand-rolled data-flow
 analysis. Bias toward **precision, not recall**: never transform what you cannot prove is
