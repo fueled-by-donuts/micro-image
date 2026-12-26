@@ -27,10 +27,9 @@ palette, reflex purple/indigo accents, bare `focus:`, and disabled paste. The ba
 `scripts/design-lint-baseline.json` is **empty** — the repo has zero violations today, so any
 new one fails CI. Burn nothing down; just don't add to it.
 
-**Colors and fonts are tokens in `globals.css`.** Sand neutrals, one orange accent (`signal`),
-Archivo for text, Martian Mono for code and numbers. A rebrand edits that file and nothing else,
-so use the tokens, not the scales under them. In a figure, orange is what micro-image downloads
-or what the reader can act on, and the hatch is pixels downloaded and never shown.
+**What the docs site looks like is in the root `DESIGN.md`**: what each color, font and size is
+for, how each component looks, and how the site words things. Read it first. The values are
+tokens in `globals.css`. Use those, not the scales under them, so that a rebrand edits two files.
 
 **Check both themes.** `globals.css` declares `@custom-variant dark (&:where(.dark, .dark *))`
 and the root `<Html>` carries the class. A contrast check against one theme is half a check.
