@@ -7,7 +7,6 @@ COPY apps/cache/package.json apps/cache/
 COPY apps/docs/package.json apps/docs/
 COPY packages/micro-image-image/package.json packages/micro-image-image/
 COPY packages/micro-image-tsconfig/package.json packages/micro-image-tsconfig/
-COPY packages/micro-image-utils/package.json packages/micro-image-utils/
 RUN npm ci
 COPY apps/cache apps/cache
 COPY apps/docs apps/docs
