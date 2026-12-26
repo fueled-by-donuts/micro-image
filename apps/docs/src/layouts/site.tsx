@@ -47,17 +47,18 @@ export function NavList({ className = "flex flex-col gap-7" }: { className?: str
       {nav.map((group) => (
         <li key={group.title}>
           <p className="mb-2 text-sm font-semibold">{group.title}</p>
-          <ul className="border-l border-line">
+          <ul className="-mx-3">
             {group.links.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
                   aria-current={isCurrent(link.href) ? "page" : undefined}
                   className={cx(
-                    "-ml-px flex min-h-9 items-center border-l pl-4 text-[0.9375rem] transition-colors duration-150 pointer-coarse:min-h-11",
+                    "flex min-h-9 items-center rounded-md px-3 text-[0.9375rem] transition-colors duration-150 pointer-coarse:min-h-11",
+                    // in dark, `well` is as dark as the page
                     isCurrent(link.href)
-                      ? "border-signal font-medium text-ink"
-                      : "border-transparent text-muted hover:border-line-strong hover:text-ink"
+                      ? "bg-well font-medium text-ink dark:bg-panel"
+                      : "text-muted hover:bg-well hover:text-ink dark:hover:bg-panel"
                   )}
                 >
                   {link.label}
@@ -175,6 +176,7 @@ function Footer() {
                 className="flex min-h-10 min-w-10 items-center justify-center px-2 transition-colors duration-150 hover:text-ink"
               >
                 {label}
+                <Leaving />
               </a>
             </li>
           ))}

@@ -1,6 +1,6 @@
 # Fonts
 
-Archivo is the text and the headings. Martian Mono is code, and the numbers in the figures. Both are under the SIL Open Font License, in the `.txt` file next to each.
+Archivo is the text, the headings and the numbers in the figures. Martian Mono is code. Both are under the SIL Open Font License, in the `.txt` file next to each.
 
 Each file is the variable font from Fontsource 6.0.0, cut down to the weights, widths and characters the site uses. Archivo went from 92,600 B to 33,296 B, and Martian Mono from 37,532 B to 18,640 B. A character outside the list below is drawn in the fallback font, so add it here and rebuild.
 

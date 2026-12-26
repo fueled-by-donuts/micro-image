@@ -44,7 +44,7 @@ export function Segmented<Value extends string | number>({
               onChange={() => onChange(option.value)}
               className="peer absolute inset-0 cursor-pointer appearance-none rounded-sm focus-visible:-outline-offset-1"
             />
-            <span className="flex h-8 items-center rounded-sm px-3 text-sm text-muted transition-colors duration-150 peer-checked:bg-ink peer-checked:font-medium peer-checked:text-paper hover:text-ink peer-checked:hover:text-paper pointer-coarse:h-10">
+            <span className="flex h-8 items-center rounded-sm px-3 text-sm text-muted transition-colors duration-150 peer-checked:bg-ink peer-checked:font-medium peer-checked:text-paper hover:text-ink peer-checked:hover:text-paper pointer-coarse:h-10 pointer-coarse:min-w-10 pointer-coarse:justify-center">
               {option.label}
             </span>
           </label>
@@ -81,7 +81,7 @@ export function Slider({
       <span className="flex items-baseline justify-between gap-4 text-sm text-muted">
         {label}
         {/* a screen reader gets it from the slider */}
-        <span aria-hidden="true" className="spec text-xs text-ink">
+        <span aria-hidden="true" className="spec text-ink">
           {format(value)}
         </span>
       </span>
