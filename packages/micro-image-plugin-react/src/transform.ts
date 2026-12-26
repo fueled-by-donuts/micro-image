@@ -1,25 +1,33 @@
 import { parse } from "@babel/parser";
 import traverse, { type NodePath } from "@babel/traverse";
-import { imageModule, mayRewrite, Rewriter, type TransformResult } from "./rewrite";
+import { mayRewrite, reactImages, Rewriter, type TransformResult } from "./rewrite";
 
 export type { TransformResult } from "./rewrite";
 
 /**
  * Rewrites `<Image src="./hero.jpg" />` into `<Image _micro={meta} />` with
  * `import meta from "./hero.jpg?micro"` hoisted, where `Image` provably is the
- * default export of `@micro-image/image`. Returns null when nothing was
- * rewritten. The component merges any written prop over `_micro` (ADR 0006).
+ * default export of one of `reactImages`. Returns null when nothing was rewritten.
+ * The component merges any written prop over `_micro` (ADR 0006).
  *
- * Precision over recall: every check that fails leaves the element as written.
- * The component still renders it; the only loss is the build-time metadata.
+ * Precision over recall: every check that fails leaves the element as written. It
+ * still renders if its size was written too. If not, the component throws and says
+ * what to change.
  */
 export function transformReact(code: string, id: string): TransformResult | null {
-  if (!mayRewrite(code)) return null;
+  if (!mayRewrite(code, reactImages)) return null;
 
-  const ast = parse(code, {
-    sourceType: "module",
-    plugins: id.endsWith(".tsx") ? ["jsx", "typescript"] : ["jsx"],
-  });
+  let ast: ReturnType<typeof parse>;
+  try {
+    ast = parse(code, {
+      sourceType: "module",
+      plugins: id.endsWith(".tsx") ? ["jsx", "typescript"] : ["jsx"],
+    });
+  } catch {
+    // Not valid, or a syntax this does not enable. The bundler reports the first
+    // and may well compile the second.
+    return null;
+  }
 
   const rewriter = new Rewriter(code);
   traverse(ast, {
@@ -36,13 +44,14 @@ export function transformReact(code: string, id: string): TransformResult | null
 
 /**
  * True when `name` at this element resolves, through the parser's own scope
- * analysis, to the default import of `@micro-image/image` and is never
- * reassigned. A local shadow, a re-export through a barrel, or a wrapper all
- * fail this, by design.
+ * analysis, to an import of one of `reactImages` and is never reassigned. A local
+ * shadow, a re-export through a barrel, or a wrapper all fail this, by design.
  */
 function isImageBinding(path: NodePath, name: string): boolean {
   const binding = path.scope.getBinding(name);
-  if (!binding || binding.kind !== "module" || !binding.constant) return false;
+  // Not `binding.constant`: since Babel 8.1.7 that is false for every import, because
+  // the module that exports a binding can change it.
+  if (!binding || binding.kind !== "module" || binding.constantViolations.length > 0) return false;
 
   const specifier = binding.path;
   const isDefault =
@@ -53,7 +62,7 @@ function isImageBinding(path: NodePath, name: string): boolean {
   if (!isDefault) return false;
 
   const declaration = specifier.parentPath;
-  return (
-    declaration?.isImportDeclaration() === true && declaration.node.source.value === imageModule
-  );
+  if (!declaration?.isImportDeclaration()) return false;
+  const { value } = declaration.node.source;
+  return reactImages.some((image) => image.module === value);
 }

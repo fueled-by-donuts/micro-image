@@ -42,7 +42,7 @@
     "unplugin": "^3.7.0"
   },
   "devDependencies": {
-    "@micro-image/image": "*",
+    "@micro-image/markup": "*",
     "@micro-image/tsconfig": "*",
     "@types/node": "^24.13.3",
     "tsdown": "^0.22.14",
@@ -50,13 +50,9 @@
     "vite": "^8.2.0"
   },
   "peerDependencies": {
-    "@micro-image/image": "*",
     "vite": ">=7"
   },
   "peerDependenciesMeta": {
-    "@micro-image/image": {
-      "optional": true
-    },
     "vite": {
       "optional": true
     }

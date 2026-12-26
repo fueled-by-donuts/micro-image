@@ -1,7 +1,17 @@
 import MagicString from "magic-string";
 
-/** The package whose default export is the component this adapter rewrites. */
-export const imageModule = "@micro-image/image";
+/** One import that is the component, whatever local name a file gives it. */
+export interface ImageExport {
+  module: string;
+  /** The exported name, `default` for a default export. */
+  name: string;
+}
+
+/** `@micro-image/next` re-exports the React component. */
+export const reactImages: ImageExport[] = [
+  { module: "@micro-image/image", name: "default" },
+  { module: "@micro-image/next", name: "default" },
+];
 
 export interface TransformResult {
   code: string;
@@ -22,15 +32,16 @@ const quotedSource = new RegExp(
  * A quoted relative path holding an `&`, or one whose leading dots or slash may
  * be written as entities. JSX decodes `src="&#46;/a.jpg"` to `./a.jpg`.
  */
-export const quotedEntity = /(["'])(?:\.{0,2}&|\.{1,2}\/(?:(?!\1)[^&])*&)/;
+const quotedEntity = /(["'])(?:\.{0,2}&|\.{1,2}\/(?:(?!\1)[^&])*&)/;
 
 /**
  * False when the file provably holds no element to rewrite, so it need not be
  * parsed. An element is rewritten only if the file names the package and its
  * `src` is a quoted string that reads as a relative raster path.
  */
-export const mayRewrite = (code: string) =>
-  code.includes(imageModule) && (quotedSource.test(code) || quotedEntity.test(code));
+export const mayRewrite = (code: string, images: ImageExport[]) =>
+  images.some((image) => code.includes(image.module)) &&
+  (quotedSource.test(code) || quotedEntity.test(code));
 
 /** The parts of a JSX opening element read here, which Babel and ESTree parsers share. */
 export interface OpeningElement {
@@ -92,15 +103,18 @@ export class Rewriter {
     this.#output.appendLeft(afterName, ` _micro={${local}}`);
   }
 
-  /** `directivesEnd` is where a directive such as "use client" ends, which has to stay first. */
-  finish(id: string, directivesEnd: number): TransformResult | null {
+  /**
+   * `importsAfter` is the end of what has to stay first: a directive such as "use
+   * client", or the fence that opens a frontmatter. 0 when there is neither.
+   */
+  finish(id: string, importsAfter: number): TransformResult | null {
     if (this.#importsBySource.size === 0) return null;
 
     const imports = [...this.#importsBySource]
       .map(([source, local]) => `import ${local} from ${JSON.stringify(`${source}?micro`)};\n`)
       .join("");
-    if (directivesEnd === 0) this.#output.prepend(imports);
-    else this.#output.appendRight(directivesEnd, `\n${imports}`);
+    if (importsAfter === 0) this.#output.prepend(imports);
+    else this.#output.appendRight(importsAfter, `\n${imports}`);
 
     return {
       code: this.#output.toString(),
