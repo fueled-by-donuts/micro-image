@@ -1,0 +1,99 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { NextConfig } from "next";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { withMicroImage } from "./plugin";
+
+afterEach(() => vi.unstubAllEnvs());
+
+const metaOptions = (config: NextConfig) => {
+  const rule = config.turbopack!.rules!["**/*"] as {
+    loaders: { loader: string; options: { origin?: string; cacheDirectory: string } }[];
+  };
+  return rule.loaders[0].options;
+};
+
+describe("withMicroImage", () => {
+  it("keeps the config it is given, its own rules included", () => {
+    const config = withMicroImage({
+      basePath: "/docs",
+      turbopack: { root: "/repo", rules: { "*.svg": { loaders: ["svg"], as: "*.js" } } },
+    });
+
+    expect(config.basePath).toBe("/docs");
+    expect(config.turbopack!.root).toBe("/repo");
+    expect(Object.keys(config.turbopack!.rules!)).toEqual(["**/*.{js,jsx,tsx}", "**/*", "*.svg"]);
+  });
+
+  it("adds its loaders to webpack before the app's own function runs", () => {
+    const seen: number[] = [];
+    const config = withMicroImage({
+      webpack(webpackConfig) {
+        seen.push(webpackConfig.module.rules.length);
+        return webpackConfig;
+      },
+    });
+    const webpackConfig = { module: { rules: [] } };
+
+    expect(config.webpack!(webpackConfig, {} as never)).toBe(webpackConfig);
+    expect(seen).toEqual([2]);
+  });
+
+  it("tells webpack's cache apart two builds with different origins", () => {
+    const identFor = (origin: string) => {
+      const rules: { resourceQuery?: RegExp; use: { ident: string }[] }[] = [];
+      withMicroImage({}, { origin }).webpack!({ module: { rules } }, {} as never);
+      return rules.find((rule) => rule.resourceQuery)!.use[0].ident;
+    };
+
+    expect(identFor("https://one.example")).toBe(identFor("https://one.example"));
+    expect(identFor("https://one.example")).not.toBe(identFor("https://two.example"));
+  });
+
+  it("wraps a config function without losing what it returns", async () => {
+    const config = withMicroImage(async (phase) => ({ basePath: `/${phase}` }), {
+      origin: "https://site.example",
+    });
+
+    const resolved = await config("phase-production-build", { defaultConfig: {} });
+    expect(resolved.basePath).toBe("/phase-production-build");
+    expect(metaOptions(resolved).origin).toBe("https://site.example");
+  });
+
+  it("builds with origin, and leaves it out when there is none for the loader to report", () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    expect(metaOptions(withMicroImage({}, { origin: "https://a.example" })).origin).toBe(
+      "https://a.example"
+    );
+    expect(metaOptions(withMicroImage()).origin).toBeUndefined();
+  });
+
+  it("points the proxy at the dev server in dev, whatever the built site's origin", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("PORT", "3005");
+    const options = { origin: "https://a.example" };
+
+    expect(metaOptions(withMicroImage({}, options)).origin).toBe("http://localhost:3005");
+    expect(
+      metaOptions(withMicroImage({}, { ...options, devOrigin: "http://host.docker.internal:3000" }))
+        .origin
+    ).toBe("http://host.docker.internal:3000");
+
+    vi.stubEnv("__NEXT_EXPERIMENTAL_HTTPS", "1");
+    expect(metaOptions(withMicroImage({}, options)).origin).toBe("https://localhost:3005");
+  });
+
+  it("keeps metadata under the output directory's cache, which survives a build", () => {
+    expect(metaOptions(withMicroImage({ distDir: "out" })).cacheDirectory).toBe(
+      join("out", "cache", "micro-image")
+    );
+  });
+
+  it("names loaders that exist", () => {
+    for (const name of ["jsx-loader", "meta-loader"]) {
+      expect(existsSync(fileURLToPath(new URL(`./${name}.ts`, import.meta.url)))).toBe(true);
+    }
+  });
+});

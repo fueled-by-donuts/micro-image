@@ -1,0 +1,91 @@
+# @micro-image/next
+
+Responsive images for Next.js, sized to the container they sit in and served by your own image
+proxy. You write a relative path. The build reads the file, so there is no width or height to type,
+and no import to add.
+
+## Install
+
+```sh
+npm install @micro-image/next
+```
+
+```ts
+// next.config.ts
+import { withMicroImage } from "@micro-image/next/plugin";
+
+export default withMicroImage({}, { origin: "https://example.com" });
+```
+
+The first argument is your existing config. The plugin works with Turbopack and with
+`next build --webpack`.
+
+Then name the proxy once, in the root layout:
+
+```tsx
+import { ImageCacheProvider } from "@micro-image/next";
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <ImageCacheProvider cacheProxyUrl="https://images.example.com/cache">
+          {children}
+        </ImageCacheProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+## Use
+
+```tsx
+import Image from "@micro-image/next";
+
+export default function Page() {
+  return <Image src="./hero.jpg" alt="Sandstone towers at sunset" />;
+}
+```
+
+It works in server components, client components and the pages router. The server's HTML carries the
+full `srcset`, `sizes`, and a box with the photo's own shape, so nothing moves while it loads.
+
+## Props
+
+| Prop               | What it does                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `src`              | A quoted relative path to an avif, gif, jpg, png or webp file. A full URL also works, with `width` and `height`. |
+| `alt`              | The alt text. Left out, it is empty, which marks the image as decorative.                                        |
+| `loading`          | `lazy` by default. Pass `eager` for the image above the fold.                                                    |
+| `sizes`            | Needed only for an eager image. Without it, the image waits for JavaScript to measure its box.                   |
+| `objectFit`        | `cover`, `contain` or `none` (the default).                                                                      |
+| `generatorOptions` | `quality`, `format` and `blur` for the proxy.                                                                    |
+
+The image fills the width of its parent. To make it narrower, put it in a narrower element.
+
+## Options
+
+| Option      | Default                                      | What it does                                                       |
+| ----------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| `origin`    | none, and a build needs it                   | Where the proxy fetches the originals from: your site's URL.       |
+| `devOrigin` | `http://localhost` and the dev server's port | The same in `next dev`. Set it when the proxy runs in a container. |
+
+`basePath` is added to the URL, and `assetPrefix` replaces `origin`, the way Next.js does it for its
+own files.
+
+The proxy fetches originals over HTTP, so it has to be allowed to reach them. For a local site, start
+it with `TRUSTED_ORIGINS=http://localhost:3000`.
+
+## When `src` is not a quoted path
+
+The build rewrites `<Image src="./file.jpg">` when it can read the path in the source. For anything
+else, such as a variable or a spread, import the file yourself:
+
+```tsx
+import hero from "./hero.jpg?micro";
+
+<Image _micro={hero} alt="Sandstone towers at sunset" />;
+```
+
+Needs Next.js 16.2 or later, and React 19.
