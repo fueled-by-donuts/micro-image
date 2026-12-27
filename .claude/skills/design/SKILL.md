@@ -1,6 +1,6 @@
 ---
 name: design
-description: Use for any UI work in this repo — building or reviewing pages, layouts, or components in apps/docs/src, editing apps/docs/src/globals.css or any stylesheet, or changing what the published <Image> component renders or styles inline. Load before writing UI so the output is on-system and not AI-slop: radix scales and @theme tokens over raw hex, focus-visible over bare focus, tabular-nums on numbers that change, all four async states, a deliberate accent rather than reflex purple, and no Tailwind inside the published package. Covers the enforced correctness ruleset, the anti-slop voice guide, and vendored color and typography references.
+description: Use for any UI work in this repo — building or reviewing pages, layouts, or components in apps/docs/src, editing apps/docs/src/globals.css or any stylesheet, or changing what the published <Image> component renders or styles inline. Load before writing UI so the output is on-system and not AI-slop: @theme tokens over raw hex and palette steps, focus-visible over bare focus, tabular-nums on numbers that change, all four async states, a deliberate accent rather than reflex purple, and no Tailwind inside the published package. Covers the enforced correctness ruleset, the anti-slop voice guide, and vendored color and typography references.
 ---
 
 # Design
@@ -22,8 +22,8 @@ and no Tailwind on purpose — it ships to consumers who own their CSS. Rules ta
 apply to both; the rest apply only to the docs site.
 
 **`[lint]` is a real gate.** `npm run lint` runs oxlint and then `scripts/design-lint.mjs`,
-which checks five things regex can see: arbitrary hex, `rgb()`/`hsl()` literals, reflex
-purple/indigo accents, bare `focus:`, and disabled paste. The baseline in
+which checks six things regex can see: arbitrary hex, `rgb()`/`hsl()` literals, steps of the
+palette, reflex purple/indigo accents, bare `focus:`, and disabled paste. The baseline in
 `scripts/design-lint-baseline.json` is **empty** — the repo has zero violations today, so any
 new one fails CI. Burn nothing down; just don't add to it.
 
