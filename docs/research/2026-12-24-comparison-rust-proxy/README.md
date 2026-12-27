@@ -1,5 +1,7 @@
 # How does micro-image compare now that the Rust proxy ships?
 
+CPU and memory superseded by [2026-12-27-comparison-faster-libraries](../2026-12-27-comparison-faster-libraries/).
+
 For a whole srcset of one photo, the proxy uses 42–49% of imgproxy's CPU. Its AVIF needs 0.93× the bytes of next/image's at the same score (was 0.97×), and the text diagram went from 1.79× to 1.02×. Bytes and load times in the browser did not move, because that benchmark loads cached images.
 
 **Measured on.** 2026-12-24, commit `e09a91a`, Intel i9-13900KS, Docker on WSL2 (Linux 6.18), Node 24.24.0, Chromium 141 (Playwright 1.56.1), imgproxy 4.0.26, Next 16.2.12. The proxy is the container from `apps/cache-rust/Dockerfile`. "Before" is commit `26592ad` with the Node proxy, on the same machine and with the same scripts, on 2026-12-23.
