@@ -6,11 +6,11 @@
 
 export const strategies = [
   "micro-image",
-  "micro-image, sizes written",
+  "micro-image with sizes",
   "micro-image on imgproxy",
   "next/image, WebP",
   "next/image, AVIF",
-  "Hand-written sizes",
+  "Plain img with sizes",
   "@unpic/react",
 ] as const;
 

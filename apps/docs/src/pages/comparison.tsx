@@ -70,7 +70,7 @@ const Comparison: PageWithLayout = () => (
 
     <H2 id="bytes">{sections.bytes}</H2>
     <P>
-      micro-image downloads less than next/image, a hand-written sizes and @unpic/react in every
+      micro-image downloads less than next/image, a plain img with sizes and @unpic/react in every
       cell of the three tables below. In a slot narrower than the screen, the saving comes from
       width: micro-image fetches a file about as wide as the slot. At full width, where every option
       fetches about 1900px, it comes from micro-image&apos;s AVIF settings.
@@ -80,8 +80,8 @@ const Comparison: PageWithLayout = () => (
       <li>
         micro-image gets AVIF at quality 50, effort 3, with half-resolution colour (4:2:0), because
         the source JPEG stores its colour that way. Its proxy picks the format from the
-        browser&apos;s Accept header. The &quot;sizes written&quot; row passes a sizes that matches
-        the box.
+        browser&apos;s Accept header. The &quot;with sizes&quot; row passes a sizes that matches the
+        box.
       </li>
       <li>
         micro-image on imgproxy is the same component with provider=&quot;imgproxy&quot;, against
@@ -96,7 +96,8 @@ const Comparison: PageWithLayout = () => (
         (4:4:4).
       </li>
       <li>
-        The hand-written row is a plain img with a sizes that matches the box, WebP at quality 75.
+        The plain img is HTML with no component: its author writes the srcset, and a sizes that
+        matches the box. It gets WebP at quality 75.
       </li>
       <li>
         @unpic/react uses its Next.js entry, which sends images through Next.js&apos;s optimizer, so
@@ -191,8 +192,8 @@ const Comparison: PageWithLayout = () => (
     <P>
       On the phone, micro-image fetches a 600px file for the grid cell, where @unpic/react fetches
       1200px, 2.4× the width the cell needs. Below 768px, @unpic/react falls back to
-      sizes=&quot;100vw&quot;. On desktop it fetches the same widths as the hand-written sizes, and
-      micro-image still downloads less because it gets AVIF.
+      sizes=&quot;100vw&quot;. On desktop it fetches the same widths as the plain img with sizes,
+      and micro-image still downloads less because it gets AVIF.
     </P>
     <P>
       On imgproxy, micro-image downloads within 2 KB of what it downloads from its own proxy in
@@ -383,7 +384,7 @@ const Comparison: PageWithLayout = () => (
 Comparison.getLayout = docsLayout({
   title: "Comparison",
   description:
-    "What micro-image downloads, how long it takes and what its proxy costs, measured against next/image, @unpic/react, imgproxy and hand-written sizes.",
+    "What micro-image downloads, how long it takes and what its proxy costs, measured against next/image, @unpic/react, imgproxy and a plain img.",
   wide: true,
 });
 

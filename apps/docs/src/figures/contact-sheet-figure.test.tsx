@@ -52,7 +52,7 @@ describe("the contact sheets", () => {
   it("draw every download to one scale, inside its column", () => {
     render(<ContactSheetFigure />);
 
-    const scales = ["next/image", "Hand-written sizes", "@unpic/react"].flatMap((rival) => {
+    const scales = ["next/image", "Plain img with sizes", "@unpic/react"].flatMap((rival) => {
       pick("Compared with", rival);
       return everyCell().flatMap((cell) => {
         const { width, print, sheet } = measure(cell);
