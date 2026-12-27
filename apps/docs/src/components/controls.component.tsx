@@ -9,6 +9,8 @@ interface SegmentedProps<Value extends string | number> {
   value: Value;
   onChange: (value: Value) => void;
   labelClassName?: string;
+  /** Two options to a line on a phone, for names too long to share one. */
+  paired?: boolean;
 }
 
 /** One choice out of a few. Native radios, so the arrow keys work. */
@@ -19,6 +21,7 @@ export function Segmented<Value extends string | number>({
   value,
   onChange,
   labelClassName,
+  paired = false,
 }: SegmentedProps<Value>) {
   const name = React.useId();
   // not a fieldset: Safari draws a legend above the options, also when it floats
@@ -26,14 +29,22 @@ export function Segmented<Value extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1"
+      className={cx(
+        "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1",
+        paired && "max-sm:w-full"
+      )}
     >
       {!labelHidden && (
         <span aria-hidden="true" className={cx("text-sm text-muted", labelClassName)}>
           {label}
         </span>
       )}
-      <div className="flex max-w-full overflow-x-auto rounded-md border border-line bg-well p-0.5">
+      <div
+        className={cx(
+          "flex max-w-full overflow-x-auto rounded-md border border-line bg-well p-0.5",
+          paired && "max-sm:grid max-sm:w-full max-sm:grid-cols-2"
+        )}
+      >
         {options.map((option) => (
           <label key={option.value} className="relative shrink-0 cursor-pointer">
             <input
@@ -44,7 +55,7 @@ export function Segmented<Value extends string | number>({
               onChange={() => onChange(option.value)}
               className="peer absolute inset-0 cursor-pointer appearance-none rounded-sm focus-visible:-outline-offset-1"
             />
-            <span className="flex h-8 items-center rounded-sm px-3 text-sm text-muted transition-colors duration-150 peer-checked:bg-ink peer-checked:font-medium peer-checked:text-paper hover:text-ink peer-checked:hover:text-paper pointer-coarse:h-10 pointer-coarse:min-w-10 pointer-coarse:justify-center">
+            <span className="flex h-8 items-center justify-center rounded-sm px-3 text-sm text-muted transition-colors duration-150 peer-checked:bg-ink peer-checked:font-medium peer-checked:text-paper hover:text-ink peer-checked:hover:text-paper pointer-coarse:h-10 pointer-coarse:min-w-10">
               {option.label}
             </span>
           </label>

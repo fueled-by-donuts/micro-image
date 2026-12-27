@@ -1,6 +1,7 @@
 import type { PageWithLayout } from "./_app";
 import {
   Contents,
+  Fold,
   H2,
   List,
   P,
@@ -9,7 +10,9 @@ import {
   TableTitle,
 } from "../components/prose.component";
 import { layouts, screens, strategies, type Screen } from "../figures/benchmark";
-import BenchmarkFigure from "../figures/benchmark-figure";
+import BlindTestFigure from "../figures/blind-test-figure";
+import ContactSheetFigure from "../figures/contact-sheet-figure";
+import FilmFigure from "../figures/film-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
 
 const sections = {
@@ -62,7 +65,7 @@ const Comparison: PageWithLayout = () => (
         build plugin was not measured.
       </p>
     </PageHeader>
-    <BenchmarkFigure />
+    <ContactSheetFigure />
     <Contents sections={sections} />
 
     <H2 id="bytes">{sections.bytes}</H2>
@@ -102,54 +105,66 @@ const Comparison: PageWithLayout = () => (
         It derives sizes from that width.
       </li>
     </List>
-    {screens.map((screen) => (
-      <ScreenTable key={screen.name} screen={screen} measure="kb" />
-    ))}
+    <Fold title="See All 84 Sizes as Tables">
+      {screens.map((screen) => (
+        <ScreenTable key={screen.name} screen={screen} measure="kb" />
+      ))}
+    </Fold>
     <P>
       At full width on desktop, micro-image and next/image with AVIF both fetch about 1900px, so
       micro-image&apos;s 117 KB against next/image&apos;s 150 KB comes from the encoder settings. On
       this photo micro-image gives up no quality for it: at 1920px wide, micro-image&apos;s file and
       next/image&apos;s both score 64.5 on SSIMULACRA2.
     </P>
+    <BlindTestFigure />
     <P>
       The two tables below compare micro-image&apos;s AVIF with next/image&apos;s files on the same
       photo, first at equal quality and then at equal size. SSIMULACRA2 scores run from 0 to 100,
       and a higher score is closer to the original.
     </P>
-    <TableTitle>
-      Same SSIMULACRA2 score: bytes micro-image needs to match next/image (lower is better)
-    </TableTitle>
-    <Table
-      head={["Width", "next/image AVIF", "micro-image AVIF", "next/image WebP", "micro-image AVIF"]}
-      rows={[
-        ["1920w", "149.2 KB at 64.5", "119.7 KB (0.80×)", "174.7 KB at 63.3", "113.6 KB (0.65×)"],
-        ["1200w", "65.1 KB at 66.7", "53.4 KB (0.82×)", "75.0 KB at 64.9", "49.0 KB (0.65×)"],
-        ["828w", "33.7 KB at 69.2", "29.3 KB (0.87×)", "38.1 KB at 66.5", "25.7 KB (0.67×)"],
-        ["640w", "22.0 KB at 70.8", "19.8 KB (0.90×)", "24.8 KB at 67.9", "17.4 KB (0.70×)"],
-        ["256w", "5.5 KB at 76.0", "5.2 KB (0.95×)", "5.7 KB at 73.3", "4.4 KB (0.78×)"],
-      ]}
-    />
-    <TableTitle>
-      Same bytes: SSIMULACRA2 score micro-image reaches at next/image&apos;s size (higher is better)
-    </TableTitle>
-    <Table
-      head={[
-        "Width",
-        "Size",
-        "next/image AVIF",
-        "micro-image AVIF",
-        "Size",
-        "next/image WebP",
-        "micro-image AVIF",
-      ]}
-      rows={[
-        ["1920w", "149.2 KB", "64.5", "68.6", "174.7 KB", "63.3", "71.4"],
-        ["1200w", "65.1 KB", "66.7", "70.7", "75.0 KB", "64.9", "73.3"],
-        ["828w", "33.7 KB", "69.2", "71.9", "38.1 KB", "66.5", "74.3"],
-        ["640w", "22.0 KB", "70.8", "72.6", "24.8 KB", "67.9", "75.0"],
-        ["256w", "5.5 KB", "76.0", "77.5", "5.7 KB", "73.3", "77.8"],
-      ]}
-    />
+    <Fold title="See the Scores as Tables">
+      <TableTitle>
+        Same SSIMULACRA2 score: bytes micro-image needs to match next/image (lower is better)
+      </TableTitle>
+      <Table
+        head={[
+          "Width",
+          "next/image AVIF",
+          "micro-image AVIF",
+          "next/image WebP",
+          "micro-image AVIF",
+        ]}
+        rows={[
+          ["1920w", "149.2 KB at 64.5", "119.7 KB (0.80×)", "174.7 KB at 63.3", "113.6 KB (0.65×)"],
+          ["1200w", "65.1 KB at 66.7", "53.4 KB (0.82×)", "75.0 KB at 64.9", "49.0 KB (0.65×)"],
+          ["828w", "33.7 KB at 69.2", "29.3 KB (0.87×)", "38.1 KB at 66.5", "25.7 KB (0.67×)"],
+          ["640w", "22.0 KB at 70.8", "19.8 KB (0.90×)", "24.8 KB at 67.9", "17.4 KB (0.70×)"],
+          ["256w", "5.5 KB at 76.0", "5.2 KB (0.95×)", "5.7 KB at 73.3", "4.4 KB (0.78×)"],
+        ]}
+      />
+      <TableTitle>
+        Same bytes: SSIMULACRA2 score micro-image reaches at next/image&apos;s size (higher is
+        better)
+      </TableTitle>
+      <Table
+        head={[
+          "Width",
+          "Size",
+          "next/image AVIF",
+          "micro-image AVIF",
+          "Size",
+          "next/image WebP",
+          "micro-image AVIF",
+        ]}
+        rows={[
+          ["1920w", "149.2 KB", "64.5", "68.6", "174.7 KB", "63.3", "71.4"],
+          ["1200w", "65.1 KB", "66.7", "70.7", "75.0 KB", "64.9", "73.3"],
+          ["828w", "33.7 KB", "69.2", "71.9", "38.1 KB", "66.5", "74.3"],
+          ["640w", "22.0 KB", "70.8", "72.6", "24.8 KB", "67.9", "75.0"],
+          ["256w", "5.5 KB", "76.0", "77.5", "5.7 KB", "73.3", "77.8"],
+        ]}
+      />
+    </Fold>
     <P>
       On other images, micro-image&apos;s lead over next/image&apos;s AVIF is smaller. Across 10
       images at widths from 256px to 1920px (46 cases), micro-image needs 0.93× the bytes of
@@ -193,9 +208,12 @@ const Comparison: PageWithLayout = () => (
 
     <H2 id="time">{sections.time}</H2>
     <P>Milliseconds from the document request until the eager image finished downloading.</P>
-    {screens.map((screen) => (
-      <ScreenTable key={screen.name} screen={screen} measure="ms" />
-    ))}
+    <FilmFigure />
+    <Fold title="See All 84 Times as Tables">
+      {screens.map((screen) => (
+        <ScreenTable key={screen.name} screen={screen} measure="ms" />
+      ))}
+    </Fold>
     <P>
       With a written sizes, micro-image&apos;s eager image finishes first in every cell, on all five
       screens measured. Its srcset and sizes are in the server HTML, so the browser starts the

@@ -6,6 +6,7 @@ import Figure from "../components/figure.component";
 import { keepName } from "../components/prose.component";
 import measured from "./data/load-timeline.json";
 import { photo } from "./ladder";
+import { ClockSlider, useClock } from "./use-clock";
 
 type Mode = keyof typeof measured;
 
@@ -38,25 +39,9 @@ const speeds = [
 
 /** One page loaded three ways, side by side on one clock. Every bar was measured. */
 export default function TimelineFigure() {
-  const [time, setTime] = React.useState(end);
-  const [playing, setPlaying] = React.useState(false);
   const [slowdown, setSlowdown] = React.useState(5);
-  /** The clock while it plays, so that a change of speed carries on from there. */
-  const played = React.useRef(0);
-
-  React.useEffect(() => {
-    if (!playing) return;
-    let last = performance.now();
-    let frame = requestAnimationFrame(function tick(now) {
-      // a frame can be stamped a few milliseconds before the click that asked for it
-      played.current += Math.max(0, now - last) / slowdown;
-      last = Math.max(last, now);
-      setTime(Math.min(played.current, end));
-      if (played.current < end) frame = requestAnimationFrame(tick);
-      else setPlaying(false);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [playing, slowdown]);
+  const clock = useClock(end, slowdown);
+  const { time } = clock;
 
   return (
     <Figure
@@ -70,14 +55,7 @@ export default function TimelineFigure() {
             value={slowdown}
             onChange={setSlowdown}
           />
-          <Button
-            tone="play"
-            onClick={() => {
-              played.current = 0;
-              setPlaying(true);
-            }}
-            disabled={playing}
-          >
+          <Button tone="play" onClick={clock.play} disabled={clock.playing}>
             Load the Page
           </Button>
         </div>
@@ -105,27 +83,7 @@ export default function TimelineFigure() {
         ))}
       </div>
 
-      <label className="block border-t border-line px-4 pt-3 pb-1 sm:px-5">
-        <span className="flex justify-between text-sm text-muted">
-          Or move the clock yourself
-          <span aria-hidden="true" className="spec text-ink">
-            {Math.round(time)} ms
-          </span>
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={end}
-          value={Math.round(time)}
-          aria-valuetext={`${Math.round(time)} milliseconds`}
-          onChange={(event) => {
-            setPlaying(false);
-            setTime(Number(event.target.value));
-          }}
-          className="range block"
-          style={{ "--fill": `${(time / end) * 100}%` } as React.CSSProperties}
-        />
-      </label>
+      <ClockSlider clock={clock} />
     </Figure>
   );
 }

@@ -152,6 +152,26 @@ export const TableTitle = ({ children }: Props) => (
   <p className="mt-8 -mb-3 text-[0.9375rem] font-semibold text-pretty">{keepName(children)}</p>
 );
 
+/** Tables under a figure that has already told their story, closed until someone wants a number. */
+export function Fold({ title, children }: React.PropsWithChildren<{ title: string }>) {
+  return (
+    <details className="group my-6 border-y border-line">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 text-[0.9375rem] font-medium decoration-signal decoration-2 underline-offset-[3px] hover:underline [&::-webkit-details-marker]:hidden">
+        <svg
+          viewBox="0 0 18 18"
+          className="size-[18px] shrink-0 -rotate-90 fill-none stroke-muted group-open:rotate-0"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
+          <path d="m4.5 7 4.5 4.5L13.5 7" />
+        </svg>
+        {title}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 type Row = readonly React.ReactNode[];
 
 /** What goes in a cell. Text in backticks becomes code, as it does in Markdown. */
