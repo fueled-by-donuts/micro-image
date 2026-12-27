@@ -1,6 +1,8 @@
 export interface NavLink {
   href: string;
   label: string;
+  /** Places on the page that are worth their own row under it. */
+  parts?: NavLink[];
 }
 
 export const repositoryUrl = "https://github.com/fueled-by-donuts/micro-image";
@@ -19,7 +21,14 @@ export const nav: Array<{ title: string; links: NavLink[] }> = [
     links: [
       { href: "/how-it-works", label: "How It Works" },
       { href: "/build-plugin", label: "Build Plugin" },
-      { href: "/comparison", label: "Comparison" },
+      {
+        href: "/comparison",
+        label: "Comparison",
+        parts: [
+          { href: "/comparison#size", label: "Comparison A: Size" },
+          { href: "/comparison#load-time", label: "Comparison B: Time" },
+        ],
+      },
       { href: "/showcase", label: "Showcase" },
     ],
   },
