@@ -101,7 +101,7 @@ describe("the photo on the home page", () => {
         : ({ right: parseFloat(this.style.width) * 10, bottom: 465 } as DOMRect);
     });
     renderStage();
-    const note = screen.getByText(/^The stripes are to scale/);
+    const note = screen.getByText(/^The striped area is what/);
     expect(note.classList).not.toContain("opacity-0");
 
     slide(boxWidth, 690);
