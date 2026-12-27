@@ -3,6 +3,8 @@ import React from "react";
 import { keepName } from "./prose.component";
 
 interface FigureProps {
+  /** For a link that leads straight to the figure. */
+  id?: string;
   /** What the reader can do here, or what the figure shows. */
   title: string;
   /** Sits on the title's line. */
@@ -14,6 +16,7 @@ interface FigureProps {
 
 /** The frame every figure sits in: a title edge, the drawing, a caption. */
 export default function Figure({
+  id,
   title,
   controls,
   caption,
@@ -21,7 +24,7 @@ export default function Figure({
   children,
 }: React.PropsWithChildren<FigureProps>) {
   return (
-    <figure className={cx("my-10", className)}>
+    <figure id={id} className={cx("my-10", className)}>
       <div className="overflow-hidden rounded-xl border border-line bg-panel">
         <div className="flex min-h-13 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-2 sm:px-5">
           <p className="text-sm font-semibold text-pretty">{keepName(title)}</p>

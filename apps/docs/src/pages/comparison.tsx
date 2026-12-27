@@ -10,7 +10,6 @@ import {
   TableTitle,
 } from "../components/prose.component";
 import { layouts, screens, strategies, type Screen } from "../figures/benchmark";
-import BlindTestFigure from "../figures/blind-test-figure";
 import ContactSheetFigure from "../figures/contact-sheet-figure";
 import FilmFigure from "../figures/film-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
@@ -117,7 +116,6 @@ const Comparison: PageWithLayout = () => (
       this photo micro-image gives up no quality for it: at 1920px wide, micro-image&apos;s file and
       next/image&apos;s both score 64.5 on SSIMULACRA2.
     </P>
-    <BlindTestFigure />
     <P>
       The two tables below compare micro-image&apos;s AVIF with next/image&apos;s files on the same
       photo, first at equal quality and then at equal size. SSIMULACRA2 scores run from 0 to 100,

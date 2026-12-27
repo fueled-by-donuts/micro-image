@@ -22,6 +22,7 @@ export default function FilmFigure() {
 
   return (
     <Figure
+      id="load-time"
       title="Load the same page seven ways"
       controls={
         <Button tone="play" onClick={clock.play} disabled={clock.playing}>

@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import Comparison from "../pages/comparison";
 import docsLayout from "./docs";
+import { nav } from "./nav";
 
 const router = vi.hoisted(() => ({ asPath: "/" }));
 vi.mock("next/router", () => ({ useRouter: () => router }));
@@ -44,6 +46,27 @@ describe("the layout of a docs page", () => {
     cleanup();
     renderAt("/motivation");
     expect(linksIn("Previous and next page")).toEqual(["/roadmap"]);
+  });
+
+  it("leads from the menu to each comparison on its page", () => {
+    router.asPath = "/comparison";
+    render(<Comparison />);
+    const parts = nav.flatMap(({ links }) => links).flatMap((link) => link.parts ?? []);
+
+    expect(parts).toHaveLength(2);
+    for (const { href } of parts) {
+      expect(document.querySelector(`figure[id="${href.split("#")[1]}"]`)).not.toBeNull();
+    }
+  });
+
+  it("closes the phone menu on a jump inside the page", () => {
+    renderAt("/comparison");
+    const menu = document.getElementById("site-menu")!;
+    menu.hidePopover = vi.fn<() => void>();
+
+    fireEvent.click(within(menu).getByText("Comparison B: Time"));
+
+    expect(menu.hidePopover).toHaveBeenCalledOnce();
   });
 
   it("lists the page's sections, unless its figures need the room", () => {

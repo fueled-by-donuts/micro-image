@@ -40,6 +40,7 @@ export default function ContactSheetFigure() {
 
   return (
     <Figure
+      id="size"
       title="How many micro-image downloads fit in one of theirs"
       controls={
         <Segmented

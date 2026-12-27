@@ -39,6 +39,16 @@ export function useIsCurrent() {
   return (href: string) => current === href;
 }
 
+/** A jump inside the page loads nothing, so the phone menu would stay open over it. */
+function closeMenu(event: React.MouseEvent<HTMLElement>) {
+  event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+}
+
+const row =
+  "flex min-h-9 items-center rounded-md px-3 text-[0.9375rem] transition-colors duration-150 pointer-coarse:min-h-11";
+// in dark, `well` is as dark as the page
+const otherRow = "text-muted hover:bg-well hover:text-ink dark:hover:bg-panel";
+
 /** The whole site's links, grouped, for the sidebar, the phone menu and the 404 page. */
 export function NavList({ className = "flex flex-col gap-7" }: { className?: string }) {
   const isCurrent = useIsCurrent();
@@ -54,15 +64,23 @@ export function NavList({ className = "flex flex-col gap-7" }: { className?: str
                   href={link.href}
                   aria-current={isCurrent(link.href) ? "page" : undefined}
                   className={cx(
-                    "flex min-h-9 items-center rounded-md px-3 text-[0.9375rem] transition-colors duration-150 pointer-coarse:min-h-11",
-                    // in dark, `well` is as dark as the page
-                    isCurrent(link.href)
-                      ? "bg-well font-medium text-ink dark:bg-panel"
-                      : "text-muted hover:bg-well hover:text-ink dark:hover:bg-panel"
+                    row,
+                    isCurrent(link.href) ? "bg-well font-medium text-ink dark:bg-panel" : otherRow
                   )}
                 >
                   {link.label}
                 </a>
+                {link.parts && (
+                  <ul className="pl-4">
+                    {link.parts.map((part) => (
+                      <li key={part.href}>
+                        <a href={part.href} onClick={closeMenu} className={cx(row, otherRow)}>
+                          {part.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
