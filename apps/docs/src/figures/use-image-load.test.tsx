@@ -6,12 +6,20 @@ import { useImageLoad } from "./use-image-load";
 
 type Settled = Parameters<typeof useImageLoad>[1];
 
-function Photo({ src, onSettled }: { src?: string; onSettled: Settled }) {
+interface PhotoProps {
+  src?: string;
+  /** A second photo in the same box. */
+  also?: string;
+  onSettled: Settled;
+}
+
+function Photo({ src, also, onSettled }: PhotoProps) {
   const ref = React.useRef<HTMLDivElement>(null);
   useImageLoad(ref, onSettled);
   return (
     <div ref={ref}>
       <img key={src} src={src} alt="" />
+      {also && <img src={also} alt="" />}
     </div>
   );
 }
@@ -59,6 +67,15 @@ describe("useImageLoad", () => {
     const { container } = render(<Photo src="/a.jpg" onSettled={onSettled} />);
 
     expect(onSettled.mock.calls).toEqual([[photo(container), false]]);
+  });
+
+  it("reports each of several photos that were there before React started", () => {
+    alreadyThere(300, "https://example.com/a.jpg");
+    const onSettled = vi.fn<Settled>();
+    const { container } = render(<Photo src="/a.jpg" also="/b.jpg" onSettled={onSettled} />);
+
+    const photos = Array.from(container.querySelectorAll("img"));
+    expect(onSettled.mock.calls).toEqual(photos.map((image) => [image, true]));
   });
 
   it("waits for a photo that has no address yet", () => {

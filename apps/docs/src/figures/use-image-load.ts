@@ -14,10 +14,11 @@ export function useImageLoad(
     const box = ref.current;
     if (!box) return;
 
-    const image = box.querySelector("img");
-    // an image with nothing to load yet is `complete` too
-    if (image?.complete && (image.naturalWidth > 0 || image.currentSrc)) {
-      report(image, image.naturalWidth > 0);
+    for (const image of box.querySelectorAll("img")) {
+      // an image with nothing to load yet is `complete` too
+      if (image.complete && (image.naturalWidth > 0 || image.currentSrc)) {
+        report(image, image.naturalWidth > 0);
+      }
     }
 
     const settle = (event: Event) =>

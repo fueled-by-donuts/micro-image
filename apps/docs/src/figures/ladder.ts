@@ -14,6 +14,9 @@ export const photo = {
   placeholder: measured.photo.placeholder,
 };
 
+/** The photo at 300px, for a figure that draws it many times over as a CSS background. */
+export const print = `url("${process.env.NEXT_PUBLIC_IMAGE_PROXY_URL}?image=${encodeURIComponent(photo.src)}&width=300")`;
+
 /** The widths in `<Image>`'s srcset: 100 to 1900, every 100px. */
 export const ladder: readonly number[] = measured.widths;
 

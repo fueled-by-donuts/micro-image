@@ -232,6 +232,11 @@ components:
     backgroundColor: "{colors.light.ink}"
     textColor: "{colors.light.paper}"
     rounded: "{rounded.option}"
+  fold:
+    backgroundColor: "{colors.light.surface}"
+    textColor: "{colors.light.on-surface}"
+    typography: "{typography.label-lg}"
+    height: 48px
 ---
 
 # micro-image
@@ -311,7 +316,7 @@ None: no logo is picked yet. Until there is one, the name is set in `wordmark` a
 - `margin`, `page`: the space at the sides of the window, and the widest the page gets.
 - `measure`: the widest a line of text gets, and the column that text and cards share on every page but the home page and the 404 page: right of the sidebar, or centered where there is none. A page of figures gives the figures 960px.
 - `tap`, `button`, `button-touch`: the smallest height and width of anything you tap, and the height of a button and a row with a mouse and on a touch screen; an option of a `choice` is 32px, and 40px on a touch screen.
-- **On a phone:** under 640px `headline-lg` is 36px, `headline-md` is 24px, `margin` is 20px and a card's padding is 16px. `headline-xl` shrinks with the window down to 44px. Columns stack, and under 1024px the sidebar moves into a menu. Cards side by side stack under 640px, the panes inside a figure under 1024px.
+- **On a phone:** under 640px `headline-lg` is 36px, `headline-md` is 24px, `margin` is 20px and a card's padding is 16px. `headline-xl` shrinks with the window down to 44px. Columns stack, and under 1024px the sidebar moves into a menu. Cards side by side stack under 640px, the panes inside a figure under 1024px. Under 640px a `choice` with long names puts two on a line.
 - **Every tap target, except a link inside a sentence or a heading, is at least `{spacing.tap}` tall and wide on a touch screen.** [review]
   Why: a thumb misses a smaller one, or hits what is next to it. A mouse doesn't, and lower buttons keep a figure's controls on one line.
   <!-- 2026-12-26: house rule tap-size; apps/docs/src/components/controls.component.tsx -->
@@ -352,6 +357,7 @@ None: no logo is picked yet. Until there is one, the name is set in `wordmark` a
 - **Pictures:** one photo in every figure that shows a file arriving (the format and ruler figures draw only bytes and widths), the sandstone towers of `@apps/docs/public/neom-bA32w6lebJg-unsplash.jpg`, so two file sizes can be compared. Drawings are lines of 1px and flat fills on dots of `line-strong`, 16px apart.
 - **Icons:** drawn for the site with lines of 1.5px, in `muted`, 18px; the menu button's is 20px, and the GitHub mark is a filled shape.
 - **Charts:** `signal` is micro-image, `line-strong` is everything it is compared with, `hatch` is waste. A bar of `Bars` has its number at its end; the other charts give it in a row, on an axis or on hover.
+- **The photo as a chart:** on `@apps/docs/src/pages/comparison.tsx` the photo itself stands for a download: in color it is micro-image's, in gray it is somebody else's.
 
 ## Voice & Content Strategy
 
@@ -387,7 +393,8 @@ None: no logo is picked yet. Until there is one, the name is set in `wordmark` a
 - `card`: a figure, `@apps/docs/src/components/figure.component.tsx`. A 1px `line` border. Its title is in `label-md` at weight 600 and `ink`, in a bar 52px tall with a 1px `line` under it from edge to edge. Inside, text is `label-lg` in `ink`; a measured value is `number`, with its name above it and its small line below it in `label-sm` and `muted`, 4px apart. Its caption lies 12px under the card in `body-sm` and `muted`.
 - `code-block`: a 1px `line` border, and a top edge with the name of the file and a copy button, `@apps/docs/src/components/code-block.component.tsx`.
 - `choice`, `choice-picked`: one option out of a set, side by side on a track with a 1px `line` border, `Segmented` in `@apps/docs/src/components/controls.component.tsx`.
-- **States:** under the pointer a `button-secondary` gets a `muted` border, a `row` gets `ink` words and `surface-hover`, a `link` a 2px line. A pressed button is 97% of its size, a header icon button 95%. Focus is a 2px ring of `focus`, 2px away; in a `choice` it sits inside the option, and on a drag handle it is a 2px ring of `ink`. A wrong `field` has a 1px `on-surface-error` border. In the sidebar the page you are on is a `row-selected`, at weight 500; in the header its words are `ink`.
+- `fold`: the tables behind a figure, closed until the reader opens them; `Fold` in `@apps/docs/src/components/prose.component.tsx`. A 1px `line` above and below, words at weight 500, and before them an arrow that points right, or down once it is open.
+- **States:** under the pointer a `button-secondary` gets a `muted` border, a `row` gets `ink` words and `surface-hover`, a `link` and a `fold` a 2px line. A pressed button is 97% of its size, a header icon button 95%. Focus is a 2px ring of `focus`, 2px away; in a `choice` it sits inside the option, and on a drag handle it is a 2px ring of `ink`. A wrong `field` has a 1px `on-surface-error` border. In the sidebar the page you are on is a `row-selected`, at weight 500; in the header its words are `ink`.
 - **Every view has one `button-primary`; all its other buttons are `button-secondary`.** [review]
   Why (inferred): with several equal buttons people stop to compare instead of acting.
   <!-- 2026-12-17: house rule one-main-action -->

@@ -24,7 +24,7 @@ export default function Figure({
     <figure className={cx("my-10", className)}>
       <div className="overflow-hidden rounded-xl border border-line bg-panel">
         <div className="flex min-h-13 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-2 sm:px-5">
-          <p className="text-sm font-semibold">{keepName(title)}</p>
+          <p className="text-sm font-semibold text-pretty">{keepName(title)}</p>
           {controls}
         </div>
         {children}
