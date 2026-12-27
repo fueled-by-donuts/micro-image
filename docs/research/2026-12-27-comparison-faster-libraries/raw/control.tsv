@@ -1,0 +1,39 @@
+Control: main's container measured as both main and pr, while a build ran on other cores
+
+A new source for every request
+synth.jpg -> 400w jpeg	main	10.7 ms	range 10.5-13.7	9032 B
+synth.jpg -> 400w jpeg	pr	11.5 ms	range 10.7-16.9	9032 B
+synth.jpg -> 400w jpeg	imgproxy	5.2 ms	range 5.0-6.0	9666 B
+synth.jpg -> 400w webp	main	14.3 ms	range 14.1-16.1	5774 B
+synth.jpg -> 400w webp	pr	14.5 ms	range 14.3-21.2	5774 B
+synth.jpg -> 400w webp	imgproxy	11.9 ms	range 11.8-16.2	5956 B
+synth.jpg -> 400w avif	main	20.2 ms	range 19.2-24.8	4145 B
+synth.jpg -> 400w avif	pr	23.0 ms	range 21.4-25.6	4145 B
+synth.jpg -> 400w avif	imgproxy	27.2 ms	range 26.5-34.0	4358 B
+synth.png -> 400w png	main	19.0 ms	range 18.5-21.6	178440 B
+synth.png -> 400w png	pr	20.8 ms	range 18.5-24.0	178440 B
+synth.png -> 400w png	imgproxy	19.9 ms	range 19.5-25.5	178632 B
+photo.jpg -> 1200w jpeg	main	202.8 ms	range 201.7-210.7	92711 B
+photo.jpg -> 1200w jpeg	pr	202.8 ms	range 202.5-252.5	92711 B
+photo.jpg -> 1200w jpeg	imgproxy	157.7 ms	range 156.8-159.5	114687 B
+photo.jpg -> 1200w webp	main	229.7 ms	range 228.7-242.0	76760 B
+photo.jpg -> 1200w webp	pr	229.3 ms	range 229.2-230.0	76760 B
+photo.jpg -> 1200w webp	imgproxy	221.5 ms	range 220.3-234.7	72910 B
+
+Peak resident memory after the first table
+main	693 MB
+pr	693 MB
+imgproxy	393 MB
+next	282 MB
+ipx	253 MB
+
+All 19 widths of one 5272px photo
+avif	main	161.1 ms	range 160.5-161.6	862216 B
+avif	pr	161.6 ms	range 160.5-172.6	862216 B
+avif	imgproxy	382.6 ms	range 380.0-385.8	856095 B
+webp	main	100.5 ms	range 100.0-142.1	1273374 B
+webp	pr	101.1 ms	range 99.5-142.1	1273374 B
+webp	imgproxy	212.1 ms	range 208.9-220.5	1256718 B
+jpeg	main	76.3 ms	range 76.3-76.3	1548064 B
+jpeg	pr	76.3 ms	range 75.3-76.3	1548064 B
+jpeg	imgproxy	160.0 ms	range 156.8-160.5	1965613 B
