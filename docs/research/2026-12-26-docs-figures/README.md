@@ -34,6 +34,14 @@ HTML that `<Image>` adds over a plain `<img>`, most of it the 19 URLs of the src
 | 1                  |  2,335 B |   284 B |
 | 12                 | 28,056 B | 1,126 B |
 
+The three files the comparison page lets a reader compare up close, the docs photo at 1200px. The score is SSIMULACRA2 against a lossless 1200px resize of the original. The page's tables come from [the run of 2026-12-24](../2026-12-24-comparison-rust-proxy/) on an amd64 machine, where next/image's AVIF is 389 B smaller:
+
+| File                                          |     Size | Score | Size on 2026-12-24 | Score on 2026-12-24 |
+| --------------------------------------------- | -------: | ----: | -----------------: | ------------------: |
+| micro-image, AVIF from the deployed proxy     | 51,755 B |  65.7 |           51,755 B |                65.7 |
+| next/image, AVIF, `quality={75}` (encodes 55) | 67,045 B |  66.9 |           66,656 B |                66.7 |
+| next/image, WebP, `quality={75}`              | 76,760 B |  64.9 |           76,760 B |                64.9 |
+
 ## Checked and not checked
 
 - A second run of the timeline two hours later kept the order and painted the photo at 592, 628 and 1056 ms (`raw/load-timeline.txt`).
@@ -41,6 +49,7 @@ HTML that `<Image>` adds over a plain `<img>`, most of it the 19 URLs of the src
 - The photo is served from the page's own server, already encoded. A proxy on its own domain adds a connection to all three rows. That was not measured.
 - The page's only JavaScript is React and the component, 60 KB gzip. A real app hydrates later, and only the last row waits for that. This is reasoning from the mechanism, not a measurement.
 - Chromium only. Safari and Firefox were not timed.
+- `quality-files.mjs` calls the optimizer inside Next.js 16.2.12 directly, and a second run gave the same bytes for all three files. The figure prints the scores as whole numbers, which are the same in both runs.
 
 ## Reproduce
 
@@ -49,11 +58,12 @@ npm run build
 node docs/research/2026-12-26-docs-figures/harness/photo-bytes.mjs
 node docs/research/2026-12-26-docs-figures/harness/load-timeline.mjs
 node docs/research/2026-12-26-docs-figures/harness/srcset-cost.mjs
+node docs/research/2026-12-26-docs-figures/harness/quality-files.mjs
 npm run format
 ```
 
-`CHROMIUM=<path>` picks the browser for the timeline. The first two write the JSON files that the docs figures read, in `apps/docs/src/figures/data/`.
+`CHROMIUM=<path>` picks the browser for the timeline. The first two write the JSON files that the docs figures read, in `apps/docs/src/figures/data/`. The last one writes the three images in `apps/docs/public/comparison/`; `quality/run.sh` in the 2026-12-24 folder holds the scoring.
 
 ## Feeds
 
-The figures on the docs home page, How It Works, Usage and The Proxy.
+The figures on the docs home page, How It Works, Usage, The Proxy and Comparison.
