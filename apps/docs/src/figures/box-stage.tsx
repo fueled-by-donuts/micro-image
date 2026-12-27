@@ -76,8 +76,7 @@ export default function BoxStage() {
               reached && "opacity-0"
             )}
           >
-            The stripes are to scale. They are what <SizesCode /> downloads for this photo and never
-            shows.
+            The striped area is what <SizesCode /> downloads and never shows, drawn to scale.
           </p>
           {/* as tall as the photo at its widest, so resizing it never moves the page */}
           <div ref={canvas} className="relative mb-7 max-w-[70rem]" style={{ aspectRatio: ratio }}>
@@ -169,8 +168,9 @@ export default function BoxStage() {
           <p className="max-w-[64ch] text-sm leading-relaxed text-muted">
             These are the {ladder.length} files the proxy can send for this photo, from{" "}
             {formatBytes(variantBytes(ladder[0], format))} to{" "}
-            {formatBytes(variantBytes(ladder.at(-1)!, format))}. A wider box downloads the next one
-            it needs. A narrower one keeps the file it has.
+            {formatBytes(variantBytes(ladder.at(-1)!, format))}. If you make the photo wider, the
+            browser downloads a wider file. If you make it narrower, the browser keeps the file it
+            has.
           </p>
           <LadderChart
             format={format}

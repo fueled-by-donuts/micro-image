@@ -52,7 +52,7 @@ describe("requests on their way through the proxy", () => {
     fireEvent.click(button("Start Over"));
 
     expect(counts()).toEqual([0, 0, 0, 0, 0]);
-    expect(message()).toBe("The proxy has just started, and holds nothing.");
+    expect(message()).toBe("The proxy has just started, and its cache is empty.");
     expect(button("Start Over").disabled).toBe(true);
   });
 });

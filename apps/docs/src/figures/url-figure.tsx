@@ -78,7 +78,7 @@ export default function UrlFigure() {
   return (
     <Figure
       title="Put a URL together"
-      caption="Each file comes from the live proxy, and is drawn at its own size. PNG keeps every pixel exactly, so a photo is much larger as a PNG."
+      caption="The files come from the live proxy. A photo is much larger as a PNG, because PNG compression is lossless."
     >
       <div
         data-code

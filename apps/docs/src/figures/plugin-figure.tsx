@@ -3,7 +3,7 @@ import Image from "@micro-image/image";
 import { Highlighted } from "../components/code-block.component";
 import { Button } from "../components/controls.component";
 import Figure from "../components/figure.component";
-import { Code } from "../components/prose.component";
+
 import Scroll from "../components/scroll.component";
 import { photo } from "./ladder";
 import { useImageLoad } from "./use-image-load";
@@ -40,13 +40,7 @@ export default function PluginFigure() {
   return (
     <Figure
       title="One element, before and after the build"
-      caption={
-        <>
-          The plugin reads the photo from your disk while it builds, and the page still gets the
-          photo from the proxy. The placeholder is for an eager image with no <Code>sizes</Code>,
-          which waits until micro-image has measured its box.
-        </>
-      }
+      caption={<>The plugin only reads the photo. Visitors still download it from the proxy.</>}
     >
       <div className="grid lg:grid-cols-2">
         <Listing title="What you write" code={written} />
@@ -58,16 +52,12 @@ export default function PluginFigure() {
       </div>
       <div className="grid border-t border-line lg:grid-cols-2">
         <div className="px-4 py-5 text-sm sm:px-5">
-          <p className="text-muted">What the import holds</p>
+          <p className="text-muted">What the import contains</p>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3">
             <Field name="src">the photo's URL on your site</Field>
-            <Field name="width">
-              {photo.width}, so no file wider than the photo is ever asked for
-            </Field>
-            <Field name="height">{photo.height}, so the box has the right shape</Field>
-            <Field name="placeholder">
-              the photo at 16 pixels wide, {placeholderBytes} bytes, inside the HTML
-            </Field>
+            <Field name="width">{photo.width}, the photo's real width</Field>
+            <Field name="height">{photo.height}, the photo's real height</Field>
+            <Field name="placeholder">a copy 16 pixels wide, {placeholderBytes} bytes</Field>
           </dl>
         </div>
         <div className="border-line max-lg:border-t lg:border-l">
