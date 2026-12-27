@@ -49,10 +49,7 @@ const Showcase: PageWithLayout = () => (
     </div>
 
     <H2 id="animation">Animated GIF</H2>
-    <P>
-      The proxy sends an animation on unchanged. Resizing it would keep only the first frame, so for
-      now a GIF costs what it always did.
-    </P>
+    <P>The proxy doesn't resize animated GIFs yet, so this one downloads at its original size.</P>
     <div className="max-w-sm">
       <Compare originalSrc={gif}>
         <Image src={gif} width={1} height={1} alt="A dog sniffing the camera" objectFit="contain" />
@@ -63,8 +60,8 @@ const Showcase: PageWithLayout = () => (
     {imgproxyUrl ? (
       <>
         <P>
-          The same component, on another server. <A href="/providers">ipx and imgproxy</A> has the
-          setup.
+          This image uses the same component with an imgproxy server. The setup is in{" "}
+          <A href="/providers">ipx and imgproxy</A>.
         </P>
         <div className="max-w-xl">
           <ImageCacheProvider provider="imgproxy" cacheProxyUrl={imgproxyUrl}>

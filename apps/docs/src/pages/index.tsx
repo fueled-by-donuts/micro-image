@@ -143,9 +143,9 @@ const Home: PageWithLayout = () => (
 
     <Section title="micro-image Writes the srcset for You">
       <Lead>
-        The HTML lists every file the browser could need, so the download starts without waiting for
-        JavaScript. micro-image keeps a box of the right shape free, and the text under it doesn't
-        move when the photo arrives.
+        The HTML lists every file the browser can pick from, so the download doesn't wait for
+        JavaScript. micro-image also reserves space for the photo, so the text below it doesn't
+        move.
       </Lead>
       <div className="mt-10 grid overflow-hidden rounded-xl border border-line bg-panel lg:grid-cols-[1fr_1.6fr] [&>*+*]:border-line max-lg:[&>*+*]:border-t lg:[&>*+*]:border-l">
         <Listing title="What you write" code={written} />
@@ -153,13 +153,13 @@ const Home: PageWithLayout = () => (
       </div>
       <div className="mt-6">
         <Text>
-          In Next.js and Astro, the build reads the photo from your project, so you don't write its
-          URL, its width or its height. In another React app, you write all three.
+          In Next.js and Astro, the build plugin fills in the photo's URL, width and height. In
+          other React apps, you write them yourself.
         </Text>
       </div>
       <p className="mt-3 flex flex-wrap gap-x-8 text-[0.9375rem]">
         <A alone href="/how-it-works">
-          See how the browser chooses
+          See how the browser picks a file
         </A>
         <A alone href="/build-plugin">
           See what the build adds
@@ -171,9 +171,9 @@ const Home: PageWithLayout = () => (
       <div className="grid gap-x-16 lg:grid-cols-[1fr_1.15fr]">
         <div>
           <Lead>
-            This is a 240 pixel thumbnail on a laptop with a 2× screen, cut from a photo 5272 pixels
-            wide. Most of the difference is width: with <Code>sizes="100vw"</Code>, a browser
-            downloads a file as wide as the window, whatever the box.
+            This is a 240px thumbnail on a laptop with a 2× screen. With <Code>sizes="100vw"</Code>,
+            next/image downloads a file as wide as the window. micro-image downloads one that fits
+            the thumbnail.
           </Lead>
           <p className="mt-3 text-[0.9375rem]">
             <A alone href="/comparison">
@@ -189,8 +189,8 @@ const Home: PageWithLayout = () => (
 
     <Section title="The Proxy Does Each Step Once">
       <Lead>
-        Large photos are slow to download and to decode. When several requests need the same step,
-        the proxy does it once for all of them, and keeps what comes out for the next request.
+        Large photos are slow to download and to decode. The proxy does each step once, shares it
+        between requests, and keeps the result for later ones.
       </Lead>
       <ProxyFigure />
     </Section>

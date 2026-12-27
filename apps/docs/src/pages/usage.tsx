@@ -6,7 +6,7 @@ import docsLayout, { type Sections } from "../layouts/docs";
 
 const sections = {
   src: "A File or a URL",
-  size: "Set the Width with Your Layout",
+  size: "Set the Width in CSS",
   first: "Load the First Photo Early",
   crop: "Crop or Fit",
   quality: "Change the Quality, the Format or the Blur",
@@ -26,15 +26,15 @@ const Usage: PageWithLayout = () => (
     <H2 id="src">{sections.src}</H2>
     <P>
       In Next.js and Astro, <Code>src</Code> can be the path to a photo in your project. The build
-      reads the photo, and fills in its URL and its shape:
+      plugin fills in its URL, width and height:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image src="./towers.jpg" alt="Sandstone towers" />`}
     </CodeBlock>
     <P>
-      A photo on another site needs its full URL. So does every photo in{" "}
-      <A href="/install#react">another React app</A>, which has no build plugin. The build can't
-      read those, so you write the shape too:
+      A photo on another site needs its full URL, a <Code>width</Code> and a <Code>height</Code>. So
+      does every photo in <A href="/install#react">another React app</A>, because it has no build
+      plugin:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image src="https://example.com/towers.jpg" alt="Sandstone towers" width={3} height={2} />`}
@@ -42,8 +42,8 @@ const Usage: PageWithLayout = () => (
 
     <H2 id="size">{sections.size}</H2>
     <P>
-      An image fills the element around it. To make it smaller, make that element smaller, in CSS,
-      the way you would for a paragraph. micro-image downloads a file for whatever width comes out.
+      An image is as wide as the element around it. To make the image smaller, set a width on that
+      element. micro-image downloads a file that fits:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<div style={{ maxWidth: 400 }}>
@@ -53,10 +53,10 @@ const Usage: PageWithLayout = () => (
 
     <H2 id="first">{sections.first}</H2>
     <P>
-      Images are lazy by default: the browser starts them once it has laid the page out, and leaves
-      the ones far below the screen for later. For the photo at the top of the page, set{" "}
-      <Code>loading="eager"</Code> and write <Code>sizes</Code>. The browser then asks for it while
-      it is still reading the HTML.
+      Images load lazily by default. The browser waits until it has laid out the page, and skips
+      images far below the screen until you scroll closer. For the photo at the top of the page, set{" "}
+      <Code>loading="eager"</Code> and <Code>sizes</Code>, so the browser requests it while it reads
+      the HTML:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image
@@ -67,36 +67,36 @@ const Usage: PageWithLayout = () => (
 />`}
     </CodeBlock>
     <P>
-      This <Code>sizes</Code> says the photo is 960 pixels wide on a window of at least 1024, and as
-      wide as the window below that. It has to match your CSS.{" "}
-      <A href="/how-it-works#html">How It Works</A> shows what each combination costs.
+      This <Code>sizes</Code> means 960 pixels wide when the window is 1024 pixels or wider, and the
+      full width of the window below that. It has to match your CSS.{" "}
+      <A href="/how-it-works#html">How It Works</A> compares the load times.
     </P>
     <P>
-      If you leave <Code>sizes</Code> out of an eager image, the React component measures the box in
-      JavaScript before it asks for a file. Astro sends no script that could measure it, so the
-      browser downloads a file as wide as the window.
+      Without <Code>sizes</Code>, an eager image loads later in React, because micro-image has to
+      measure it in JavaScript first. In Astro, micro-image has no JavaScript to measure it with, so
+      the browser downloads a file as wide as the window.
     </P>
 
     <H2 id="crop">{sections.crop}</H2>
     <P>
-      For a box of another shape than the photo's, set <Code>width</Code> and <Code>height</Code>.
-      This one is square:
+      To give an image different proportions from its photo, set <Code>width</Code> and{" "}
+      <Code>height</Code>. This one is square:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image src="./towers.jpg" alt="Sandstone towers" width={1} height={1} objectFit="cover" />`}
     </CodeBlock>
     <P>
-      <Code>objectFit</Code> decides how the photo fills it. <Code>cover</Code> fills the box and
-      crops the photo. <Code>contain</Code> shows all of it and leaves bands. The default,{" "}
-      <Code>none</Code>, draws the photo as wide as the box: one that is too tall is cropped, and
-      one that is too short leaves bands.
+      <Code>objectFit</Code> sets how the photo fits. <Code>cover</Code> fills the box and crops the
+      photo. <Code>contain</Code> shows the whole photo and can leave empty bands. The default,{" "}
+      <Code>none</Code>, makes the photo as wide as the box. It then crops a photo that is too tall,
+      and leaves bands around one that is too short.
     </P>
 
     <H2 id="quality">{sections.quality}</H2>
     <P>
-      <Code>generatorOptions</Code> goes to the proxy with every request. Leave out what you don't
-      need: without a quality the proxy uses 50 for AVIF and 75 for WebP and JPEG, and without a
-      format it picks one the browser can show.
+      <Code>generatorOptions</Code> sets the quality, the format and the blur, and all three are
+      optional. The default quality is 50 for AVIF and 75 for WebP and JPEG. By default, the proxy
+      sends AVIF or WebP to browsers that support them.
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image
@@ -106,7 +106,8 @@ const Usage: PageWithLayout = () => (
 />`}
     </CodeBlock>
     <P>
-      To change them for every image, set them where you name the proxy. An image's own options win:
+      To set them for every image, use <Code>defaultGeneratorOptions</Code>. An image's own options
+      override them:
     </P>
     <CodeBlock title="app.tsx" language="tsx">
       {`<ImageCacheProvider
@@ -128,28 +129,28 @@ const Usage: PageWithLayout = () => (
         [
           "`width`",
           "number",
-          "With `height`, the shape of the box. Required when `src` is a URL. It doesn't set the size.",
+          "With `height`, the proportions of the box. Required when `src` is a URL. It doesn't set the size on the page.",
         ],
-        ["`height`", "number", "The other half of the shape."],
+        ["`height`", "number", "See `width`."],
         [
           "`alt`",
           "string",
-          "What the photo shows, for people who can't see it. Empty by default, which marks it as decoration.",
+          "A description of the photo for people who can't see it. It is empty by default, which marks the photo as decorative.",
         ],
         [
           "`objectFit`",
           "`none`, `cover` or `contain`",
-          "How the photo fills a box of another shape. The default is `none`.",
+          "How the photo fits a box with other proportions. The default is `none`.",
         ],
         [
           "`loading`",
           "`lazy` or `eager`",
-          "`eager` is for a photo that is on screen when the page opens. The default is `lazy`.",
+          "Use `eager` for a photo that is visible when the page opens. The default is `lazy`.",
         ],
         [
           "`sizes`",
           "string",
-          "How wide the image is on the page. Write it for an eager image, and leave it out for a lazy one.",
+          "How wide the image is on the page. Set it on eager images, and leave it out on lazy ones.",
         ],
         [
           "`generatorOptions`",
@@ -159,10 +160,10 @@ const Usage: PageWithLayout = () => (
       ]}
     />
     <P>
-      <Code>ImageCacheProvider</Code> takes <Code>cacheProxyUrl</Code>,{" "}
-      <Code>defaultGeneratorOptions</Code>, and <Code>provider</Code>, which you need only for{" "}
-      <A href="/providers">ipx or imgproxy</A>. Astro has no provider: the three are options of{" "}
-      <Code>microImage()</Code> in <Code>astro.config.mjs</Code>.
+      <Code>ImageCacheProvider</Code> accepts <Code>cacheProxyUrl</Code>,{" "}
+      <Code>defaultGeneratorOptions</Code> and <Code>provider</Code>. You only need{" "}
+      <Code>provider</Code> for <A href="/providers">ipx or imgproxy</A>. In Astro, all three are
+      options of <Code>microImage()</Code> in <Code>astro.config.mjs</Code>.
     </P>
   </>
 );

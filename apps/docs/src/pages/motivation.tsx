@@ -7,11 +7,11 @@ import docsLayout, { type Sections } from "../layouts/docs";
 export const config: PageConfig = { unstable_runtimeJS: false };
 
 const sections = {
-  layout: "Your CSS Already Says How Wide It Is",
-  server: "A Server You Can Run Anywhere",
-  framework: "One Component, Not One Framework",
+  layout: "The Width Comes from the Page",
+  server: "You Host the Proxy",
+  framework: "It Works in Several Frameworks",
   who: "Who It Is For",
-  order: "What Comes First",
+  order: "Priorities",
 } satisfies Sections;
 
 const Motivation: PageWithLayout = () => (
@@ -26,52 +26,50 @@ const Motivation: PageWithLayout = () => (
 
     <H2 id="layout">{sections.layout}</H2>
     <P>
-      To pick a file, a browser needs the width of the image. HTML has a place to write it, the{" "}
-      <Code>sizes</Code> attribute, and the CSS has the same answer in another form. Two copies of
-      one fact drift apart, and a wrong <Code>sizes</Code> looks fine on screen while it downloads
-      several times too much.
+      A browser needs an image's width before it can pick a file. You can write that width in{" "}
+      <Code>sizes</Code>, but your CSS already sets it, so you have to keep the two in sync. When
+      they don't match, the page still looks right, but the download can be several times too large.
     </P>
     <P>
-      micro-image reads the width from the page. Browsers can now do that themselves for lazy
-      images, with <Code>sizes="auto"</Code>. micro-image uses it, writes the list of files that
-      goes with it, and measures the box itself where <Code>auto</Code> doesn't work.
+      micro-image gets the width from the page. For lazy images, it sets <Code>sizes="auto"</Code>,
+      and the browser uses the image's real width. For eager images without <Code>sizes</Code>, the
+      React component measures the box.
     </P>
 
     <H2 id="server">{sections.server}</H2>
     <P>
-      The files have to come from somewhere. micro-image's proxy is one container that works for any
-      site, on any host. You decide which images it serves and how long it keeps them. If you
-      already run <A href="/providers">ipx or imgproxy</A>, use that.
+      The proxy is one container that works for any site, on any host. You choose which sites it
+      takes images from and how much space it uses. If you already run{" "}
+      <A href="/providers">ipx or imgproxy</A>, you can use that instead.
     </P>
 
     <H2 id="framework">{sections.framework}</H2>
     <P>
-      The proxy answers plain URLs, so it doesn't care what wrote them. There are packages for{" "}
-      <A href="/install">Next.js, Astro and React</A>. They share one core, and each{" "}
-      <A href="/build-plugin">build plugin</A> only finds the images in its framework's files.
+      micro-image has packages for <A href="/install">Next.js, Astro and React</A>, and they share
+      the same core. The proxy works with any framework, because it only needs a URL.
     </P>
 
     <H2 id="who">{sections.who}</H2>
     <P>
-      First, its maintainer's own sites: a feature none of them needs has to wait. Then developers
-      who want to host their images themselves. A <A href="/roadmap#later">hosted proxy</A> may come
-      later, for those who don't.
+      micro-image is built first for its maintainer's own sites, and then for developers who want to
+      host their own images. A <A href="/roadmap#later">hosted proxy</A> may come later for everyone
+      else.
     </P>
 
     <H2 id="order">{sections.order}</H2>
-    <P>When two goals conflict, micro-image goes by this order:</P>
+    <P>When two goals conflict, the one higher on this list wins:</P>
     <List>
       <li>
-        <strong className="font-semibold">Trust.</strong> The code does what these pages say, and a
-        prop or a URL doesn't change without a note in the changelog.
+        <strong className="font-semibold">Trust.</strong> micro-image does what these pages say, and
+        every breaking change is in the changelog.
       </li>
       <li>
-        <strong className="font-semibold">Speed.</strong> How soon the photo is on the screen, from
-        the HTML to the proxy. <A href="/comparison">The comparison</A> has the measurements,
-        including the ones micro-image loses.
+        <strong className="font-semibold">Speed.</strong> The photo appears as early as possible.{" "}
+        <A href="/comparison">The comparison</A> includes the cases where micro-image is slower.
       </li>
       <li>
-        <strong className="font-semibold">Ease.</strong> One import and a <Code>src</Code>.
+        <strong className="font-semibold">Ease.</strong> An image only needs a <Code>src</Code> and
+        an <Code>alt</Code>.
       </li>
     </List>
   </>

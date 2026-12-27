@@ -20,42 +20,38 @@ const BuildPlugin: PageWithLayout = () => (
     <H2 id="gains">What It Adds</H2>
     <List>
       <li>
-        The photo's shape. You don't type <Code>width</Code> and <Code>height</Code>, and they can't
-        be wrong.
+        The photo's proportions, so you don't write <Code>width</Code> and <Code>height</Code>.
       </li>
+      <li>The photo's real width, so micro-image doesn't list files wider than the original.</li>
       <li>
-        The photo's real width. The component stops its list of files there, because a wider one
-        would hold no more detail.
-      </li>
-      <li>
-        A placeholder, 16 pixels wide and part of the HTML. In React, an eager image with no{" "}
-        <Code>sizes</Code> shows it while micro-image measures the box and the photo downloads.
+        A placeholder, 16 pixels wide and included in the HTML. In React, an eager image without{" "}
+        <Code>sizes</Code> shows it until the photo arrives.
       </li>
     </List>
 
-    <H2 id="leaves">What It Leaves Alone</H2>
+    <H2 id="leaves">What It Skips</H2>
     <P>
-      The plugin changes an <Code>{`<Image>`}</Code> only when it is certain the element is
-      micro-image's and the photo is a file in your project. Everything else stays as you wrote it:
+      The plugin only changes an <Code>{`<Image>`}</Code> from micro-image whose <Code>src</Code> is
+      the path to a photo in your project. It skips:
     </P>
     <List>
       <li>
-        a <Code>src</Code> that is a variable or a full URL;
+        A <Code>src</Code> that is a variable or a full URL.
       </li>
       <li>
-        an element with a spread, such as <Code>{`{...props}`}</Code>, which could hold another{" "}
-        <Code>src</Code>;
+        An element with a spread, such as <Code>{`{...props}`}</Code>, because the spread could
+        contain another <Code>src</Code>.
       </li>
-      <li>an SVG, which has no pixels to resize;</li>
+      <li>An SVG, because it has no pixels to resize.</li>
       <li>
-        an <Code>Image</Code> from another package, or a component of yours with that name.
+        An <Code>Image</Code> from another package or from your own code.
       </li>
     </List>
 
     <P>
-      A full URL needs its <Code>width</Code> and <Code>height</Code>. For a file whose path you
-      can't write in the element, import it with <Code>?micro</Code> and pass it as{" "}
-      <Code>_micro</Code>. The plugin still reads it:
+      For a photo with a full URL, set <Code>width</Code> and <Code>height</Code>. If you can't
+      write a photo's path in <Code>src</Code>, import the photo with <Code>?micro</Code> and pass
+      it as <Code>_micro</Code>:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`import towers from "./towers.jpg?micro";
@@ -63,15 +59,11 @@ const BuildPlugin: PageWithLayout = () => (
 export const Hero = () => <Image _micro={towers} alt="Sandstone towers" />;`}
     </CodeBlock>
     <P>
-      If a relative path reaches the component anyway, it stops with an error that says what to
-      check.
+      If the plugin misses a relative path, micro-image throws an error that says what to check.
     </P>
 
     <H2 id="address">Where the Proxy Finds Your Photos</H2>
-    <P>
-      The proxy downloads each photo from your site, so the plugin writes your site's address into
-      the photo's URL. It gets the address from these settings:
-    </P>
+    <P>The proxy downloads photos from your site, so the plugin needs your site's address:</P>
     <Table
       wrap
       head={["Setting", "Framework", "What it does"]}
@@ -79,26 +71,25 @@ export const Hero = () => <Image _micro={towers} alt="Sandstone towers" />;`}
         [
           "`origin`",
           "Next.js",
-          "Your site's address. A build needs it. If you set `assetPrefix`, the plugin uses that instead.",
+          "Your site's address, required to build. If you set `assetPrefix`, the plugin uses that instead.",
         ],
-        ["`site`", "Astro", "The same address, in Astro's own setting."],
+        ["`site`", "Astro", "Your site's address. This is Astro's own setting."],
         [
           "`devOrigin`",
           "Both",
-          "The address of your dev server, as the proxy reaches it. The default is `http://localhost` and the server's port.",
+          "The address where the proxy reaches your dev server. The default is `http://localhost` with the server's port.",
         ],
       ]}
     />
     <P>
-      A proxy in Docker can't reach <Code>localhost</Code>, so it needs <Code>devOrigin</Code>.{" "}
+      A proxy in Docker can't reach <Code>localhost</Code>, so set <Code>devOrigin</Code>.{" "}
       <A href="/install#local">Installation</A> has the settings for each framework.
     </P>
 
     <H2 id="vite">React with Vite</H2>
     <P>
-      The plugin also works for React with Vite. That package isn't on npm yet.{" "}
-      <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> shows how to set it
-      up.
+      The plugin also works in React apps built with Vite, but that package isn't on npm yet.{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> shows the setup.
     </P>
   </>
 );

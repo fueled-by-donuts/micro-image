@@ -7,7 +7,7 @@ import { repositoryUrl } from "../layouts/nav";
 
 const sections = {
   parameters: "Parameters",
-  answer: "What It Answers",
+  answer: "Response",
   settings: "Settings",
   production: "Before You Put It Online",
 } satisfies Sections;
@@ -31,24 +31,24 @@ const Proxy: PageWithLayout = () => (
         [
           "`width`",
           "1 to 4096",
-          "The width of the answer in pixels. The height follows. An image is never made larger than its original.",
+          "The width of the result in pixels. The height keeps the proportions. The proxy never enlarges an image.",
         ],
         [
           "`quality`",
           "1 to 100",
-          "50 for AVIF and 75 for WebP and JPEG when it isn't set. PNG and GIF ignore it.",
+          "The default is 50 for AVIF and 75 for WebP and JPEG. It has no effect on PNG and GIF.",
         ],
         [
           "`format`",
           "`avif`, `webp`, `jpeg`, `png`, `gif` or `original`",
-          "Always answers in that format. When it isn't set, the proxy goes by the browser's `Accept` header.",
+          "The format of the result. By default, the proxy picks one from the browser's `Accept` header.",
         ],
         ["`blur`", "1 to 50", "The radius of a blur."],
       ]}
     />
     <P>
-      A width, quality or blur over its limit is brought down to it. A format that isn't on the list
-      gets a 400 that names the ones that are.
+      The proxy lowers a width, quality or blur that is over its limit. For an unknown format, it
+      returns a 400 error that lists the supported ones.
     </P>
 
     <H2 id="answer">{sections.answer}</H2>
@@ -63,18 +63,18 @@ Vary: Accept
 Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable`}
     </CodeBlock>
     <P>
-      <Code>Cache-Control</Code> lets browsers and CDNs keep the file for 30 days. If you replace a
-      photo, give the new one another URL. <Code>Vary: Accept</Code> says that the answer depends on
-      the browser, so a CDN in front of the proxy needs <Code>Accept</Code> in its cache key.
+      Browsers and CDNs can keep a file for 30 days. If you replace a photo, give the new one a
+      different URL. The format depends on the browser, so a CDN in front of the proxy has to
+      include the <Code>Accept</Code> header in its cache key.
     </P>
     <P>
-      The proxy resizes JPEG, PNG, WebP and still GIF. It sends an animated image on as it is,
-      because resizing one would keep only its first frame. Anything else, SVG included, also goes
-      through unchanged.
+      The proxy resizes JPEG, PNG, WebP and still GIF images. It sends animated images unchanged,
+      because it would only keep their first frame. It also sends every other format unchanged,
+      including SVG.
     </P>
 
     <H2 id="settings">{sections.settings}</H2>
-    <P>Each one is an environment variable, and the proxy starts without any of them.</P>
+    <P>All settings are environment variables, and all are optional.</P>
     <Table
       wrap
       head={["Name", "Default", "What it does"]}
@@ -82,63 +82,64 @@ Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-erro
         [
           "`ALLOWED_IMAGE_ORIGINS`",
           "every\u00a0site",
-          "The sites it takes images from, separated by commas. Set it on any proxy that is on the internet.",
+          "The sites the proxy can download images from, separated by commas. Set it if your proxy is on the internet.",
         ],
         [
           "`TRUSTED_ORIGINS`",
           "none",
-          "Sites it may reach on a private address, such as your own machine.",
+          "The sites the proxy can reach on a private address, such as your dev server.",
         ],
         [
           "`CACHE_DIR`",
           "off",
-          "The folder for finished files. In the container, use `/cache` and mount a volume on it.",
+          "The folder for resized images. In the container, use `/cache` and mount a volume there.",
         ],
         [
           "`CACHE_DISK_MAX_BYTES`",
           "1 GB",
-          "How much it keeps there. A file also goes after 30 days.",
+          "The most disk space to use in that folder. Files are also dropped after 30 days.",
         ],
-        ["`CACHE_MAX_BYTES`", "256 MB", "Memory for finished files."],
-        ["`SOURCE_CACHE_MAX_BYTES`", "64 MB", "Memory for originals."],
+        ["`CACHE_MAX_BYTES`", "256 MB", "Memory for resized images."],
+        ["`SOURCE_CACHE_MAX_BYTES`", "64 MB", "Memory for original images."],
         [
           "`DECODED_CACHE_MAX_BYTES`",
           "64 MB",
-          "Memory for decoded photos, which the other widths are cut from. `0` turns it off.",
+          "Memory for decoded images, which the proxy reuses to make other widths. `0` turns it off.",
         ],
-        ["`UPSTREAM_MAX_BYTES`", "32 MB", "The largest original it will download."],
-        ["`UPSTREAM_TIMEOUT_MS`", "10000", "How long it waits for an original, in milliseconds."],
+        ["`UPSTREAM_MAX_BYTES`", "32 MB", "The largest original the proxy downloads."],
+        [
+          "`UPSTREAM_TIMEOUT_MS`",
+          "10000",
+          "How long the proxy waits for an original, in milliseconds.",
+        ],
         [
           "`VIPS_CONCURRENCY`",
           "1",
-          "Threads for one image. Raise it on a quiet machine with several cores to answer the first request for a file sooner.",
+          "Threads per image. If your server has spare cores, a higher number returns new images sooner.",
         ],
-        ["`PORT`", "4000", "The port it listens on."],
+        ["`PORT`", "4000", "The port the proxy listens on."],
       ]}
     />
 
     <H2 id="production">{sections.production}</H2>
     <List>
       <li>
-        Set <Code>ALLOWED_IMAGE_ORIGINS</Code>. Otherwise your server resizes images for anyone who
-        asks.
+        Set <Code>ALLOWED_IMAGE_ORIGINS</Code>. Without it, anyone can use your proxy to resize
+        images.
       </li>
       <li>
-        Give the container about 800 MB of memory, or lower the three memory settings. With their
-        defaults and four images at once, it peaked at 670 to 775 MB.
+        Give the container about 800 MB of memory, or lower the three memory settings. With the
+        defaults and four images at once, the proxy used up to 775 MB.
       </li>
       <li>
-        Use <Code>GET /</Code> as the health check. It answers 200 once the proxy is ready.
+        Use <Code>GET /</Code> as the health check. It returns 200 when the proxy is ready.
       </li>
-      <li>
-        Put a CDN in front if your visitors are far from the server. The proxy resizes and keeps
-        images, and it answers from wherever you run it.
-      </li>
+      <li>Put a CDN in front of the proxy if your visitors are far from your server.</li>
     </List>
     <P>
-      <A href="/how-it-works#proxy">How It Works</A> shows what the proxy keeps between requests.
-      The code is in <A href={`${repositoryUrl}/tree/main/apps/cache-rust`}>apps/cache-rust</A>,
-      with the measurements behind these defaults.
+      <A href="/how-it-works#proxy">How It Works</A> shows what the proxy caches. The source code
+      and its benchmarks are in{" "}
+      <A href={`${repositoryUrl}/tree/main/apps/cache-rust`}>apps/cache-rust</A>.
     </P>
   </>
 );
