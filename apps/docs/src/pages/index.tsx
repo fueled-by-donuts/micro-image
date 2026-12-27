@@ -115,7 +115,7 @@ const Text = ({ children }: React.PropsWithChildren) => (
 const laptop = screens.find(({ name }) => name === "Laptop")!;
 const thumbnail = [
   { strategy: "micro-image", name: "micro-image" },
-  { strategy: "Hand-written sizes", name: "An img with sizes written by hand" },
+  { strategy: "Plain img with sizes", name: "A plain img with sizes" },
   { strategy: "next/image, AVIF", name: `next/image as AVIF, sizes="100vw"` },
   { strategy: "next/image, WebP", name: `next/image as WebP, sizes="100vw"` },
 ].map(({ strategy, name }) => ({

@@ -30,7 +30,7 @@ describe("the page loaded seven ways", () => {
 
     slide(handle, 300);
     expect(strip("micro-image")).toBe("300 ms");
-    expect(strip("micro-image, sizes written")).toBe("246 ms, photo");
+    expect(strip("micro-image with sizes")).toBe("246 ms, photo");
     expect(strip("next/image, WebP")).toBe("300 ms");
   });
 

@@ -21,9 +21,9 @@ const rivals: ReadonlyArray<{ value: Strategy; label: string; downloads: string 
     downloads: `next/image downloads as AVIF, with sizes="100vw"`,
   },
   {
-    value: "Hand-written sizes",
-    label: "Hand-written sizes",
-    downloads: "a plain img downloads with hand-written sizes",
+    value: "Plain img with sizes",
+    label: "Plain img with sizes",
+    downloads: "a plain img downloads when you write its sizes for each layout",
   },
   { value: "@unpic/react", label: "@unpic/react", downloads: "@unpic/react downloads" },
 ];
@@ -54,7 +54,7 @@ export default function ContactSheetFigure() {
       caption="Kilobytes downloaded for the first, eager image, from the same source photo everywhere. A print's area is its bytes, and all twelve sheets are at one scale. On the laptop at full width, part of micro-image's saving is a smaller image: 1900px wide, where the screen can show 2560px."
     >
       <div className="border-b border-line px-4 py-3 text-sm text-pretty text-muted sm:px-5">
-        <Steady longest={<Key downloads={rivals[1].downloads} />}>
+        <Steady longest={<Key downloads={rivals[2].downloads} />}>
           <Key downloads={rival.downloads} />
         </Steady>
       </div>

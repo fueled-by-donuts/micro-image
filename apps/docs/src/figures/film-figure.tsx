@@ -28,7 +28,7 @@ export default function FilmFigure() {
           Load the Page
         </Button>
       }
-      caption="Each frame is a tenth of a second, and a strip ends when the photo has downloaded. The button plays it five times slower. Measured in Chromium, at 10 Mbps with 40 ms of latency."
+      caption={`Each frame is a tenth of a second, and a strip ends when the photo has downloaded. "With sizes" means the page's author wrote how wide the photo is in each layout. The button plays it five times slower. Measured in Chromium, at 10 Mbps with 40 ms of latency.`}
     >
       <div className="flex flex-wrap gap-x-6 gap-y-3 border-b border-line px-4 py-3 sm:px-5">
         <Segmented
