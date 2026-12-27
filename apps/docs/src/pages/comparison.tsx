@@ -1,17 +1,11 @@
 import type { PageWithLayout } from "./_app";
-import {
-  Contents,
-  Fold,
-  H2,
-  List,
-  P,
-  PageHeader,
-  Table,
-  TableTitle,
-} from "../components/prose.component";
+import { Fold, H2, List, P, PageHeader, Table, TableTitle } from "../components/prose.component";
 import { layouts, screens, strategies, type Screen } from "../figures/benchmark";
 import ContactSheetFigure from "../figures/contact-sheet-figure";
+import DownloadFigure from "../figures/download-figure";
 import FilmFigure from "../figures/film-figure";
+import ScorecardFigure from "../figures/scorecard-figure";
+import TrafficFigure from "../figures/traffic-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
 
 const sections = {
@@ -45,27 +39,21 @@ const Comparison: PageWithLayout = () => (
   <>
     <PageHeader title="Comparison">
       <p>
-        micro-image downloaded fewer bytes than next/image in every test on this page. On a laptop,
-        micro-image fetched 15 KB for a 240px thumbnail where next/image fetched 665 KB, because
-        micro-image picks a file about as wide as the image and next/image, with
-        sizes=&quot;100vw&quot;, picks one as wide as the screen. On the server, micro-image&apos;s
-        proxy makes a whole srcset of one photo with less than half of imgproxy&apos;s CPU.
-        micro-image pays for that in three places. Without a written sizes, its first image starts
-        only after JavaScript runs, which puts it 49–87 ms behind next/image on a phone. Its files
-        score lower than next/image&apos;s AVIF in 40 of 46 quality tests, because it encodes at a
-        lower quality setting. Its proxy uses 1.5× the memory of imgproxy, and more CPU for a single
-        JPEG or WebP.
+        micro-image downloads fewer bytes than next/image on every screen and in every layout tested
+        here. For a 240px thumbnail on a laptop, micro-image downloads 15 KB and next/image
+        downloads 665 KB.
       </p>
       <p>
-        These results come from one 5272px photo in four layouts on three screens, plus 10 images
-        for the quality tests. They were measured on main at commit e09a91a on 2026-12-24, with the
-        Rust proxy in the container that ships it. The 0.0.5 release on npm has the same component
-        code, and 0.0.6 renders the same HTML. The runs pass src, width and height by hand; the
-        build plugin was not measured.
+        micro-image is slower than next/image on phones, and at full width on desktop, when the page
+        doesn&apos;t set sizes. It also compresses harder, so it scores lower than next/image&apos;s
+        AVIF in 40 of 46 quality tests. Its proxy uses 1.5× the memory of imgproxy.
       </p>
     </PageHeader>
     <ContactSheetFigure />
-    <Contents sections={sections} />
+    <FilmFigure />
+    <DownloadFigure />
+    <TrafficFigure />
+    <ScorecardFigure />
 
     <H2 id="bytes">{sections.bytes}</H2>
     <P>
@@ -207,7 +195,6 @@ const Comparison: PageWithLayout = () => (
 
     <H2 id="time">{sections.time}</H2>
     <P>Milliseconds from the document request until the eager image finished downloading.</P>
-    <FilmFigure />
     <Fold title="See All 84 Times as Tables">
       {screens.map((screen) => (
         <ScreenTable key={screen.name} screen={screen} measure="ms" />
@@ -322,8 +309,9 @@ const Comparison: PageWithLayout = () => (
     <List>
       <li>
         Machine: one Intel i9-13900KS running Docker on WSL2 (Linux 6.18), Node 24.24.0, on
-        2026-12-24. The code is main at commit e09a91a. micro-image&apos;s proxy is the container
-        built from apps/cache-rust/Dockerfile.
+        2026-12-24. The code is main at commit e09a91a. The component is the same in 0.0.5, and
+        0.0.6 renders the same HTML. micro-image&apos;s proxy is the container built from
+        apps/cache-rust/Dockerfile.
       </li>
       <li>
         Browser numbers: Chromium 141 (Playwright 1.56.1), in a container pinned to 16 hardware
@@ -383,6 +371,7 @@ Comparison.getLayout = docsLayout({
   title: "Comparison",
   description:
     "What micro-image downloads, how long it takes and what its proxy costs, measured against next/image, @unpic/react, imgproxy and a plain img.",
+  sections: { javascript: "JavaScript", cpu: "Proxy CPU", method: sections.method },
   wide: true,
 });
 

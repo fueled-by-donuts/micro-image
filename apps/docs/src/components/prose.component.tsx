@@ -126,27 +126,6 @@ export function A({ href, alone, children }: Props & { href: string; alone?: boo
   );
 }
 
-/** The sections of a long page, for a layout with no room for them at the side. */
-export function Contents({ sections }: { sections: Readonly<Record<string, string>> }) {
-  return (
-    <nav aria-label="On this page" className="my-10 border-y border-line py-5">
-      <p className="mb-1 text-sm font-semibold">On This Page</p>
-      <ul className="grid gap-x-10 sm:grid-cols-2">
-        {Object.entries(sections).map(([id, title]) => (
-          <li key={id}>
-            <a
-              href={`#${id}`}
-              className="block py-2.5 text-[0.9375rem] leading-snug text-muted transition-colors duration-150 hover:text-ink"
-            >
-              {keepName(title)}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 /** Names the table under it. */
 export const TableTitle = ({ children }: Props) => (
   <p className="mt-8 -mb-3 text-[0.9375rem] font-semibold text-pretty">{keepName(children)}</p>

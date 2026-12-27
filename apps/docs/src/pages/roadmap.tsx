@@ -20,44 +20,42 @@ const Roadmap: PageWithLayout = () => (
   <>
     <PageHeader title="Roadmap">
       <p>
-        micro-image is at version {process.env.MICRO_IMAGE_VERSION}. Until 1.0, a release can change
-        a prop or a URL, and{" "}
+        micro-image is at version {process.env.MICRO_IMAGE_VERSION}. Breaking changes can still
+        happen before 1.0, and they are listed in{" "}
         <A href={`${repositoryUrl}/blob/main/packages/micro-image-image/CHANGELOG.md`}>
           the changelog
-        </A>{" "}
-        says so when one does.
+        </A>
+        .
       </p>
     </PageHeader>
 
     <H2 id="today">{sections.today}</H2>
     <List>
       <li>
-        Packages for Next.js, Astro and React, <A href="/install">on npm</A>. The first two come
-        with <A href="/build-plugin">the build plugin</A>.
+        <A href="/install">Packages for Next.js, Astro and React</A>. The Next.js and Astro packages
+        include <A href="/build-plugin">the build plugin</A>.
       </li>
-      <li>The proxy, in one container, with AVIF and WebP and a cache in memory and on disk.</li>
+      <li>A proxy container that serves AVIF and WebP, with a memory cache and a disk cache.</li>
       <li>
-        <A href="/providers">ipx and imgproxy</A>, in place of the proxy.
+        Support for <A href="/providers">ipx and imgproxy</A> instead of the proxy.
       </li>
     </List>
 
     <H2 id="next">{sections.next}</H2>
     <List>
       <li>
-        A package for React with Vite, with the build plugin in it.{" "}
-        <A href={`${repositoryUrl}/tree/main/examples/react`}>It works in the repository</A>.
+        A package for React with Vite, including the build plugin.{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
       </li>
-      <li>Packages for Vue and Svelte, one at a time.</li>
+      <li>Packages for Vue and Svelte.</li>
       <li>
-        <A href={issue(57)}>Animated GIFs as animated WebP</A>, resized like any other image.
-      </li>
-      <li>
-        <A href={issue(56)}>Smaller PNGs</A>. The proxy keeps every pixel of a PNG today, and most
-        of them could be much smaller.
+        <A href={issue(57)}>Animated GIFs</A> resized and converted to animated WebP.
       </li>
       <li>
-        <A href={issue(58)}>More kinds of originals</A>. An AVIF or TIFF original goes through
-        unchanged for now.
+        <A href={issue(56)}>Smaller PNGs</A>. The proxy only compresses them losslessly today.
+      </li>
+      <li>
+        <A href={issue(58)}>AVIF and TIFF originals</A>. The proxy doesn't resize them today.
       </li>
     </List>
 
@@ -65,21 +63,17 @@ const Roadmap: PageWithLayout = () => (
     <List>
       <li>Packages for Solid and Preact.</li>
       <li>
-        A dynamic image, whose URL you only have at runtime, with no <Code>width</Code> or{" "}
-        <Code>height</Code> to pass. The proxy would answer with its shape.
+        Images whose URL is only known at runtime, without setting <Code>width</Code> and{" "}
+        <Code>height</Code>.
       </li>
-      <li>
-        A hosted proxy, for people who don't want to run one. It will be the same proxy, and
-        everything it can do will also work on yours.
-      </li>
+      <li>A hosted proxy, with the same features as the one you run yourself.</li>
     </List>
 
     <H2 id="never">{sections.never}</H2>
     <List>
-      <li>A CDN. Put the one you like in front of the proxy.</li>
+      <li>A CDN. You can put any CDN in front of the proxy.</li>
       <li>
-        The layout modes of next/image, such as <Code>fill</Code>. Your CSS sets the size, and
-        micro-image follows it.
+        The layout modes of next/image, such as <Code>fill</Code>. Set the size in CSS instead.
       </li>
     </List>
     <P>

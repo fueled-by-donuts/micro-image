@@ -2,10 +2,9 @@ import cx from "classnames";
 import type { ReactElement } from "react";
 import { keepName } from "../components/prose.component";
 import { nav } from "./nav";
-import SiteLayout, { NavList, useIsCurrent, type PageMeta } from "./site";
+import SiteLayout, { NavList, useIsCurrent, type PageMeta, type Sections } from "./site";
 
-/** Section titles by the id their heading carries. */
-export type Sections = Readonly<Record<string, string>>;
+export type { Sections };
 
 /** The page script marks the section in view. These pages ship no React to do it. */
 function OnThisPage({ sections }: { sections: Sections }) {
@@ -63,8 +62,8 @@ function PreviousAndNext() {
 }
 
 /**
- * The layout of a docs page, for its `getLayout`. `sections` fills "On This Page",
- * and `wide` gives that column to the page's figures instead.
+ * The layout of a docs page, for its `getLayout`. `sections` fills "On This Page".
+ * `wide` gives that column to the page's figures, and the sections go in the sidebar.
  */
 export default function docsLayout({
   sections,
@@ -73,12 +72,16 @@ export default function docsLayout({
 }: PageMeta & { sections?: Sections; wide?: boolean }) {
   return function getLayout(page: ReactElement) {
     return (
-      <SiteLayout {...meta} title={`${meta.title} · micro-image`}>
+      <SiteLayout
+        {...meta}
+        title={`${meta.title} · micro-image`}
+        sections={wide ? sections : undefined}
+      >
         <div className="mx-auto flex w-full max-w-[88rem] px-5 sm:px-8">
           {/* wider than its text at both sides: a row's fill, and the focus ring around it */}
           <div className="sticky top-14 -ml-4 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-line py-10 pr-6 pl-4 lg:block">
             <nav aria-label="All pages">
-              <NavList />
+              <NavList sections={wide ? sections : undefined} follow />
             </nav>
           </div>
           <main id="content" className="min-w-0 grow py-10 lg:pl-12 xl:py-14 xl:pl-16">

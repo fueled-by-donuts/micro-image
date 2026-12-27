@@ -133,9 +133,8 @@ const Home: PageWithLayout = () => (
         </h1>
         <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-pretty text-muted">
           micro-image is an image component for Next.js, Astro and React (
-          <A href="/roadmap#next">more coming soon</A>), and a proxy you host. The component asks
-          for a file about as wide as the box it renders into. The proxy cuts that file from your
-          original, and sends AVIF or WebP when the browser accepts it.
+          <A href="/roadmap#next">more coming soon</A>), with a proxy you host. It downloads each
+          image at the width it takes up on the page, as AVIF or WebP.
         </p>
       </div>
       <Commands />
@@ -199,15 +198,13 @@ const Home: PageWithLayout = () => (
     <Section title="Before You Use It">
       <div className="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
         <Text>
-          micro-image is at version {process.env.MICRO_IMAGE_VERSION}, and a release can still
-          change a prop or a URL. It needs Next.js 16.2, Astro 7 or React 19. A React app built with
-          Vite has <A href="/roadmap">no build plugin on npm yet</A>.
+          micro-image is at version {process.env.MICRO_IMAGE_VERSION}, so breaking changes can still
+          happen. It needs Next.js 16.2, Astro 7 or React 19. The build plugin for React with Vite{" "}
+          <A href="/roadmap#next">isn't on npm yet</A>.
         </Text>
         <Text>
-          An animated GIF goes through at its full size. The first photo on a page needs its{" "}
-          <Code>sizes</Code> written to load as early as it can. <A href="/roadmap">The roadmap</A>{" "}
-          says what comes next, and <A href="/comparison">the comparison</A> says where micro-image
-          is slower.
+          micro-image doesn't resize animated GIFs yet. Set <Code>sizes</Code> on the first photo of
+          a page, or it <A href="/comparison">loads later than with next/image</A> on a phone.
         </Text>
       </div>
     </Section>

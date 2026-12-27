@@ -21,11 +21,9 @@ const Install: PageWithLayout = () => (
   <>
     <PageHeader title="Installation">
       <p>
-        micro-image needs a proxy your visitors can reach, and a package in your app. The proxy is
-        one container, with no database behind it. There is a package for{" "}
-        <A href="#next">Next.js</A>, one for <A href="#astro">Astro</A> and one for{" "}
-        <A href="#react">any other React app</A>. Vue and Svelte{" "}
-        <A href="/roadmap#next">come next</A>.
+        micro-image has two parts: a proxy you run in a container, and a package for your app. There
+        are packages for <A href="#next">Next.js</A>, <A href="#astro">Astro</A> and{" "}
+        <A href="#react">other React apps</A>. Vue and Svelte <A href="/roadmap#next">are next</A>.
       </p>
     </PageHeader>
 

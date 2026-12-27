@@ -1,5 +1,5 @@
 import type { PageWithLayout } from "./_app";
-import { A, Code, Contents, H2, P, PageHeader } from "../components/prose.component";
+import { A, Code, H2, P, PageHeader } from "../components/prose.component";
 import AcceptFigure from "../figures/accept-figure";
 import ProxyFigure from "../figures/proxy-figure";
 import RulerFigure from "../figures/ruler-figure";
@@ -22,11 +22,10 @@ const HowItWorks: PageWithLayout = () => (
   <>
     <PageHeader title="How It Works">
       <p>
-        micro-image is a component and a proxy. The component tells the browser how wide each image
-        is on the page. The proxy makes a file for that width, in a format the browser can show.
+        The micro-image component tells the browser how wide each image is on the page. The
+        micro-image proxy resizes the original to that width and converts it to AVIF or WebP.
       </p>
     </PageHeader>
-    <Contents sections={sections} />
 
     <H2 id="box">{sections.box}</H2>
     <P>
@@ -120,6 +119,7 @@ HowItWorks.getLayout = docsLayout({
   title: "How It Works",
   description:
     "How micro-image picks a file for the box an image sits in, and how the proxy makes it: seven figures you can drag, play and resize.",
+  sections,
   wide: true,
 });
 

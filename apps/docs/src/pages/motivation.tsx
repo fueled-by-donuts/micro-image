@@ -18,9 +18,9 @@ const Motivation: PageWithLayout = () => (
   <>
     <PageHeader title="Motivation">
       <p>
-        An image on a page should cost what its box can show. Getting there by hand takes a list of
-        files, a description of the layout and a server that makes the files. micro-image does the
-        three from one element.
+        To serve an image at the right size, you need a <Code>srcset</Code>, a <Code>sizes</Code>{" "}
+        that matches your CSS, and a server that resizes. micro-image gives you all three from one{" "}
+        <Code>{"<Image>"}</Code>.
       </p>
     </PageHeader>
 

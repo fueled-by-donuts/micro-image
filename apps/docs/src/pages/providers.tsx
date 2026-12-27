@@ -17,9 +17,8 @@ const Providers: PageWithLayout = () => (
   <>
     <PageHeader title="ipx and imgproxy">
       <p>
-        If you already run ipx or imgproxy, micro-image can use it in place of its own proxy. The
-        component stays the same. Name the server in <Code>provider</Code>, and micro-image writes
-        its URLs. In Astro, <Code>provider</Code> is an option of <Code>microImage()</Code>.
+        micro-image also works with an ipx or imgproxy server. Set <Code>provider</Code> to the one
+        you run. In Astro, <Code>provider</Code> is an option of <Code>microImage()</Code>.
       </p>
     </PageHeader>
 

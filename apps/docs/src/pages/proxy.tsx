@@ -1,6 +1,6 @@
 import type { PageWithLayout } from "./_app";
 import CodeBlock from "../components/code-block.component";
-import { A, Code, Contents, H2, List, P, PageHeader, Table } from "../components/prose.component";
+import { A, Code, H2, List, P, PageHeader, Table } from "../components/prose.component";
 import UrlFigure from "../figures/url-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
 import { repositoryUrl } from "../layouts/nav";
@@ -16,13 +16,11 @@ const Proxy: PageWithLayout = () => (
   <>
     <PageHeader title="The Proxy">
       <p>
-        The proxy is a web server with one job. Give it the URL of an image and a width, and it
-        answers with that image at that width. The component writes these URLs for you, and anything
-        else that can load an image can use them too.
+        The micro-image proxy resizes images by URL. Give it an image's URL and a width, and it
+        returns the resized image. The micro-image component writes these URLs for you.
       </p>
     </PageHeader>
     <UrlFigure />
-    <Contents sections={sections} />
 
     <H2 id="parameters">{sections.parameters}</H2>
     <Table
@@ -149,6 +147,7 @@ Proxy.getLayout = docsLayout({
   title: "The Proxy",
   description:
     "The URL, answers and settings of micro-image's image proxy, with a live URL to change.",
+  sections,
   wide: true,
 });
 
