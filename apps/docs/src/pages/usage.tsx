@@ -1,6 +1,6 @@
 import type { PageWithLayout } from "./_app";
 import CodeBlock from "../components/code-block.component";
-import { A, Code, Contents, H2, P, PageHeader, Table } from "../components/prose.component";
+import { A, Code, H2, P, PageHeader, Table } from "../components/prose.component";
 import PropsFigure from "../figures/props-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
 
@@ -17,12 +17,11 @@ const Usage: PageWithLayout = () => (
   <>
     <PageHeader title="Usage">
       <p>
-        An image needs a <Code>src</Code> and an <Code>alt</Code>. The other props are the same in
-        Next.js, Astro and React, and you can try them here.
+        Every image needs a <Code>src</Code> and an <Code>alt</Code>. The other props are optional,
+        and are the same in Next.js, Astro and React.
       </p>
     </PageHeader>
     <PropsFigure />
-    <Contents sections={sections} />
 
     <H2 id="src">{sections.src}</H2>
     <P>
@@ -172,6 +171,7 @@ Usage.getLayout = docsLayout({
   title: "Usage",
   description:
     "Every prop of micro-image's image component, with a live example to change them on.",
+  sections,
   wide: true,
 });
 

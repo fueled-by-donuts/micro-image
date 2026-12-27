@@ -9,9 +9,10 @@ const BuildPlugin: PageWithLayout = () => (
   <>
     <PageHeader title="Build Plugin">
       <p>
-        The packages for Next.js and Astro come with a plugin that reads your photos while your app
-        is built. You write <Code>{`<Image src="./towers.jpg" />`}</Code> and leave out the width,
-        the height and the photo's URL. <A href="/install#next">Installation</A> has the setup.
+        The Next.js and Astro packages include a build plugin. It reads each photo at build time and
+        fills in the URL, the width and the height, so you only write{" "}
+        <Code>{`<Image src="./towers.jpg" />`}</Code>. <A href="/install#next">Installation</A> has
+        the setup.
       </p>
     </PageHeader>
     <PluginFigure />

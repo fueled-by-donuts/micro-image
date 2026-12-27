@@ -23,8 +23,8 @@ const Showcase: PageWithLayout = () => (
   <>
     <PageHeader title="Showcase">
       <p>
-        These images come through the live proxy, at the width they have on your screen. The bar
-        under each one is its original, and the orange part is what your browser downloaded.
+        These images come from the live micro-image proxy, resized for your screen. The bar under
+        each one compares your download, in orange, with the original file.
       </p>
     </PageHeader>
 

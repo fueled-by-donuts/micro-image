@@ -4,7 +4,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import React from "react";
 import { ImageCacheProvider } from "@micro-image/image";
-import { Leaving } from "../components/prose.component";
+import { keepName, Leaving } from "../components/prose.component";
 import { nav, repositoryUrl, type NavLink } from "./nav";
 
 const archivo = localFont({
@@ -49,40 +49,68 @@ const row =
 // in dark, `well` is as dark as the page
 const otherRow = "text-muted hover:bg-well hover:text-ink dark:hover:bg-panel";
 
+/** Section titles by the id their heading carries. */
+export type Sections = Readonly<Record<string, string>>;
+
+interface NavListProps {
+  className?: string;
+  /** Go under the page the reader is on. */
+  sections?: Sections;
+  /** Lets the page script mark the section in view. */
+  follow?: boolean;
+}
+
 /** The whole site's links, grouped, for the sidebar, the phone menu and the 404 page. */
-export function NavList({ className = "flex flex-col gap-7" }: { className?: string }) {
+export function NavList({
+  className = "flex flex-col gap-7",
+  sections = {},
+  follow = false,
+}: NavListProps) {
   const isCurrent = useIsCurrent();
+  const ownSections = Object.entries(sections).map(([id, label]) => ({ href: `#${id}`, label }));
   return (
     <ul className={className}>
       {nav.map((group) => (
         <li key={group.title}>
           <p className="mb-2 text-sm font-semibold">{group.title}</p>
           <ul className="-mx-3">
-            {group.links.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  aria-current={isCurrent(link.href) ? "page" : undefined}
-                  className={cx(
-                    row,
-                    isCurrent(link.href) ? "bg-well font-medium text-ink dark:bg-panel" : otherRow
+            {group.links.map((link) => {
+              const current = isCurrent(link.href);
+              const parts = [...(link.parts ?? []), ...(current ? ownSections : [])];
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    aria-current={current ? "page" : undefined}
+                    className={cx(
+                      row,
+                      current ? "bg-well font-medium text-ink dark:bg-panel" : otherRow
+                    )}
+                  >
+                    {link.label}
+                  </a>
+                  {parts.length > 0 && (
+                    <ul className="pl-4" data-on-this-page={follow && current ? "" : undefined}>
+                      {parts.map((part) => (
+                        <li key={part.href}>
+                          <a
+                            href={part.href}
+                            onClick={closeMenu}
+                            className={cx(
+                              row,
+                              otherRow,
+                              "py-1.5 leading-snug aria-[current=location]:text-signal-ink"
+                            )}
+                          >
+                            {keepName(part.label)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                >
-                  {link.label}
-                </a>
-                {link.parts && (
-                  <ul className="pl-4">
-                    {link.parts.map((part) => (
-                      <li key={part.href}>
-                        <a href={part.href} onClick={closeMenu} className={cx(row, otherRow)}>
-                          {part.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </li>
       ))}
@@ -99,7 +127,7 @@ const headerLinks: NavLink[] = [
 const iconButton =
   "grid size-10 cursor-pointer place-items-center rounded-md text-muted transition-[color,scale] duration-150 hover:text-ink active:scale-95";
 
-function Header() {
+function Header({ sections }: { sections?: Sections }) {
   const isCurrent = useIsCurrent();
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper">
@@ -162,7 +190,7 @@ function Header() {
         className="top-14 right-0 bottom-0 left-auto m-0 h-auto w-72 max-w-full overflow-y-auto border-l border-line bg-paper px-5 py-7 text-ink backdrop:bg-paper/60"
       >
         <nav aria-label="All pages">
-          <NavList />
+          <NavList sections={sections} />
         </nav>
       </div>
     </header>
@@ -208,8 +236,9 @@ function Footer() {
 export default function SiteLayout({
   title,
   description,
+  sections,
   children,
-}: React.PropsWithChildren<PageMeta>) {
+}: React.PropsWithChildren<PageMeta & { sections?: Sections }>) {
   return (
     <div className={cx(archivo.variable, martianMono.variable, "flex flex-col font-sans")}>
       <Head>
@@ -225,7 +254,7 @@ export default function SiteLayout({
       >
         Skip to the content
       </a>
-      <Header />
+      <Header sections={sections} />
       <ImageCacheProvider
         provider="micro-image"
         cacheProxyUrl={process.env.NEXT_PUBLIC_IMAGE_PROXY_URL}

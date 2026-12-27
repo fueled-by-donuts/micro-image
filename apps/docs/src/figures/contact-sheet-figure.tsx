@@ -41,7 +41,7 @@ export default function ContactSheetFigure() {
   return (
     <Figure
       id="size"
-      title="How many micro-image downloads fit in one of theirs"
+      title="A. How many micro-image downloads fit in one of theirs"
       controls={
         <Segmented
           label="Compared with"
@@ -184,7 +184,7 @@ const boxes: Record<Layout, readonly [number, number, number]> = {
   "240px thumbnail": [0, 0, 240],
 };
 
-function LayoutName({ layout }: { layout: Layout }) {
+export function LayoutName({ layout }: { layout: Layout }) {
   const [x, y, width] = boxes[layout];
   return (
     <span className="flex items-center gap-2">

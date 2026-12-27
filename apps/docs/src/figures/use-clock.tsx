@@ -3,11 +3,11 @@ import { Slider } from "../components/controls.component";
 
 /**
  * A page load the reader can play, or stop anywhere, in milliseconds. It rests at the
- * end, with everything on screen.
+ * end, with everything on screen, unless `start` stops it earlier the first time.
  */
-export function useClock(end: number, slowdown: number) {
+export function useClock(end: number, slowdown: number, start = Infinity) {
   // Infinity stays the end when the end moves
-  const [time, setTime] = React.useState(Infinity);
+  const [time, setTime] = React.useState(start);
   const [playing, setPlaying] = React.useState(false);
   /** The clock while it plays, so that a change of speed carries on from there. */
   const played = React.useRef(0);

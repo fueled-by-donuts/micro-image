@@ -53,7 +53,7 @@ describe("the layout of a docs page", () => {
     render(<Comparison />);
     const parts = nav.flatMap(({ links }) => links).flatMap((link) => link.parts ?? []);
 
-    expect(parts).toHaveLength(2);
+    expect(parts).toHaveLength(5);
     for (const { href } of parts) {
       expect(document.querySelector(`figure[id="${href.split("#")[1]}"]`)).not.toBeNull();
     }
@@ -69,7 +69,7 @@ describe("the layout of a docs page", () => {
     expect(menu.hidePopover).toHaveBeenCalledOnce();
   });
 
-  it("lists the page's sections, unless its figures need the room", () => {
+  it("lists the page's sections, in the sidebar when its figures need the room", () => {
     const sections = { sizes: "Sizes", formats: "Formats" };
     renderAt("/usage", { sections });
     expect(linksIn("On this page")).toEqual(["#sizes", "#formats"]);
@@ -77,5 +77,8 @@ describe("the layout of a docs page", () => {
     cleanup();
     renderAt("/usage", { sections, wide: true });
     expect(screen.queryByRole("navigation", { name: "On this page" })).toBeNull();
+    const [, sidebar] = screen.getAllByRole("navigation", { name: "All pages", hidden: true });
+    const rows = Array.from(sidebar.querySelectorAll("[data-on-this-page] a"));
+    expect(rows.map((link) => link.getAttribute("href"))).toEqual(["#sizes", "#formats"]);
   });
 });
