@@ -35,14 +35,14 @@ const Install: PageWithLayout = () => (
   ghcr.io/fueled-by-donuts/micro-image-cache`}
     </CodeBlock>
     <P>
-      Replace <Code>https://example.com</Code> with the site your images are on, or several sites
-      separated by commas. The proxy refuses any other. If you leave the setting out, anyone who
-      finds your proxy can use it to resize any public image.
+      Replace <Code>https://example.com</Code> with the address of the site that hosts your images.
+      Separate several addresses with commas. The proxy refuses images from anywhere else. Without
+      this setting, anyone can use your proxy to resize any public image.
     </P>
     <P>
-      The volume keeps finished files when the container restarts. Give the container about 800 MB
-      of memory. The image is built for amd64, and Docker on an Apple silicon Mac runs it with a
-      warning. <A href="/proxy#settings">The proxy's page</A> lists the other settings.
+      The volume keeps the resized images when the container restarts. The container needs about 800
+      MB of memory. It is built for amd64, so Docker shows a warning on an Apple silicon Mac, but it
+      runs. The other settings are on <A href="/proxy#settings">the proxy's page</A>.
     </P>
 
     <H2 id="next">{sections.next}</H2>
@@ -50,9 +50,8 @@ const Install: PageWithLayout = () => (
       npm install @micro-image/next
     </CodeBlock>
     <P>
-      The package reads your photos while Next.js builds, through a plugin in your config. The proxy
-      then downloads them from your site, so give the plugin your site's address as{" "}
-      <Code>origin</Code>:
+      Add the build plugin to your config. Set <Code>origin</Code> to your site's address, because
+      the proxy downloads your photos from there:
     </P>
     <CodeBlock title="next.config.ts" language="tsx">
       {`import { withMicroImage } from "@micro-image/next/plugin";
@@ -60,8 +59,7 @@ const Install: PageWithLayout = () => (
 export default withMicroImage({}, { origin: "https://example.com" });`}
     </CodeBlock>
     <P>
-      The first argument is the config you already have. In your root layout, say where the proxy
-      is:
+      The first argument is your existing config. Then set the proxy's address in your root layout:
     </P>
     <CodeBlock title="app/layout.tsx" language="tsx">
       {`import { ImageCacheProvider } from "@micro-image/next";
@@ -78,7 +76,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
 }`}
     </CodeBlock>
-    <P>An image is now one line. Its path starts from the file you write it in:</P>
+    <P>You can now add an image. Its path is relative to the file you write it in:</P>
     <CodeBlock title="app/page.tsx" language="tsx">
       {`import Image from "@micro-image/next";
 
@@ -87,8 +85,8 @@ export default function Page() {
 }`}
     </CodeBlock>
     <P>
-      This works in server components, in client components and in the pages router. It needs
-      Next.js 16.2 and React 19. <A href="/usage">Usage</A> goes through the other props.
+      This works in server components, client components and the pages router. It needs Next.js 16.2
+      and React 19. The other props are in <A href="/usage">Usage</A>.
     </P>
 
     <H2 id="astro">{sections.astro}</H2>
@@ -96,8 +94,8 @@ export default function Page() {
       npx astro add @micro-image/astro
     </CodeBlock>
     <P>
-      This adds micro-image to your config. Give it the address of your site, where the proxy
-      downloads your photos, and the address of the proxy:
+      This adds micro-image to your config. Set <Code>site</Code> to your site's address, and{" "}
+      <Code>cacheProxyUrl</Code> to the proxy's address:
     </P>
     <CodeBlock title="astro.config.mjs" language="tsx">
       {`import microImage from "@micro-image/astro";
@@ -108,7 +106,7 @@ export default defineConfig({
   integrations: [microImage({ cacheProxyUrl: "https://images.example.com/cache" })],
 });`}
     </CodeBlock>
-    <P>An image is now one line. Its path starts from the file you write it in:</P>
+    <P>You can now add an image. Its path is relative to the file you write it in:</P>
     <CodeBlock title="src/pages/index.astro" language="tsx">
       {`---
 import { Image } from "@micro-image/astro/components";
@@ -117,8 +115,8 @@ import { Image } from "@micro-image/astro/components";
 <Image src="../images/towers.jpg" alt="Sandstone towers in a desert" />`}
     </CodeBlock>
     <P>
-      The image adds no JavaScript to the page. It needs Astro 7. <A href="/usage">Usage</A> goes
-      through the other props.
+      micro-image adds no JavaScript to an Astro page. It needs Astro 7. The other props are in{" "}
+      <A href="/usage">Usage</A>.
     </P>
 
     <H2 id="react">{sections.react}</H2>
@@ -126,8 +124,8 @@ import { Image } from "@micro-image/astro/components";
       npm install @micro-image/image
     </CodeBlock>
     <P>
-      This is the component without the build plugin. It needs React 19. Tell it where the proxy is,
-      once, around everything that shows images:
+      This package has the component without the build plugin. It needs React 19. Wrap your app in{" "}
+      <Code>ImageCacheProvider</Code> to set the proxy's address:
     </P>
     <CodeBlock title="app.tsx" language="tsx">
       {`import { ImageCacheProvider } from "@micro-image/image";
@@ -139,9 +137,7 @@ export const App = () => (
   </ImageCacheProvider>
 );`}
     </CodeBlock>
-    <P>
-      Nothing reads the photo while your app builds, so write its full URL and its shape yourself:
-    </P>
+    <P>Without the build plugin, you write the photo's full URL, width and height:</P>
     <CodeBlock title="page.tsx" language="tsx">
       {`import Image from "@micro-image/image";
 
@@ -155,42 +151,41 @@ export const Page = () => (
 );`}
     </CodeBlock>
     <P>
-      <Code>width</Code> and <Code>height</Code> give the shape and nothing else, so <Code>3</Code>{" "}
-      and <Code>2</Code> do the same as <Code>1200</Code> and <Code>800</Code>. The image is as wide
-      as the element around it.
+      <Code>width</Code> and <Code>height</Code> only set the image's proportions, so <Code>3</Code>{" "}
+      and <Code>2</Code> give the same result as <Code>1200</Code> and <Code>800</Code>. The image
+      is as wide as the element around it.
     </P>
     <P>
-      A package for React with Vite, with the build plugin in it, isn't on npm yet.{" "}
-      <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> shows it working.
+      A package for React with Vite, including the build plugin, isn't on npm yet.{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
     </P>
 
     <H2 id="check">{sections.check}</H2>
     <P>
-      Open your browser's network panel and reload the page. The photo should come from the proxy,
-      as <Code>image/avif</Code>, with a <Code>width</Code> in its URL close to the width of the box
-      times the density of your screen.
+      Open your browser's network panel and reload the page. The photo should come from the proxy as{" "}
+      <Code>image/avif</Code>. The <Code>width</Code> in its URL should be close to the image's
+      width on the page, multiplied by your screen's pixel density.
     </P>
-    <P>If it doesn't, open the image's URL. The proxy answers with what went wrong:</P>
+    <P>If the photo is missing, open its URL in a new tab. The proxy returns an error message:</P>
     <List>
       <li>
-        <Code>images from https://… are not allowed</Code>: that site is missing from{" "}
+        <Code>images from https://… are not allowed</Code>: add that site to{" "}
         <Code>ALLOWED_IMAGE_ORIGINS</Code>.
       </li>
       <li>
-        <Code>image is not an absolute http(s) URL</Code>: <Code>src</Code> is a path like{" "}
-        <Code>/towers.jpg</Code>. Write the whole URL.
+        <Code>image is not an absolute http(s) URL</Code>: <Code>src</Code> is a path such as{" "}
+        <Code>/towers.jpg</Code>. Use the full URL.
       </li>
       <li>
-        <Code>could not fetch the image from upstream</Code>: the photo's URL returned an error, or
+        <Code>could not fetch the image from upstream</Code>: the photo's URL returned an error or
         took more than 10 seconds.
       </li>
     </List>
 
     <H2 id="local">{sections.local}</H2>
     <P>
-      The proxy refuses private addresses, so that nobody can use it to look around your network.
-      While you develop, your photos are on one of them. <Code>TRUSTED_ORIGINS</Code> lets the proxy
-      reach a site you name:
+      The proxy refuses private addresses, so that nobody can use it to reach your internal network.
+      Your dev server is on a private address, so add it to <Code>TRUSTED_ORIGINS</Code>:
     </P>
     <CodeBlock title="Terminal" language="sh">
       {`docker run -p 4000:4000 \\
@@ -198,18 +193,18 @@ export const Page = () => (
   ghcr.io/fueled-by-donuts/micro-image-cache`}
     </CodeBlock>
     <P>
-      Inside the container, <Code>localhost</Code> is the container.{" "}
-      <Code>host.docker.internal</Code> is your machine on Docker Desktop, and <Code>3000</Code> is
-      the port of your dev server. Astro's is <Code>4321</Code>.
+      <Code>host.docker.internal</Code> is your machine's address inside a Docker Desktop container,
+      where <Code>localhost</Code> is the container itself. <Code>3000</Code> is the port of your
+      dev server. Astro uses <Code>4321</Code>.
     </P>
     <P>
-      Read <Code>cacheProxyUrl</Code> from an environment variable that is only set for your site.
-      Without it, micro-image uses <Code>http://localhost:4000/cache</Code>, where this command puts
-      the proxy.
+      Read <Code>cacheProxyUrl</Code> from an environment variable that you only set in production.
+      When it isn't set, micro-image uses <Code>http://localhost:4000/cache</Code>, which is where
+      this command runs the proxy.
     </P>
     <P>
-      The photos' URLs need the same name as <Code>TRUSTED_ORIGINS</Code>. In Next.js,{" "}
-      <Code>devOrigin</Code> sets it for <Code>next dev</Code>:
+      The photos' URLs must use the same address as <Code>TRUSTED_ORIGINS</Code>. In Next.js, set it
+      with <Code>devOrigin</Code>, which only applies to <Code>next dev</Code>:
     </P>
     <CodeBlock title="next.config.ts" language="tsx">
       {`export default withMicroImage(
@@ -217,10 +212,7 @@ export const Page = () => (
   { origin: "https://example.com", devOrigin: "http://host.docker.internal:3000" }
 );`}
     </CodeBlock>
-    <P>
-      Astro has the same option. Its dev server also has to listen where the container can reach it,
-      and accept requests made to that name:
-    </P>
+    <P>Astro has the same option. Its dev server must also accept requests from the container:</P>
     <CodeBlock title="astro.config.mjs" language="tsx">
       {`export default defineConfig({
   site: "https://example.com",
@@ -234,7 +226,7 @@ export const Page = () => (
 });`}
     </CodeBlock>
     <P>
-      In another React app, write <Code>src</Code> with that name:{" "}
+      In another React app, use that address in <Code>src</Code>:{" "}
       <Code>http://host.docker.internal:3000/towers.jpg</Code>.
     </P>
   </>

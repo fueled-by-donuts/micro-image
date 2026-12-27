@@ -52,7 +52,7 @@ export default function ContactSheetFigure() {
           onChange={setStrategy}
         />
       }
-      caption="Kilobytes downloaded for the first, eager image, from the same source photo everywhere. A print's area is its bytes, and all twelve sheets are at one scale. On the laptop at full width, part of micro-image's saving is a smaller image: 1900px wide, where the screen can show 2560px."
+      caption="A larger area means a larger download, and all twelve sheets use the same scale. Every tool gets the same source photo. At full width on the laptop, micro-image's file is 1900px wide, and the screen can show 2560px."
     >
       <div className="border-b border-line px-4 py-3 text-sm text-pretty text-muted sm:px-5">
         <Steady longest={<Key downloads={rivals[2].downloads} />}>

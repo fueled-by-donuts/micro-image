@@ -30,9 +30,9 @@ export default function ShiftFigure() {
       }
       caption={
         <>
-          An img with width and height attributes, and <Code>height: auto</Code> in its CSS,
-          reserves its box too. micro-image makes them hard to forget: the build reads the shape
-          from the file, or TypeScript asks you for it.
+          An img with width and height attributes, and <Code>height: auto</Code> in its CSS, also
+          reserves its box. With micro-image, the build plugin fills them in, or TypeScript reports
+          an error when they are missing.
         </>
       }
     >

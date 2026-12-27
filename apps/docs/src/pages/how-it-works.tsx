@@ -10,11 +10,11 @@ import WindowFigure from "../figures/window-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
 
 const sections = {
-  box: "The Box Is Narrower Than the Window",
-  widths: "A File Every 100 Pixels",
-  html: "The Photo Starts Loading Before the Script Runs",
-  shift: "The Text Stays Where It Is",
-  format: "Each Browser Gets the Best Format It Can Show",
+  box: "The Browser Uses the Image's Real Width",
+  widths: "The srcset Lists 19 Widths",
+  html: "The Photo Loads Before JavaScript Runs",
+  shift: "The Text Doesn't Move",
+  format: "The Proxy Sends AVIF or WebP",
   proxy: "The Proxy Does Each Step Once",
 } satisfies Sections;
 
@@ -29,88 +29,86 @@ const HowItWorks: PageWithLayout = () => (
 
     <H2 id="box">{sections.box}</H2>
     <P>
-      An image tag can offer the same photo at several widths, in <Code>srcset</Code>. The browser
-      picks one before it knows the layout, so it goes by <Code>sizes</Code>, where the page says
-      how wide the image will be. Without <Code>sizes</Code>, it assumes the image fills the window.
+      With <Code>srcset</Code>, an image tag lists the same photo at several widths, and the browser
+      picks one. The browser picks before it knows the layout, so it relies on <Code>sizes</Code>,
+      which says how wide the image will be. Without <Code>sizes</Code>, the browser assumes the
+      image is as wide as the window.
     </P>
     <P>
-      Most images don't. In the page below, the photo sits in a grid with one, two or three columns.
-      Its box grows, then drops back each time a column is added, while the window only grows.
+      Most images are narrower than the window. In the example below, the photo is in a grid with
+      one, two or three columns. Each time a wider window adds a column, the photo gets narrower.
     </P>
     <WindowFigure />
     <P>
-      You can describe that layout in <Code>sizes</Code> by hand, and the browser then picks well.
-      The description has to change every time the CSS does, and no error shows up when it doesn't.
+      You can write a <Code>sizes</Code> that matches this layout, and the browser then picks the
+      right file. You have to update it every time the CSS changes, and nothing warns you when it is
+      wrong.
     </P>
     <P>
-      micro-image writes <Code>sizes="auto, 100vw"</Code> instead. <Code>auto</Code> tells the
-      browser to use the width it has just laid out. Chrome and Edge 126, Firefox 150 and Safari 27
-      support it. An older browser reads the <Code>100vw</Code> and downloads a file as wide as the
-      window.
+      micro-image writes <Code>sizes="auto, 100vw"</Code>, which tells the browser to use the
+      image's real width. This works in Chrome and Edge 126, Firefox 150 and Safari 27. Older
+      browsers use <Code>100vw</Code>, and download a file as wide as the window.
     </P>
 
     <H2 id="widths">{sections.widths}</H2>
     <P>
-      The proxy can make any width, so micro-image offers 19 of them, from 100 to 1900 pixels. The
-      browser takes the first one that covers the box. With fewer widths the gaps are bigger, and
-      everything between the box and the next file is downloaded for nothing.
+      micro-image lists 19 widths in <Code>srcset</Code>, from 100 to 1900 pixels. The browser picks
+      the first one that is wide enough. With fewer widths, that file is often much wider than the
+      image, and the extra pixels are wasted.
     </P>
     <RulerFigure />
-    <P>
-      The longer list costs little. On a page with twelve images it adds 27 KB of HTML, which gzip
-      brings down to 1.1 KB.
-    </P>
+    <P>On a page with twelve images, the longer list adds 27 KB of HTML, or 1.1 KB after gzip.</P>
 
     <H2 id="html">{sections.html}</H2>
     <P>
       On a phone, it can take most of a second before the page's JavaScript runs. micro-image puts
-      the <Code>srcset</Code> in the HTML, so the browser can choose a file and ask for it without
-      waiting.
+      the <Code>srcset</Code> in the HTML, so the browser can pick a file and request it before
+      that.
     </P>
     <TimelineFigure />
     <P>
-      For a photo at the top of the page, set <Code>loading="eager"</Code> and write{" "}
-      <Code>sizes</Code>. The browser then asks for it while it is still reading the HTML. If you
-      can't write <Code>sizes</Code>, leave the default. With <Code>eager</Code> alone, the React
-      component has to measure the box in JavaScript, and here the photo shows up half a second
-      later.
+      For the photo at the top of the page, set <Code>loading="eager"</Code> and <Code>sizes</Code>,
+      so the browser requests it while it reads the HTML. If you can't write <Code>sizes</Code>,
+      keep the default <Code>loading</Code>. In React, an eager image without <Code>sizes</Code>{" "}
+      waits for JavaScript, and in this example it appears half a second later.
     </P>
 
     <H2 id="shift">{sections.shift}</H2>
     <P>
-      micro-image knows the shape of a photo before it arrives, and keeps a box of that shape free.
-      The text under it starts where it will stay. In Next.js and Astro,{" "}
-      <A href="/build-plugin">the build</A> reads the shape from the file. Otherwise you write it,
-      in <Code>width</Code> and <Code>height</Code>. Your layout sets the size.
+      micro-image reserves a box with the photo's proportions, so the text below doesn't move when
+      the photo arrives. In Next.js and Astro, <A href="/build-plugin">the build plugin</A> reads
+      the proportions from the file. For other photos, you set <Code>width</Code> and{" "}
+      <Code>height</Code>.
     </P>
     <ShiftFigure />
 
     <H2 id="format">{sections.format}</H2>
     <P>
-      Browsers list the formats they can show in the <Code>Accept</Code> header of every image
-      request. The proxy answers with AVIF when it is on the list, then WebP, then the format of the
-      original. The URL stays the same, so the page doesn't have to know.
+      Browsers list the image formats they support in the <Code>Accept</Code> header of each
+      request. The proxy sends AVIF if it is on the list, then WebP, then the original's format. The
+      URL is the same for every browser.
     </P>
     <AcceptFigure />
     <P>
-      The AVIF is about half the size of the JPEG here. This is what they look like side by side:
+      In this example, the AVIF is about half the size of the JPEG. Drag the line to compare them:
     </P>
     <SplitFigure />
 
     <H2 id="proxy">{sections.proxy}</H2>
     <P>
-      To send a file, the proxy downloads the original, decodes it, and encodes the new width. Large
-      photos are slow to decode, and most visitors ask for the same few files. So every request that
-      needs a step shares it, and what comes out is kept for the next one.
+      To make a file, the proxy downloads the original, decodes it and encodes it at the new width.
+      The proxy does each step once, shares it between the requests that need it, and keeps the
+      result for later requests.
     </P>
     <ProxyFigure />
     <P>
-      The saving is largest for small files. Cut from the photo on this page, files 100 to 190
-      pixels wide take 3 ms of processor time each. When each file decodes the photo again, they
-      take 53 ms.
+      This saves the most on small files. For files 100 to 190 pixels wide, made from the photo on
+      this page, the proxy uses 3 ms of CPU time per file. Decoding the photo again for each file
+      takes 53 ms.
     </P>
     <P>
-      <A href="/install">Install both</A>, or see <A href="/proxy">the proxy's settings</A>.
+      Next, <A href="/install">install micro-image</A> or see{" "}
+      <A href="/proxy">the proxy's settings</A>.
     </P>
   </>
 );
