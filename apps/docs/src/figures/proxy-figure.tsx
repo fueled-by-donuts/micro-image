@@ -38,7 +38,7 @@ const begin: Simulation = {
   proxy: empty,
   before: empty,
   routes: [],
-  summary: "The proxy has just started, and holds nothing.",
+  summary: "The proxy has just started, and its cache is empty.",
   run: 0,
 };
 
@@ -75,9 +75,9 @@ export default function ProxyFigure({ className }: { className?: string }) {
       }
       caption={
         <>
-          A simulation that follows the proxy's code, with a disk cache and no memory limit. The
-          running proxy drops what it used least recently once memory is full. A JPEG can be decoded
-          at a half, a quarter or an eighth of its size, and those blocks are drawn to scale.
+          This is a simulation of the proxy with a disk cache and no memory limit. When its memory
+          is full, the real proxy removes the images it used least recently. The proxy can decode a
+          JPEG at a half, a quarter or an eighth of its size, which is faster.
         </>
       }
     >

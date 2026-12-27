@@ -19,12 +19,12 @@ const modes: Array<{ mode: Mode; code: string; note: string }> = [
   {
     mode: "lazy",
     code: `(the default)`,
-    note: "The request starts at the first layout, before any script has run.",
+    note: "The request starts after the first layout, before any JavaScript runs.",
   },
   {
     mode: "eager",
     code: `loading="eager"`,
-    note: "micro-image has to measure the box first, so the request waits for the script.",
+    note: "The request starts after JavaScript has measured the box.",
   },
 ];
 

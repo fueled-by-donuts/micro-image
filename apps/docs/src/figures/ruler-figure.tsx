@@ -30,7 +30,7 @@ export default function RulerFigure() {
   return (
     <Figure
       title="Drag the line to change how many pixels the box can show"
-      caption={`Averaged over every width up to 1900 pixels, micro-image's file is ${Math.round(averageExcess(ladder))} pixels too wide. With next/image's default widths it is ${Math.round(averageExcess(nextWidths))}.`}
+      caption={`On average, for widths up to 1900 pixels, micro-image's file is ${Math.round(averageExcess(ladder))} pixels too wide. With next/image's default widths it is ${Math.round(averageExcess(nextWidths))}.`}
     >
       <div className="px-4 py-6 sm:px-8">
         <div ref={canvas} className="relative">

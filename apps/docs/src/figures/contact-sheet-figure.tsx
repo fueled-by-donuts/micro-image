@@ -30,7 +30,7 @@ const rivals: ReadonlyArray<{ value: Strategy; label: string; downloads: string 
 
 const Key = ({ downloads }: { downloads: string }) =>
   keepName(
-    `The print in color is what micro-image downloads. The whole sheet is what ${downloads}.`
+    `The photo in color is what micro-image downloads. All the photos together are what ${downloads}.`
   );
 
 /** The benchmark's kilobytes: one download by a rival, cut into prints the size of micro-image's. */

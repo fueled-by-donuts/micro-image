@@ -42,7 +42,7 @@ export default function WindowFigure() {
           onChange={setDensity}
         />
       }
-      caption="The files are AVIF, cut from the docs photo by the live proxy."
+      caption="The files are AVIF, made by the live proxy."
     >
       <div className="bg-well">
         <div className="dotted px-4 pt-4 pb-5 sm:px-8 sm:pt-5">

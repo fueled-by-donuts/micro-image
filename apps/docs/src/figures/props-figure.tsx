@@ -101,7 +101,7 @@ export default function PropsFigure() {
   return (
     <Figure
       title="Change the props, or drag the photo's edge"
-      caption="This is the component itself, and each file comes from the live proxy. Your browser keeps a wider file it has already downloaded, so a smaller box doesn't always load a smaller one."
+      caption="The files come from the live proxy. If your browser already has a wider file, it keeps that one when you make the photo smaller."
     >
       <div className="grid lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col justify-between gap-6 px-4 py-5 sm:px-5">

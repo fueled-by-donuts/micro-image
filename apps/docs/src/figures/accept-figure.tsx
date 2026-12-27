@@ -28,7 +28,7 @@ export default function AcceptFigure() {
       controls={
         <Segmented label="Browser" labelHidden options={options} value={name} onChange={setName} />
       }
-      caption={`The three files are the ${width}px variants of the docs photo, a ${formatBytes(photo.bytes)} JPEG.`}
+      caption={`All three files are ${width}px wide. The original is a ${formatBytes(photo.bytes)} JPEG.`}
     >
       <div className="grid lg:grid-cols-[1.35fr_1fr]">
         <Scroll
