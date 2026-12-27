@@ -19,18 +19,29 @@ const BASELINE_PATH = resolve(ROOT, "scripts/design-lint-baseline.json");
 const GLOBS = ["apps/docs/src/**/*.{ts,tsx}", "packages/micro-image-image/src/**/*.tsx"];
 const EXCLUDE = /(\.test\.|test-helpers\.)/;
 
+const HUES =
+  "gray|mauve|slate|sage|olive|sand|zinc|neutral|stone|tomato|red|ruby|crimson|rose|pink|plum|" +
+  "purple|fuchsia|violet|iris|indigo|blue|cyan|teal|jade|emerald|green|grass|bronze|gold|brown|" +
+  "orange|amber|yellow|lime|mint|sky|black|white";
+
 const RULES = [
   {
     id: "no-arbitrary-color",
     // Tailwind arbitrary color value, e.g. bg-[#EEFC25], text-[#2a3e42].
     re: /-\[#[0-9a-fA-F]{3,8}\]/,
-    hint: "Use an @theme token, not a hard-coded hex. Use a radix scale utility (bg-slate-3, text-slate-12) or add an @theme token in apps/docs/src/globals.css.",
+    hint: "Use an @theme token (bg-panel, text-muted), not a hard-coded hex. DESIGN.md names them and says what each is for.",
   },
   {
     id: "no-rgb-hsl-literal",
     // Literal rgb()/hsl() in a class or style. color-mix(... var(--token) ...) is fine.
     re: /\b(rgba?|hsla?)\(/,
     hint: "Use an @theme token / color-mix over a token, not a literal rgb()/hsl().",
+  },
+  {
+    id: "no-palette-step",
+    // A step of a radix or Tailwind scale, e.g. bg-sand-3, text-orangedark-11, bg-gray-500.
+    re: new RegExp(`-(${HUES})(dark)?a?-\\d{1,3}\\b`),
+    hint: "Use the @theme token for the job (bg-panel, text-muted), not a step of the palette, so both themes and DESIGN.md stay right.",
   },
   {
     id: "no-default-accent",

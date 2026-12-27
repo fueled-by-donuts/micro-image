@@ -20,8 +20,8 @@ Each rule is tagged with how it's enforced:
 
 ## Color & tokens
 
-- **[lint]** **[pkg]** Never raw hex, `rgb()`, or `hsl()`. In the docs site use a radix scale
-  utility (`bg-slate-3`, `text-slate-12`) or an `@theme` token. Tokens live in
+- **[lint]** **[pkg]** Never raw hex, `rgb()`, or `hsl()`. In the docs site use an `@theme`
+  token (`bg-panel`, `text-muted`), never a step of the palette (`bg-sand-3`). Tokens live in
   `apps/docs/src/globals.css`, which imports `tailwindcss` and
   `tailwindcss-radix-colors/dist/all-colors-only.css` — the latter defines raw
   `--color-<hue>-<step>` scales with no semantic utilities.

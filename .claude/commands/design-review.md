@@ -19,7 +19,7 @@ component where only `[pkg]` rules apply.
 
 Work through each; report only what the diff actually touches.
 
-1. **Color & tokens** — no raw hex, `rgb()`, `hsl()`. Radix scale utilities or `@theme` tokens
+1. **Color & tokens** — no raw hex, `rgb()`, `hsl()`, or step of the palette. `@theme` tokens
    from `apps/docs/src/globals.css`. Neutrals consolidated to one hue. No reflex purple.
 2. **Contrast** — WCAG AA against the real composited background, in **both** themes; the root
    `<Html>` carries `dark` and `globals.css` declares the `@custom-variant`.
