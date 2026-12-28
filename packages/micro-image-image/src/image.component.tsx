@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   boxStyle,
   defaultSizes,
@@ -7,6 +7,7 @@ import {
   imageStyle,
   ladderStep,
   resolveImage,
+  viewportSizes,
   type IProviderOptions,
   type SharedImageProps,
   type SourceProps,
@@ -21,6 +22,24 @@ export type { MicroImage } from "@micro-image/markup";
  */
 export type IImageProps<GeneratorOptions extends IProviderOptions> =
   SharedImageProps<GeneratorOptions> & SourceProps;
+
+const neverChanges = () => () => {};
+
+/**
+ * Whether this image arrived in the server's HTML. True on the server and while
+ * React hydrates, false for an image the browser renders itself, such as one on
+ * a page reached by a client-side navigation. The first answer is kept, because
+ * React reads the browser's one as soon as hydration ends.
+ */
+function useInServerHtml() {
+  const now = useSyncExternalStore(
+    neverChanges,
+    () => false,
+    () => true
+  );
+  const [first] = useState(now);
+  return first;
+}
 
 function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   props: IImageProps<GeneratorOptions>
@@ -53,10 +72,13 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
 
   /**
    * An eager image with no written `sizes` is the one case where nobody knows
-   * the slot before layout. Rather than guess the viewport, it waits for its
-   * box to be measured, and ships no srcset until then.
+   * the slot before layout. In the server's HTML it gets the viewport, so that
+   * the browser starts it before any JavaScript runs. An image the browser
+   * renders itself has a box to measure by then, and takes the exact width.
    */
-  const measured = loading === "eager" && sizes === undefined;
+  const unsized = loading === "eager" && sizes === undefined;
+  const inServerHtml = useInServerHtml();
+  const measured = unsized && !inServerHtml;
 
   const imageRef = useRef<HTMLImageElement | null>(null);
 
@@ -71,18 +93,32 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
    * The src whose real image has loaded. The inline placeholder comes off then,
    * or it would show through any transparent pixels for the life of the page.
    *
-   * Only a measured image shows one, so any other load is kept in a ref: as
+   * Only an unsized image shows one, so any other load is kept in a ref: as
    * state, a page of N lazy images would render N more times as they arrive.
    */
   const lastLoadedSrc = useRef<string | null>(null);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const placeholder = measured && loadedSrc !== src ? props._micro?.placeholder : undefined;
+  const placeholder = unsized && loadedSrc !== src ? props._micro?.placeholder : undefined;
+
+  // An image in the server's HTML can load or fail before React listens for either.
+  useLayoutEffect(() => {
+    const img = imageRef.current;
+    if (!img?.srcset || !img.complete) return;
+    if (img.naturalWidth > 0) lastLoadedSrc.current = src;
+    // An SVG without a size can report 0 too. Only a broken image refuses to decode.
+    else img.decode().catch(() => setFailedSrc(src));
+    // only the image that was there on mount; the event handlers report the later ones
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // It may have loaded while it was lazy. A layout effect, so that a placeholder
+  // it no longer needs comes off before the browser paints.
+  useLayoutEffect(() => {
+    if (unsized) setLoadedSrc(lastLoadedSrc.current);
+  }, [unsized]);
 
   useLayoutEffect(() => {
     if (!measured) return;
-    // It may have loaded while it was lazy. A layout effect, so that a placeholder
-    // it no longer needs comes off before the browser paints.
-    setLoadedSrc(lastLoadedSrc.current);
     const img = imageRef.current;
     if (!img) return;
 
@@ -128,7 +164,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
       imgSources = {
         src: urlBuilder({ url: cacheProxyUrl, src, format, quality, blur: 5 })(500),
         srcSet,
-        sizes: sizes ?? defaultSizes(intrinsicWidth),
+        sizes: sizes ?? (unsized ? viewportSizes : defaultSizes)(intrinsicWidth),
       };
     } else if (measuredWidth === null) {
       // nothing to fetch yet; the inline placeholder, if any, fills the box
@@ -155,23 +191,6 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
               : {}),
           }}
         >
-          {measured && !failed && (
-            // Without JavaScript nothing measures the box, so this copy carries
-            // the viewport fallback. With scripting on, a browser never parses a
-            // noscript's content, so it costs no fetch.
-            <noscript>
-              <img
-                srcSet={srcSet}
-                sizes={defaultSizes(intrinsicWidth)}
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  ...imageStyle(objectFit),
-                }}
-                alt={alt || ""}
-              />
-            </noscript>
-          )}
           {!failed && (
             <img
               {...imgSources}
@@ -179,11 +198,11 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
               loading={loading}
               onLoad={() => {
                 lastLoadedSrc.current = src;
-                if (measured) setLoadedSrc(src);
+                if (unsized) setLoadedSrc(src);
               }}
               onError={() => setFailedSrc(src)}
               style={imageStyle(objectFit)}
-              // until it has sources, the noscript copy is the image a no-JS reader meets
+              // until it has sources there is no picture to describe
               alt={measured && measuredWidth === null ? "" : alt || ""}
             />
           )}
@@ -206,6 +225,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     ratio,
     sizes,
     src,
+    unsized,
     urlBuilder,
   ]);
 }

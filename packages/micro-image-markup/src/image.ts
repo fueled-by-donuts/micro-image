@@ -10,7 +10,7 @@ export interface MicroImage {
   width: number;
   /** Intrinsic pixel height. */
   height: number;
-  /** Inline LQIP, painted behind an eager image while its box is measured. */
+  /** Inline LQIP, painted behind an eager image without `sizes` until it has loaded. */
   placeholder?: string;
 }
 
@@ -33,8 +33,9 @@ export interface SharedImageProps<GeneratorOptions extends IProviderOptions = IP
   objectFit?: "none" | "cover" | "contain";
   generatorOptions?: Partial<GeneratorOptions>;
   /**
-   * Overrides the computed `sizes`. Pass it for an eager image: the layout is
-   * the one thing the component cannot know before the first paint.
+   * Overrides the computed `sizes`. Pass it for an eager image narrower than the
+   * window: the layout is the one thing the component cannot know before the
+   * first paint, so without it the browser picks a file for the full window.
    */
   sizes?: string;
   /**
