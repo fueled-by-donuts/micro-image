@@ -20,23 +20,23 @@ describe("the downloads of a site's traffic", () => {
   it("multiplies one download by the page views", () => {
     render(<TrafficFigure />);
     slide("Page views", 1_000_000);
-    pick("Layout", "240px thumbnail");
+    pick("Layout", "Full width");
 
-    // 15 KB and 665 KB, a million times
-    expect(readout("micro-image")[0]).toBe("14 GB");
-    expect(readout("next/image, WebP")[0]).toBe("634 GB");
-    expect(squares("micro-image")).toBeCloseTo(14.3 / 10, 1);
-    expect(squares("next/image, WebP")).toBeCloseTo(634.2 / 10, 1);
+    // 117 KB and 665 KB, a million times
+    expect(readout("micro-image")[0]).toBe("112 GB");
+    expect(readout("next/image")[0]).toBe("634 GB");
+    expect(squares("micro-image")).toBeCloseTo(111.6 / 10, 1);
+    expect(squares("next/image")).toBeCloseTo(634.2 / 10, 1);
     // the largest total still fits the rows it holds
-    const [, , across, down] = drawing("next/image, WebP").getAttribute("viewBox")!.split(" ");
-    const starts = Array.from(drawing("next/image, WebP").innerHTML.matchAll(/M(\d+) (\d+)/g));
+    const [, , across, down] = drawing("next/image").getAttribute("viewBox")!.split(" ");
+    const starts = Array.from(drawing("next/image").innerHTML.matchAll(/M(\d+) (\d+)/g));
     expect(Math.max(...starts.map(([, x]) => Number(x)))).toBeLessThan(Number(across));
     expect(Math.max(...starts.map(([, , y]) => Number(y)))).toBeLessThan(Number(down));
   });
 
   it("holds its room, so nothing under it moves", () => {
     render(<TrafficFigure />);
-    const room = () => drawing("next/image, WebP").getAttribute("viewBox");
+    const room = () => drawing("next/image").getAttribute("viewBox");
     const before = room();
     slide("Page views", 10_000);
     pick("Screen", "Phone");

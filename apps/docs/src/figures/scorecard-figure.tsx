@@ -2,21 +2,10 @@ import cx from "classnames";
 import React from "react";
 import { Segmented } from "../components/controls.component";
 import Figure from "../components/figure.component";
-import { layouts, screens, strategies } from "./benchmark";
+import { layouts, rivals, screens, strategies } from "./benchmark";
 import { LayoutName } from "./contact-sheet-figure";
 
 type Strategy = (typeof strategies)[number];
-
-const rivals: ReadonlyArray<{ value: Strategy; label: string }> = [
-  { value: "next/image, WebP", label: "next/image" },
-  { value: "next/image, AVIF", label: "next/image, AVIF" },
-  { value: "Plain img with sizes", label: "Plain img with sizes" },
-  { value: "@unpic/react", label: "@unpic/react" },
-];
-const ours: ReadonlyArray<{ value: Strategy; label: string }> = [
-  { value: "micro-image", label: "Without sizes" },
-  { value: "micro-image with sizes", label: "With sizes" },
-];
 
 interface Score {
   text: string;
@@ -41,14 +30,15 @@ function timeScore(own: number, other: number): Score {
 
 /** Both of the benchmark's measures, for every screen and layout, against one rival. */
 export default function ScorecardFigure() {
-  const [rival, setRival] = React.useState<Strategy>("next/image, WebP");
-  const [own, setOwn] = React.useState<Strategy>("micro-image");
+  const [rival, setRival] = React.useState<Strategy>("next/image");
 
   const rows = screens.map((screen) => ({
     screen,
     cells: layouts.map((layout, column) => {
       const pair = (measure: "kb" | "ms") =>
-        [own, rival].map((name) => screen[measure][strategies.indexOf(name)][column]);
+        (["micro-image", rival] as const).map(
+          (name) => screen[measure][strategies.indexOf(name)][column]
+        );
       const [ownKb, rivalKb] = pair("kb");
       const [ownMs, rivalMs] = pair("ms");
       return { layout, scores: [sizeScore(ownKb, rivalKb), timeScore(ownMs, rivalMs)] };
@@ -63,8 +53,13 @@ export default function ScorecardFigure() {
       caption="Orange is a win for micro-image, on download size or on load time."
     >
       <div className="flex flex-wrap gap-x-6 gap-y-3 border-b border-line px-4 py-3 sm:px-5">
-        <Segmented label="Against" paired options={rivals} value={rival} onChange={setRival} />
-        <Segmented label="micro-image" options={ours} value={own} onChange={setOwn} />
+        <Segmented
+          label="Against"
+          paired
+          options={rivals.map((name) => ({ value: name, label: name }))}
+          value={rival}
+          onChange={setRival}
+        />
       </div>
       <div
         aria-hidden="true"

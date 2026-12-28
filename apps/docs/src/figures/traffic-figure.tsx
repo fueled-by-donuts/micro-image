@@ -9,10 +9,10 @@ type Layout = (typeof layouts)[number];
 
 const tools = [
   "micro-image",
-  "Plain img with sizes",
+  "Plain img",
   "@unpic/react",
   "next/image, AVIF",
-  "next/image, WebP",
+  "next/image",
 ] as const;
 
 const mostViews = 1_000_000;

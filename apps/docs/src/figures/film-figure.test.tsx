@@ -22,16 +22,15 @@ function strip(name: string) {
   return `${film.textContent}${film.querySelector(".invisible") ? "" : ", photo"}`;
 }
 
-describe("the page loaded seven ways", () => {
+describe("the page loaded six ways", () => {
   it("runs each strip until its photo has downloaded", () => {
     render(<FilmFigure />);
-    expect(strip("micro-image")).toBe("358 ms, photo");
-    expect(strip("next/image, WebP")).toBe("739 ms, photo");
+    expect(strip("micro-image")).toBe("250 ms, photo");
+    expect(strip("next/image")).toBe("354 ms, photo");
 
     slide(handle, 300);
-    expect(strip("micro-image")).toBe("300 ms");
-    expect(strip("micro-image with sizes")).toBe("246 ms, photo");
-    expect(strip("next/image, WebP")).toBe("300 ms");
+    expect(strip("micro-image")).toBe("250 ms, photo");
+    expect(strip("next/image")).toBe("300 ms");
   });
 
   it("carries on when the reader changes the screen, and ends with that screen's last photo", () => {
@@ -47,8 +46,8 @@ describe("the page loaded seven ways", () => {
     expect(button("Load the Page").disabled).toBe(true);
 
     play(100);
-    expect(clock()).toBe(501);
-    expect(strip("micro-image on imgproxy")).toBe("501 ms, photo");
+    expect(clock()).toBe(275);
+    expect(strip("@unpic/react")).toBe("275 ms, photo");
 
     // and it can be played again
     fireEvent.click(button("Load the Page"));
@@ -60,16 +59,16 @@ describe("the page loaded seven ways", () => {
     render(<FilmFigure />);
     fireEvent.click(button("Load the Page"));
     play(300);
-    expect(clock()).toBe(823);
+    expect(clock()).toBe(530);
     pick("Layout", "Full width");
-    expect(clock()).toBe(1092);
+    expect(clock()).toBe(864);
 
     slide(handle, 200);
     pick("Layout", "240px thumbnail");
     expect(clock()).toBe(200);
 
-    slide(handle, 741);
+    slide(handle, 275);
     pick("Layout", "Full width");
-    expect(clock()).toBe(1092);
+    expect(clock()).toBe(864);
   });
 });

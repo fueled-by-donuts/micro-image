@@ -3,7 +3,7 @@ import React from "react";
 import type { PageWithLayout } from "./_app";
 import BoxStage from "../figures/box-stage";
 import Bars from "../figures/bars";
-import { screens, strategies } from "../figures/benchmark";
+import { layouts, rivals, screens, strategies } from "../figures/benchmark";
 import ProxyFigure from "../figures/proxy-figure";
 import SiteLayout from "../layouts/site";
 import { CopyButton, Highlighted, wrapOneLine } from "../components/code-block.component";
@@ -111,17 +111,12 @@ const Text = ({ children }: React.PropsWithChildren) => (
   <p className="max-w-[60ch] text-[1.0625rem] leading-[1.7] text-pretty">{keepName(children)}</p>
 );
 
-/** The laptop's thumbnail: where the width of the box matters most. */
+/** The photo of an article, on the laptop. */
 const laptop = screens.find(({ name }) => name === "Laptop")!;
-const thumbnail = [
-  { strategy: "micro-image", name: "micro-image" },
-  { strategy: "Plain img with sizes", name: "A plain img with sizes" },
-  { strategy: "next/image, AVIF", name: `next/image as AVIF, sizes="100vw"` },
-  { strategy: "next/image, WebP", name: `next/image as WebP, sizes="100vw"` },
-].map(({ strategy, name }) => ({
+const article = (["micro-image", ...rivals] as const).map((name) => ({
   name,
-  own: strategy === "micro-image",
-  value: laptop.kb[(strategies as readonly string[]).indexOf(strategy)][3],
+  own: name === "micro-image",
+  value: laptop.ms[strategies.indexOf(name)][layouts.indexOf("768px column")],
 }));
 
 const Home: PageWithLayout = () => (
@@ -167,13 +162,13 @@ const Home: PageWithLayout = () => (
       </p>
     </Section>
 
-    <Section title="15 KB for a Thumbnail, Not 665">
+    <Section title="The First Photo Loads Sooner">
       <div className="grid gap-x-16 lg:grid-cols-[1fr_1.15fr]">
         <div>
           <Lead>
-            This is a 240px thumbnail on a laptop with a 2× screen. With <Code>sizes="100vw"</Code>,
-            next/image downloads a file as wide as the window. micro-image downloads one that fits
-            the thumbnail.
+            This is a 768px photo in an article, on a laptop with a 2× screen. Every tool is told
+            how wide the photo is. micro-image downloads 84 KB and next/image downloads 175 KB, so
+            the photo is there sooner.
           </Lead>
           <p className="mt-3 text-[0.9375rem]">
             <A alone href="/comparison">
@@ -182,7 +177,11 @@ const Home: PageWithLayout = () => (
           </p>
         </div>
         <div className="mt-10 lg:mt-6">
-          <Bars bars={thumbnail} max={665} format={(value) => `${value} KB`} />
+          <Bars
+            bars={article}
+            max={Math.max(...article.map(({ value }) => value))}
+            format={(value) => `${value} ms`}
+          />
         </div>
       </div>
     </Section>
@@ -204,7 +203,7 @@ const Home: PageWithLayout = () => (
         </Text>
         <Text>
           micro-image doesn't resize animated GIFs yet. Set <Code>sizes</Code> on the first photo of
-          a page, or it <A href="/comparison">loads later than with next/image</A> on a phone.
+          a page, so that <A href="/usage#first">it loads as early as it can</A>.
         </Text>
       </div>
     </Section>
