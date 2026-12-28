@@ -49,8 +49,13 @@ export interface Probe {
   frames: number | null;
   /** The embedded-profile conversion can be skipped; see `hasNoOpProfile`. */
   noOpProfile: boolean;
-  /** Stored pixel size, or `null` when nothing can decode the image. */
+  /** Pixel size once upright, or `null` when nothing can decode the image. */
   size: { width: number; height: number } | null;
+  /**
+   * EXIF orientation, 1 to 8. 1 is stored upright, and so is an image with no tag.
+   * From 5 up the picture is stored on its side, with width and height swapped.
+   */
+  orientation: number;
   /** A JPEG that stores chroma below full resolution (4:2:0, 4:2:2, ...). */
   subsampledJpeg: boolean;
 }
@@ -88,13 +93,20 @@ export async function probe(buffer: Buffer): Promise<Probe> {
   } catch {
     // Undecodable. Callers treat this as "not animated" and let the transform
     // fail on its own terms, which keeps the error surface in one place.
-    return { frames: null, noOpProfile: false, size: null, subsampledJpeg: false };
+    return {
+      frames: null,
+      noOpProfile: false,
+      size: null,
+      orientation: 1,
+      subsampledJpeg: false,
+    };
   }
 
   return {
     frames: framesFromMetadata(buffer, metadata),
     noOpProfile: hasNoOpProfile(metadata),
-    size: { width: metadata.width, height: metadata.height },
+    size: metadata.autoOrient,
+    orientation: metadata.orientation ?? 1,
     subsampledJpeg:
       metadata.format === "jpeg" &&
       metadata.chromaSubsampling !== undefined &&

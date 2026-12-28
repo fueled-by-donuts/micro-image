@@ -10,7 +10,7 @@ import { readEntry, sha256, writeEntry } from "./disk-cache";
  * `?meta` endpoint leaves `srcset` out for the same reason.
  */
 export interface SourceMeta {
-  /** Intrinsic pixel width, read from the header the same way the proxy reads it. */
+  /** Intrinsic pixel width once upright, which is how the proxy serves it. */
   width: number;
   /** Intrinsic pixel height. */
   height: number;
@@ -23,7 +23,7 @@ const placeholderWidth = 16;
 const placeholderQuality = 50;
 
 /** Raise it when the same bytes and settings should give a different `SourceMeta`. */
-const cacheVersion = 1;
+const cacheVersion = 2;
 
 /**
  * One entry per path, checked against a hash of the bytes, so an edited file
@@ -84,9 +84,9 @@ const loadSharp = async () => (await import("sharp")).default;
 
 async function computeSourceMeta(bytes: Buffer, file: string): Promise<SourceMeta> {
   const sharp = await loadSharp();
-  // No `.rotate()`: the proxy does not apply EXIF orientation, so neither does
-  // this. Both paths have to report the same box for the same file.
-  const { width, height } = await sharp(bytes).metadata();
+  // The proxy turns a photo upright by its EXIF orientation, so the box has to have
+  // the upright shape, and the placeholder has to be turned with it.
+  const { width, height } = (await sharp(bytes).metadata()).autoOrient;
   if (!width || !height) {
     throw new Error(`micro-image: sharp could not read the dimensions of ${file}`);
   }
@@ -94,6 +94,7 @@ async function computeSourceMeta(bytes: Buffer, file: string): Promise<SourceMet
   // WebP rather than JPEG: it keeps the alpha channel, which JPEG would
   // flatten onto black for a transparent PNG.
   const lqip = await sharp(bytes)
+    .autoOrient()
     .resize({ width: placeholderWidth })
     .webp({ quality: placeholderQuality })
     .toBuffer();

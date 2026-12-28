@@ -65,6 +65,64 @@ export function makeWebp(options: MakeImageOptions = {}): Promise<Buffer> {
     .toBuffer();
 }
 
+/** The colour in each corner of `makeOriented`'s picture when it is the right way up. */
+export const uprightCorners = {
+  topLeft: [220, 30, 30],
+  topRight: [30, 200, 30],
+  bottomLeft: [30, 30, 220],
+  bottomRight: [240, 240, 240],
+} as const;
+
+/**
+ * Where each stored pixel belongs in the upright picture, per EXIF orientation.
+ * From the tag's definition (EXIF 2.32 §4.6.4 A, tag 0x0112), which says which
+ * side of the picture the stored first row and first column are: 6 is "row 0 is
+ * the right-hand side, column 0 is the top". Written out rather than taken from
+ * sharp, so the tests do not ask sharp to check itself.
+ */
+const uprightPosition: Record<
+  number,
+  (row: number, column: number, width: number, height: number) => [row: number, column: number]
+> = {
+  1: (row, column) => [row, column],
+  2: (row, column, width) => [row, width - 1 - column],
+  3: (row, column, width, height) => [height - 1 - row, width - 1 - column],
+  4: (row, column, _width, height) => [height - 1 - row, column],
+  5: (row, column) => [column, row],
+  6: (row, column, width) => [column, width - 1 - row],
+  7: (row, column, width, height) => [height - 1 - column, width - 1 - row],
+  8: (row, column, _width, height) => [height - 1 - column, row],
+};
+
+/**
+ * One picture, a different colour in each corner, stored the way a camera held
+ * at `orientation` stores it. `width` and `height` are those of the upright one.
+ */
+export function makeOriented(
+  orientation: number,
+  format: "jpeg" | "png" | "webp",
+  { width = 96, height = 64, quality = 90 }: MakeImageOptions = {}
+): Promise<Buffer> {
+  const onItsSide = orientation >= 5;
+  const storedWidth = onItsSide ? height : width;
+  const storedHeight = onItsSide ? width : height;
+  const data = Buffer.alloc(storedWidth * storedHeight * 3);
+
+  for (let row = 0; row < storedHeight; row++) {
+    for (let column = 0; column < storedWidth; column++) {
+      const [y, x] = uprightPosition[orientation]!(row, column, width, height);
+      const side = x < width / 2 ? "Left" : "Right";
+      const corner = uprightCorners[y < height / 2 ? `top${side}` : `bottom${side}`];
+      data.set(corner, (row * storedWidth + column) * 3);
+    }
+  }
+
+  return sharp(data, { raw: { width: storedWidth, height: storedHeight, channels: 3 } })
+    .withMetadata({ orientation })
+    [format]({ quality })
+    .toBuffer();
+}
+
 export interface MakeAnimatedOptions extends MakeImageOptions {
   /** Number of frames. Must be at least 2 for the result to be animated. */
   frames?: number;

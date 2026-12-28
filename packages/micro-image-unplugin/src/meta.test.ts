@@ -138,3 +138,38 @@ describe("the disk cache", () => {
     expect((await (await freshProcess())(file, cacheDirectory)).width).toBe(40);
   });
 });
+
+describe("a photo stored on its side", () => {
+  it("gets the box and the placeholder of the upright picture", async () => {
+    // Stored 40 x 20 with a red left half. Orientation 6 puts the left side on top.
+    const red = await sharp({
+      create: { width: 20, height: 20, channels: 3, background: "#f00" },
+    })
+      .png()
+      .toBuffer();
+    const stored = await sharp({
+      create: { width: 40, height: 20, channels: 3, background: "#00f" },
+    })
+      .composite([{ input: red, left: 0, top: 0 }])
+      .withMetadata({ orientation: 6 })
+      .png()
+      .toBuffer();
+    await writeFile(file, stored);
+
+    const meta = await (await freshProcess())(file, cacheDirectory);
+
+    expect({ width: meta.width, height: meta.height }).toEqual({ width: 20, height: 40 });
+
+    const lqip = Buffer.from(meta.placeholder.split(",")[1]!, "base64");
+    const { data, info } = await sharp(lqip)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect({ width: info.width, height: info.height }).toEqual({ width: 16, height: 32 });
+    const middleOf = (row: number) => [
+      ...data.subarray((row * 16 + 8) * 3, (row * 16 + 8) * 3 + 3),
+    ];
+    expect(middleOf(4)[0]).toBeGreaterThan(200);
+    expect(middleOf(28)[2]).toBeGreaterThan(200);
+  });
+});

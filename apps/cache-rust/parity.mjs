@@ -140,6 +140,30 @@ const files = {
   "error.jpg": ["image/jpeg", jpeg, {}, 500],
   "huge.jpg": ["image/jpeg", Buffer.alloc(3_000_000)],
 };
+// Every way a camera can store a photo. 1500 wide puts some widths on each side of the
+// points where the shrink-on-load factor changes, for the stored and the upright picture.
+for (let orientation = 2; orientation <= 8; orientation++) {
+  files[`turned-${orientation}.jpg`] = [
+    "image/jpeg",
+    await pixels(1500, 1100, 3)
+      .withMetadata({ orientation })
+      .jpeg({ progressive: orientation % 2 === 0 })
+      .toBuffer(),
+  ];
+}
+files["turned.png"] = [
+  "image/png",
+  await pixels(500, 400, 4).withMetadata({ orientation: 5 }).png().toBuffer(),
+];
+files["turned.webp"] = [
+  "image/webp",
+  await pixels(1300, 900, 4).withMetadata({ orientation: 8 }).webp().toBuffer(),
+];
+// smaller than anything made from it, so the original would win if it were upright
+files["turned-q1.jpg"] = [
+  "image/jpeg",
+  await pixels(700, 500, 3).withMetadata({ orientation: 6 }).jpeg({ quality: 1 }).toBuffer(),
+];
 const photo = new URL("../docs/public/neom-bA32w6lebJg-unsplash.jpg", import.meta.url);
 if (existsSync(photo)) files["photo.jpg"] = ["image/jpeg", readFileSync(photo)];
 

@@ -66,15 +66,26 @@ static VipsImage *open_source(const void *buf, size_t len) {
   return im;
 }
 
-// What sharp's `metadata()` tells the Node server. -1 when nothing decodes the bytes.
-int shim_probe(const void *buf, size_t len, int *width, int *height, int *pages, int *format,
-               int *is_uchar, int *sample_size, int *is_srgb, int *subsampled, void **icc,
-               size_t *icc_len) {
+// The EXIF orientation, 1 to 8. 1 is stored upright, and so is an image with no tag. From 5
+// up the picture is stored on its side.
+static int orientation_of(VipsImage *im) {
+  int orientation = 1;
+  if (vips_image_get_typeof(im, VIPS_META_ORIENTATION))
+    vips_image_get_int(im, VIPS_META_ORIENTATION, &orientation);
+  return orientation >= 1 && orientation <= 8 ? orientation : 1;
+}
+
+// What sharp's `metadata()` tells the Node server. -1 when nothing decodes the bytes. `width`
+// and `height` are those of the upright picture.
+int shim_probe(const void *buf, size_t len, int *width, int *height, int *orientation,
+               int *pages, int *format, int *is_uchar, int *sample_size, int *is_srgb,
+               int *subsampled, void **icc, size_t *icc_len) {
   const char *loader = vips_foreign_find_load_buffer(buf, len);
   VipsImage *im;
   if (!loader || !(im = open_source(buf, len))) return -1;
-  *width = vips_image_get_width(im);
-  *height = vips_image_get_height(im);
+  *orientation = orientation_of(im);
+  *width = *orientation >= 5 ? vips_image_get_height(im) : vips_image_get_width(im);
+  *height = *orientation >= 5 ? vips_image_get_width(im) : vips_image_get_height(im);
   *format = source_format(loader);
   *pages = vips_image_get_typeof(im, VIPS_META_N_PAGES) ? vips_image_get_n_pages(im) : 0;
   *is_uchar = vips_image_get_format(im) == VIPS_FORMAT_UCHAR;
@@ -175,12 +186,36 @@ int shim_decode(const void *buf, size_t len, int format, double load_shrink, int
   return 0;
 }
 
-// Resizes, blurs and encodes. Leaves `source` as it was.
+// sharp's StaySequential. Rotating and blurring read rows out of order, which a sequential
+// image cannot do until its pixels are in memory.
+static int leave_sequential(VipsImage **image) {
+  VipsImage *im = *image;
+  VipsImage *t = NULL;
+  if (!vips_image_is_sequential(im)) return 0;
+  if (!(t = vips_image_copy_memory(im))) return -1;
+  NEXT(im, t);
+  *image = im;
+  if (vips_copy(im, &t, NULL)) return -1;
+  NEXT(im, t);
+  vips_image_remove(im, VIPS_META_SEQUENTIAL);
+  *image = im;
+  return 0;
+}
+
+// Resizes, turns upright, blurs and encodes. Leaves `source` as it was. The target is that
+// of the upright picture.
 int shim_render(VipsImage *source, int target_w, int target_h, int format, int quality,
                 int full_chroma, double blur, void **out, size_t *out_len) {
   VipsImage *im = source;
   VipsImage *t = NULL;
   g_object_ref(im);
+
+  int orientation = orientation_of(im);
+  if (orientation >= 5) {
+    int side = target_w;
+    target_w = target_h;
+    target_h = side;
+  }
 
   double hs, vs;
   resolve_shrink(vips_image_get_width(im), vips_image_get_height(im), target_w, target_h, &hs, &vs);
@@ -194,15 +229,29 @@ int shim_render(VipsImage *source, int target_w, int target_h, int format, int q
   }
   if (resize)
     TRY(vips_resize(im, &t, 1.0 / hs, "vscale", 1.0 / vs, "kernel", VIPS_KERNEL_LANCZOS3, NULL));
-  if (blur > 0) {
-    if (vips_image_is_sequential(im)) {
-      if (!(t = vips_image_copy_memory(im))) {
+  if (orientation > 1) {
+    VipsAngle angle = orientation == 6 || orientation == 5   ? VIPS_ANGLE_D90
+                      : orientation == 3 || orientation == 4 ? VIPS_ANGLE_D180
+                      : orientation == 8 || orientation == 7 ? VIPS_ANGLE_D270
+                                                             : VIPS_ANGLE_D0;
+    if (angle != VIPS_ANGLE_D0) {
+      if (leave_sequential(&im)) {
         g_object_unref(im);
         return -1;
       }
-      NEXT(im, t);
-      TRY(vips_copy(im, &t, NULL));
-      vips_image_remove(im, VIPS_META_SEQUENTIAL);
+      TRY(vips_rot(im, &t, angle, NULL));
+    }
+    if (orientation == 2 || orientation == 4 || orientation == 5 || orientation == 7)
+      TRY(vips_flip(im, &t, VIPS_DIRECTION_HORIZONTAL, NULL));
+    // or an AVIF would tell the browser to turn it again
+    TRY(vips_copy(im, &t, NULL));
+    vips_image_remove(im, VIPS_META_ORIENTATION);
+    vips_image_remove(im, "exif-ifd0-Orientation");
+  }
+  if (blur > 0) {
+    if (leave_sequential(&im)) {
+      g_object_unref(im);
+      return -1;
     }
     TRY(vips_gaussblur(im, &t, blur, "precision", VIPS_PRECISION_INTEGER, "min_ampl", 0.2, NULL));
   }

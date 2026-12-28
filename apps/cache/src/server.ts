@@ -167,6 +167,8 @@ export interface CompressOptions {
    * it to sharp (`dropUnusedScans`). The pixels are identical either way.
    */
   dropJpegScans?: boolean;
+  /** The source's EXIF orientation (`Probe.orientation`). Only `dropJpegScans` needs it. */
+  orientation?: number;
   /** AVIF chroma layout, already resolved for this source. Default `avifChromaSubsampling`. */
   avifChroma?: "4:2:0" | "4:4:4";
 }
@@ -421,7 +423,7 @@ export function effectiveQuality(
  */
 export function pipelineVersionFor(chroma: AvifChroma): string {
   return [
-    1,
+    2,
     sharp.versions.sharp,
     sharp.versions.vips,
     sharp.versions.aom,
@@ -476,9 +478,15 @@ export function imageFromMime(
 export function compress(buffer: Buffer, options: CompressOptions): Promise<Buffer> {
   // Always bounded, even with no width. See `maxHeight`.
   const box = { width: options.width ?? maxWidth, height: maxHeight };
-  const input = options.dropJpegScans ? dropUnusedScans(buffer, box) : buffer;
+  // The scans are chosen by the stored size, so a photo stored on its side needs
+  // the box on its side too.
+  const storedBox =
+    (options.orientation ?? 1) >= 5 ? { width: box.height, height: box.width } : box;
+  const input = options.dropJpegScans ? dropUnusedScans(buffer, storedBox) : buffer;
 
-  let sharpImage = sharp(input, options.noOpProfile ? { ignoreIcc: true } : {});
+  // The encoders drop the EXIF orientation with the rest of the metadata, so the
+  // pixels are turned upright here, and `width` is the width of the upright picture.
+  let sharpImage = sharp(input, options.noOpProfile ? { ignoreIcc: true } : {}).autoOrient();
 
   sharpImage = sharpImage.resize({
     ...box,
@@ -765,17 +773,20 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
               quality: resolved.quality,
               noOpProfile: probed.noOpProfile,
               dropJpegScans,
+              orientation: probed.orientation,
               avifChroma,
             })
           );
 
           // Use the smallest of the two, but only when both are the same format.
           // Handing back the original because it happens to be smaller would answer
-          // `?format=webp` with jpeg bytes labelled image/webp.
+          // `?format=webp` with jpeg bytes labelled image/webp. An original that
+          // needs turning is never handed back: its size is not the one asked for.
           const converted = outputMime !== upstreamContentType;
-          const buffer = converted
-            ? compressedBuffer
-            : getSmallestImage(compressedBuffer, imageBuffer);
+          const buffer =
+            converted || probed.orientation !== 1
+              ? compressedBuffer
+              : getSmallestImage(compressedBuffer, imageBuffer);
 
           // The original survives only on the un-converted path, so it is still the
           // upstream mime; anything else is what we just encoded.
