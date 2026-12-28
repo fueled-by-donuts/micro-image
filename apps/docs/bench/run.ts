@@ -16,7 +16,8 @@
  * BENCH_LAYOUTS, BENCH_STRATEGIES and BENCH_VIEWPORTS take comma-separated names
  * to narrow a run. BENCH_RUNS sets the measured loads per cell (3). BENCH_HAR=1
  * writes a HAR of each cell's first measured load. BENCH_THROTTLE=off drops the
- * network throttling. BENCH_OUT moves the output directory. BENCH_CHROMIUM is a
+ * network throttling, BENCH_MBPS (10) and BENCH_LATENCY (40) change it, and
+ * BENCH_LAZY=off leaves the lazy grid out. BENCH_OUT moves the output directory. BENCH_CHROMIUM is a
  * Chromium binary to use instead of the one playwright-core expects.
  *
  * BENCH_APP_ROOT is another checkout of this repo, already built, whose proxy and
@@ -84,6 +85,9 @@ const PROXY_RUNNING = process.env.BENCH_PROXY_RUNNING === "1";
 const WARMUPS = 4;
 const RUNS = Number(process.env.BENCH_RUNS) || 3;
 const HAR = process.env.BENCH_HAR === "1";
+const MBPS = Number(process.env.BENCH_MBPS) || 10;
+/** The lazy grid is most of a load on a slow connection, and not what is timed there. */
+const LAZY = process.env.BENCH_LAZY !== "off";
 /**
  * Fast enough that a page finishes, slow enough that bytes show up in the
  * timings. Unthrottled, an observer's correction lands after the first fetch has
@@ -93,8 +97,8 @@ const THROTTLE =
   process.env.BENCH_THROTTLE === "off"
     ? undefined
     : {
-        latency: 40,
-        downloadThroughput: (10 * 1024 * 1024) / 8,
+        latency: Number(process.env.BENCH_LATENCY) || 40,
+        downloadThroughput: (MBPS * 1024 * 1024) / 8,
         uploadThroughput: (5 * 1024 * 1024) / 8,
       };
 
@@ -505,10 +509,12 @@ async function load(
   const { lcp, cls } = await paintMetrics(page);
 
   scrolled = true;
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  if (LAZY) await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForLoadState("networkidle");
   // lazy images that start after the scroll make networkidle fire early
-  await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+  if (LAZY) {
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+  }
   await page.waitForTimeout(500);
 
   const boxes = await page.evaluate(
@@ -669,7 +675,7 @@ function markdown(cells: Cell[], failures: string[]): string {
   const lines = [
     "# Browser benchmark",
     "",
-    `Chromium, ${RUNS} runs per cell after one warm-up, ${THROTTLE ? "throttled to 10 Mbps / 40 ms" : "unthrottled"}.`,
+    `Chromium, ${RUNS} runs per cell after one warm-up, ${THROTTLE ? `throttled to ${MBPS} Mbps / ${THROTTLE.latency} ms` : "unthrottled"}.`,
     "Fit = delivered width ÷ needed width (box CSS px × DPR); 1.00 is exact, above wastes bytes, below is blurry.",
     "Eager cell: fit · widths fetched (ph = blurred placeholder) · KB · ms until the last real fetch finished (LCP ms). Times are medians. ⚠ = fetches differed between runs.",
     "",

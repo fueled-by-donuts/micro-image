@@ -12,19 +12,22 @@ import {
 } from "../components/prose.component";
 import { layouts, screens, strategies, type Screen } from "../figures/benchmark";
 import AllTimesFigure from "../figures/all-times-figure";
+import ConnectionFigure from "../figures/connection-figure";
 import ContactSheetFigure from "../figures/contact-sheet-figure";
 import DownloadFigure from "../figures/download-figure";
 import FilmFigure from "../figures/film-figure";
 import RaceFigure from "../figures/race-figure";
+import ReceiptsFigure from "../figures/receipts-figure";
 import ScorecardFigure from "../figures/scorecard-figure";
 import SentenceFigure from "../figures/sentence-figure";
+import ThreeNumbersFigure from "../figures/three-numbers-figure";
 import TrafficFigure from "../figures/traffic-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
 
 const sections = {
   time: "Time: micro-image Loads First in Every Test",
   bytes: "Bytes: micro-image Downloads the Least in Every Layout",
-  javascript: "JavaScript: micro-image Adds 1.8 KB gzip",
+  javascript: "JavaScript: micro-image Adds 2.2 KB gzip",
   cpu: "Proxy CPU: micro-image Makes a Whole srcset with Less than Half of imgproxy's",
   method: "How This Was Measured",
   missing: "Not Measured",
@@ -57,11 +60,15 @@ const Comparison: PageWithLayout = () => (
         micro-image takes 280 ms and next/image takes 353 ms.
       </p>
       <p>
-        micro-image is faster because its files are smaller. It also compresses harder, so it scores
-        lower than next/image&apos;s AVIF in 40 of 46 quality tests. Its proxy uses 1.5× the memory
-        of imgproxy.
+        micro-image is faster because its files are smaller. It adds 2.2 KB of JavaScript to the
+        page, and next/image adds 6.5 KB. micro-image also compresses harder, so it scores lower
+        than next/image&apos;s AVIF in 40 of 46 quality tests. Its proxy uses 1.5× the memory of
+        imgproxy.
       </p>
     </PageHeader>
+    <ThreeNumbersFigure />
+    <ReceiptsFigure />
+    <ConnectionFigure />
     <RaceFigure />
     <SentenceFigure />
     <AllTimesFigure />
@@ -91,6 +98,11 @@ const Comparison: PageWithLayout = () => (
       All tools request the image at the same moment, while the browser reads the HTML. The time
       after that depends on the size of the file, so next/image, @unpic/react and the plain img
       finish within 4 ms of each other when they download the same file.
+    </P>
+    <P>
+      The lead is larger on a slower connection. On slow 4G (1.6 Mbps), a 768px photo on the laptop
+      takes 1.52 s with micro-image and 1.97 s with next/image. On Wi-Fi (50 Mbps), micro-image
+      takes 86 ms and next/image takes 104 ms, and the smallest lead is 1 ms.
     </P>
     <P>
       At full width on the laptop, part of the lead comes from a narrower file. micro-image's widest
@@ -240,16 +252,16 @@ const Comparison: PageWithLayout = () => (
 
     <H2 id="javascript">{sections.javascript}</H2>
     <P>
-      micro-image adds 1.8 KB of JavaScript after gzip. next/image adds 6.5 KB, and @unpic/react
+      micro-image adds 2.2 KB of JavaScript after gzip. next/image adds 6.5 KB, and @unpic/react
       adds 7.8 KB. Each package was bundled with rolldown 1.2.1 from an app with one image, then
       minified, with React left out.
     </P>
     <Table
       head={["Package", "Minified", "gzip", "brotli"]}
       rows={[
-        ["@micro-image/image (main, e09a91a)", "3.7 KB", "1.8 KB", "1.6 KB"],
+        ["@micro-image/image 0.0.6", "4.5 KB", "2.2 KB", "1.9 KB"],
         ["next/image (Next.js 16.2.12)", "17.9 KB", "6.5 KB", "5.8 KB"],
-        ["@unpic/react 1.0.2", "23.9 KB", "7.8 KB", "7.1 KB"],
+        ["@unpic/react 1.0.2", "24.0 KB", "7.8 KB", "7.1 KB"],
       ]}
     />
     <P>
@@ -332,8 +344,9 @@ const Comparison: PageWithLayout = () => (
       <li>
         Browser numbers: Chromium 141 (Playwright 1.56.1), in a container limited to 16 hardware
         threads that both proxies share. Each number is the median of 9 loads after a warm-up, at 10
-        Mbps with 40 ms of latency. The page and every image server share one address, so the
-        browser opens the same number of connections for every tool.
+        Mbps with 40 ms of latency. The slow 4G and Wi-Fi numbers are the median of 5 loads. The
+        page and every image server share one address, so the browser opens the same number of
+        connections for every tool.
       </li>
       <li>
         Proxy numbers: each server ran on three physical cores with their second hardware threads
