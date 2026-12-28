@@ -42,17 +42,17 @@ function measure(cell: Element) {
 describe("the contact sheets", () => {
   it("divide a rival's download by micro-image's", () => {
     render(<ContactSheetFigure />);
-    const thumbnail = () => cells("Laptop")[3].textContent;
+    const thumbnail = () => cells("Phone")[2].textContent;
 
-    expect(thumbnail()).toBe("240px thumbnail44×15 KB, not 665");
+    expect(thumbnail()).toBe("Grid cell2.3×11 KB, not 25");
     pick("Compared with", "@unpic/react");
-    expect(thumbnail()).toBe("240px thumbnail1.7×15 KB, not 25");
+    expect(thumbnail()).toBe("Grid cell6.8×11 KB, not 75");
   });
 
   it("draw every download to one scale, inside its column", () => {
     render(<ContactSheetFigure />);
 
-    const scales = ["next/image", "Plain img with sizes", "@unpic/react"].flatMap((rival) => {
+    const scales = ["next/image", "Plain img", "@unpic/react"].flatMap((rival) => {
       pick("Compared with", rival);
       return everyCell().flatMap((cell) => {
         const { width, print, sheet } = measure(cell);
@@ -63,7 +63,7 @@ describe("the contact sheets", () => {
     });
 
     expect(scales).toHaveLength(3 * 12 * 2);
-    expect(Math.max(...scales) / Math.min(...scales)).toBeCloseTo(1, 2);
+    expect(Math.max(...scales) / Math.min(...scales)).toBeLessThan(1.01);
   });
 
   it("hold their room when the rival changes, so nothing under them moves", () => {

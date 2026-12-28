@@ -2,41 +2,20 @@ import React from "react";
 import { Segmented } from "../components/controls.component";
 import Figure, { Steady } from "../components/figure.component";
 import { keepName } from "../components/prose.component";
-import { layouts, screens, strategies } from "./benchmark";
+import { layouts, rivals, screens, strategies } from "./benchmark";
 import { photo, print } from "./ladder";
 
 type Layout = (typeof layouts)[number];
 type Strategy = (typeof strategies)[number];
 
-/** Whose downloads the sheets are. */
-const rivals: ReadonlyArray<{ value: Strategy; label: string; downloads: string }> = [
-  {
-    value: "next/image, WebP",
-    label: "next/image",
-    downloads: `next/image downloads with sizes="100vw"`,
-  },
-  {
-    value: "next/image, AVIF",
-    label: "next/image, AVIF",
-    downloads: `next/image downloads as AVIF, with sizes="100vw"`,
-  },
-  {
-    value: "Plain img with sizes",
-    label: "Plain img with sizes",
-    downloads: "a plain img downloads when you write its sizes for each layout",
-  },
-  { value: "@unpic/react", label: "@unpic/react", downloads: "@unpic/react downloads" },
-];
-
-const Key = ({ downloads }: { downloads: string }) =>
+const Key = ({ rival }: { rival: Strategy }) =>
   keepName(
-    `The photo in color is what micro-image downloads. All the photos together are what ${downloads}.`
+    `The photo in color is what micro-image downloads. All the photos together are what ${rival === "Plain img" ? "a plain img" : rival} downloads.`
   );
 
 /** The benchmark's kilobytes: one download by a rival, cut into prints the size of micro-image's. */
 export default function ContactSheetFigure() {
-  const [strategy, setStrategy] = React.useState<Strategy>("next/image, WebP");
-  const rival = rivals.find(({ value }) => value === strategy)!;
+  const [strategy, setStrategy] = React.useState<Strategy>("next/image");
 
   return (
     <Figure
@@ -47,7 +26,7 @@ export default function ContactSheetFigure() {
           label="Compared with"
           labelHidden
           paired
-          options={rivals}
+          options={rivals.map((name) => ({ value: name, label: name }))}
           value={strategy}
           onChange={setStrategy}
         />
@@ -55,8 +34,8 @@ export default function ContactSheetFigure() {
       caption="A larger area means a larger download, and all twelve sheets use the same scale. Every tool gets the same source photo. At full width on the laptop, micro-image's file is 1900px wide, and the screen can show 2560px."
     >
       <div className="border-b border-line px-4 py-3 text-sm text-pretty text-muted sm:px-5">
-        <Steady longest={<Key downloads={rivals[2].downloads} />}>
-          <Key downloads={rival.downloads} />
+        <Steady longest={<Key rival="next/image, AVIF" />}>
+          <Key rival={strategy} />
         </Steady>
       </div>
       <div
@@ -88,7 +67,7 @@ export default function ContactSheetFigure() {
                   layout={layout}
                   own={kb("micro-image")}
                   other={kb(strategy)}
-                  most={Math.max(...rivals.map(({ value }) => kb(value)))}
+                  most={Math.max(...rivals.map(kb))}
                 />
               );
             })}
@@ -141,7 +120,10 @@ function Sheet({ own, other, most }: { own: number; other: number; most: number 
 
   // Full rows from the bottom up, then the row that is only part of one. The gap after a
   // sheet's last print is cut off, or a dense screen shows a sliver of the next one.
-  const prints = other / own;
+  const exact = other / own;
+  const whole = Math.round(exact);
+  // 3.02 prints would show the 0.02 as a stray line on a row of its own
+  const prints = Math.abs(exact - whole) < 0.02 ? whole : exact;
   const full = Math.floor(prints / columns);
   const rest = prints / columns - full;
   const end = "calc(100% - 1px)";

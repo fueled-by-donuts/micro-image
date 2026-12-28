@@ -55,7 +55,12 @@ export function Segmented<Value extends string | number>({
               onChange={() => onChange(option.value)}
               className="peer absolute inset-0 cursor-pointer appearance-none rounded-sm focus-visible:-outline-offset-1"
             />
-            <span className="flex h-8 items-center justify-center rounded-sm px-3 text-sm text-muted transition-colors duration-150 peer-checked:bg-ink peer-checked:font-medium peer-checked:text-paper hover:text-ink peer-checked:hover:text-paper pointer-coarse:h-10 pointer-coarse:min-w-10">
+            <span
+              className={cx(
+                "flex h-8 items-center justify-center rounded-sm px-3 text-sm whitespace-nowrap text-muted transition-colors duration-150 peer-checked:bg-ink peer-checked:font-medium peer-checked:text-paper hover:text-ink peer-checked:hover:text-paper pointer-coarse:h-10 pointer-coarse:min-w-10",
+                paired && "max-sm:px-1"
+              )}
+            >
               {option.label}
             </span>
           </label>

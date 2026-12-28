@@ -23,13 +23,13 @@ export default function FilmFigure() {
   return (
     <Figure
       id="load-time"
-      title="B. Load the same page seven ways"
+      title="B. Load the same page six ways"
       controls={
         <Button tone="play" onClick={clock.play} disabled={clock.playing}>
           Load the Page
         </Button>
       }
-      caption={`Each frame is a tenth of a second, and a strip ends when the photo has downloaded. "With sizes" means the page sets the sizes attribute. Measured in Chromium at 10 Mbps with 40 ms of latency, and played five times slower.`}
+      caption={`Each frame is a tenth of a second, and a strip ends when the photo has downloaded. Measured in Chromium at 10 Mbps with 40 ms of latency, and played five times slower.`}
     >
       <div className="flex flex-wrap gap-x-6 gap-y-3 border-b border-line px-4 py-3 sm:px-5">
         <Segmented

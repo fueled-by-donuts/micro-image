@@ -24,23 +24,23 @@ const hidden = (index: number) =>
 describe("the same photo downloaded with five tools", () => {
   it("rests where micro-image is done, also in another layout", () => {
     render(<DownloadFigure />);
-    expect(photos()[0]).toBe("micro-imageDone, 66 KB");
-    expect(photos()[4]).toBe("next/image, WebP66 of 665 KB");
+    expect(photos()[0]).toBe("micro-imageDone, 58 KB");
+    expect(photos()[4]).toBe("next/image58 of 175 KB");
     expect(hidden(0)).toBe(0);
-    expect(hidden(4)).toBeCloseTo((1 - 66 / 665) * 100, 1);
+    expect(hidden(4)).toBeCloseTo((1 - 58 / 175) * 100, 1);
 
     pick("Layout", "240px thumbnail");
-    expect(photos()[0]).toBe("micro-imageDone, 15 KB");
-    expect(photos()[4]).toBe("next/image, WebP15 of 665 KB");
+    expect(photos()[0]).toBe("micro-imageDone, 11 KB");
+    expect(photos()[4]).toBe("next/image11 of 25 KB");
     pick("Screen", "Phone");
-    expect(photos()[4]).toBe("next/image, WebP30 of 75 KB");
+    expect(photos()[4]).toBe("next/image24 of 33 KB");
   });
 
   it("plays from nothing to every photo complete", () => {
     render(<DownloadFigure />);
     fireEvent.click(button("Start the Downloads"));
     act(() => vi.advanceTimersByTime(160));
-    expect(photos()[0]).toBe("micro-image21 of 66 KB");
+    expect(photos()[0]).toBe("micro-image6 of 58 KB");
 
     act(() => vi.advanceTimersByTime(6000));
     expect(photos().every((text) => text!.includes("Done"))).toBe(true);
@@ -49,7 +49,7 @@ describe("the same photo downloaded with five tools", () => {
 
   it("follows the slider", () => {
     render(<DownloadFigure />);
-    slide("Downloaded so far", 33);
+    slide("Downloaded so far", 29);
     expect(hidden(0)).toBe(50);
   });
 });
