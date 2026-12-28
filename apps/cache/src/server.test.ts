@@ -28,10 +28,12 @@ import {
   makeApng,
   makeJpeg,
   makeLoopingGif,
+  makeOriented,
   makePng,
   makeSharpAnimatedGif,
   pngChunkTypes,
   startOrigin,
+  uprightCorners,
   type Origin,
 } from "./test-helpers";
 import { frameCount } from "./is-animated";
@@ -920,6 +922,130 @@ describe("GET /cache — animation handling, end to end [BUG-18, #52]", () => {
  * payload reaches sharp.
  */
 const UNDECODABLE = Buffer.alloc(64);
+
+/**
+ * A phone stores a portrait photo on its side, with an EXIF tag that says which
+ * way to turn it. The encoders drop that tag, so the pixels have to be turned.
+ */
+describe("GET /cache — EXIF orientation", () => {
+  /** The colour in the middle of each quarter of the picture. */
+  async function corners(image: Buffer) {
+    const { data, info } = await sharp(image)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const at = (x: number, y: number) => {
+      const start =
+        (Math.floor(info.height * y) * info.width + Math.floor(info.width * x)) * info.channels;
+      return [...data.subarray(start, start + 3)];
+    };
+
+    return {
+      topLeft: at(0.25, 0.25),
+      topRight: at(0.75, 0.25),
+      bottomLeft: at(0.25, 0.75),
+      bottomRight: at(0.75, 0.75),
+    };
+  }
+
+  /** How far the worst corner is from the colour it has when the picture is upright. */
+  const cornerDrift = async (image: Buffer) => {
+    const seen = await corners(image);
+    const drifts = (Object.keys(seen) as (keyof typeof seen)[]).flatMap((corner) =>
+      uprightCorners[corner].map((value, i) => Math.abs(value - seen[corner][i]!))
+    );
+
+    return Math.max(...drifts);
+  };
+
+  /** A lossy encode moves a flat colour by a few steps. Two corners differ by 190 or more. */
+  const encoderDrift = 25;
+
+  const orientations = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  describe.each(orientations)("orientation %i", (orientation) => {
+    it.each(["jpeg", "png", "webp", "avif", "gif"])(
+      "comes out upright as %s, at the width asked for",
+      async (format) => {
+        const photo = await makeOriented(orientation, "jpeg");
+        origin = await startOrigin({ "/photo.jpg": { body: photo, contentType: "image/jpeg" } });
+
+        const response = await get({ image: `${origin.url}/photo.jpg`, width: "48", format });
+
+        const { width, height, orientation: left } = await sharp(response.rawPayload).metadata();
+        expect({ width, height }).toEqual({ width: 48, height: 32 });
+        // a tag left behind would have the browser turn it a second time
+        expect(left ?? 1).toBe(1);
+        expect(await cornerDrift(response.rawPayload)).toBeLessThan(encoderDrift);
+      }
+    );
+
+    it.each(["png", "webp"] as const)("reads the tag of a %s too", async (format) => {
+      const photo = await makeOriented(orientation, format);
+      origin = await startOrigin({ "/photo": { body: photo, contentType: `image/${format}` } });
+
+      const response = await get({ image: `${origin.url}/photo`, width: "48", format: "jpeg" });
+
+      const { width, height } = await sharp(response.rawPayload).metadata();
+      expect({ width, height }).toEqual({ width: 48, height: 32 });
+      expect(await cornerDrift(response.rawPayload)).toBeLessThan(encoderDrift);
+    });
+  });
+
+  it("turns a photo that is blurred", async () => {
+    const photo = await makeOriented(6, "jpeg");
+    origin = await startOrigin({ "/photo.jpg": { body: photo, contentType: "image/jpeg" } });
+
+    const response = await get({
+      image: `${origin.url}/photo.jpg`,
+      width: "48",
+      format: "png",
+      blur: "1",
+    });
+
+    expect(await cornerDrift(response.rawPayload)).toBeLessThan(encoderDrift);
+  });
+
+  it("does not hand back a smaller original that is on its side", async () => {
+    const photo = await makeOriented(6, "jpeg", { quality: 1 });
+    origin = await startOrigin({ "/photo.jpg": { body: photo, contentType: "image/jpeg" } });
+
+    const response = await get({ image: `${origin.url}/photo.jpg`, quality: "100" });
+
+    expect(response.rawPayload.byteLength).toBeGreaterThan(photo.byteLength);
+    const { width, height, orientation } = await sharp(response.rawPayload).metadata();
+    expect({ width, height, orientation }).toEqual({
+      width: 96,
+      height: 64,
+      orientation: undefined,
+    });
+  });
+
+  it("asks for no more than the upright width of a photo stored on its side", async () => {
+    const photo = await makeOriented(6, "jpeg", { width: 64, height: 96 });
+    origin = await startOrigin({ "/photo.jpg": { body: photo, contentType: "image/jpeg" } });
+
+    // stored 96px wide, so 80 is a resize of the stored picture and not of the upright one
+    const response = await get({ image: `${origin.url}/photo.jpg`, width: "80", format: "webp" });
+
+    const { width, height } = await sharp(response.rawPayload).metadata();
+    expect({ width, height }).toEqual({ width: 64, height: 96 });
+  });
+
+  it("treats a tag outside 1 to 8 as no tag", async () => {
+    const photo = await makeOriented(1, "jpeg");
+    const tag = photo.indexOf(Buffer.from([0x12, 0x01, 0x03, 0x00, 0x01, 0, 0, 0]));
+    expect(tag).toBeGreaterThan(0);
+    photo[tag + 8] = 9;
+    origin = await startOrigin({ "/photo.jpg": { body: photo, contentType: "image/jpeg" } });
+
+    const response = await get({ image: `${origin.url}/photo.jpg`, width: "48", format: "webp" });
+
+    const { width, height } = await sharp(response.rawPayload).metadata();
+    expect({ width, height }).toEqual({ width: 48, height: 32 });
+    expect(await cornerDrift(response.rawPayload)).toBeLessThan(encoderDrift);
+  });
+});
 
 describe("GET /cache — source cache", () => {
   const widthOf = async (body: Buffer) => (await sharp(body).metadata()).width;

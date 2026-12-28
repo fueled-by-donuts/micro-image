@@ -29,6 +29,7 @@ extern "C" {
         len: usize,
         width: *mut c_int,
         height: *mut c_int,
+        orientation: *mut c_int,
         pages: *mut c_int,
         format: *mut c_int,
         is_uchar: *mut c_int,
@@ -127,8 +128,11 @@ fn take_error() -> String {
 
 #[derive(Clone, Copy, Debug)]
 pub struct Probe {
+    /// Of the upright picture, as `height` is.
     pub width: i32,
     pub height: i32,
+    /// The EXIF orientation says the stored pixels have to be turned or mirrored.
+    pub needs_turning: bool,
     pub frames: i32,
     pub no_op_profile: bool,
     /// A JPEG that stores chroma below full resolution.
@@ -140,7 +144,8 @@ pub struct Probe {
 
 /// `None` when nothing can decode the bytes.
 pub fn probe(buf: &[u8]) -> Option<Probe> {
-    let (mut width, mut height, mut pages, mut format) = (0, 0, 0, 0);
+    let (mut width, mut height, mut orientation) = (0, 0, 1);
+    let (mut pages, mut format) = (0, 0);
     let (mut uchar, mut sample_size, mut srgb, mut subsampled) = (0, 0, 0, 0);
     let mut icc: *mut c_void = std::ptr::null_mut();
     let mut icc_len = 0;
@@ -150,6 +155,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
             buf.len(),
             &mut width,
             &mut height,
+            &mut orientation,
             &mut pages,
             &mut format,
             &mut uchar,
@@ -182,6 +188,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
     Some(Probe {
         width,
         height,
+        needs_turning: orientation != 1,
         frames,
         no_op_profile,
         subsampled_jpeg: subsampled == 1,

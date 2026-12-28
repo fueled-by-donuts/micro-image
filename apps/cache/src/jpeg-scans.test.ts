@@ -156,6 +156,23 @@ describe("compress with dropJpegScans", () => {
     }
   );
 
+  // Upright, this photo is 1000 wide. 1/8 starts at 111 and below, but going by the stored
+  // 2000 it would start at 222, and the widths between would lose detail.
+  it.each([100, 150, 200])("goes by the upright size at width %i", async (width) => {
+    const stored = await photoLike();
+    const jpeg = await sharp(stored)
+      .withMetadata({ orientation: 6 })
+      .jpeg({ quality: 88, progressive: true })
+      .toBuffer();
+    const options = { contentType: "image/png", width, orientation: 6 };
+
+    const plain = await compress(jpeg, options);
+    const dropped = await compress(jpeg, { ...options, dropJpegScans: true });
+
+    expect((await sharp(plain).metadata()).width).toBe(width);
+    expect(dropped.equals(plain)).toBe(true);
+  });
+
   it("leaves a request without a width alone", async () => {
     const jpeg = await makeJpeg({ width: 300, height: 200 });
     const plain = await compress(jpeg, {});

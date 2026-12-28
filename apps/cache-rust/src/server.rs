@@ -34,7 +34,7 @@ const CACHE_CONTROL: &str =
     "public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable";
 
 /// Raise when an output changes in a way the libvips version does not show.
-const PIPELINE: &str = "rust/1";
+const PIPELINE: &str = "rust/2";
 
 pub struct Config {
     pub trusted_origins: String,
@@ -244,8 +244,10 @@ impl App {
             .await
             .map_err(Arc::new)?;
 
-        // the smaller of the two, but only when both are the same format
-        if mime == upstream_mime && source.record.body.len() <= encoded.len() {
+        // the smaller of the two, but only when both are the same format, and never an
+        // original that needs turning: its size is not the one asked for
+        let interchangeable = mime == upstream_mime && !probe.needs_turning;
+        if interchangeable && source.record.body.len() <= encoded.len() {
             return Ok(source.record.relabelled(&upstream_mime));
         }
         Ok(Record::new(&mime, encoded.into()))
