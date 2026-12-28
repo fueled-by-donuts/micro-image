@@ -112,7 +112,9 @@ export const strategyNames = [
   "exact",
   "plain-srcset",
   "next-image",
+  "next-image+sizes",
   "shipped-imgproxy",
+  "shipped-imgproxy+sizes",
   "unpic",
 ] as const;
 export type StrategyName = (typeof strategyNames)[number];

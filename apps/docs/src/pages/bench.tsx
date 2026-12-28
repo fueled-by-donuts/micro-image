@@ -46,7 +46,7 @@ export const getServerSideProps: GetServerSideProps<BenchProps> = async ({ query
   if (!origin || !proxy || !isStrategyName(strategy) || !isLayoutName(layout)) {
     return { notFound: true };
   }
-  if (strategy === "shipped-imgproxy" && !imgproxy) return { notFound: true };
+  if (strategy.startsWith("shipped-imgproxy") && !imgproxy) return { notFound: true };
   return { props: { strategy, layout: layouts[layout], origin, proxy, imgproxy } };
 };
 
@@ -129,7 +129,7 @@ function StrategyImage({
       />
     );
   }
-  if (strategy === "shipped-imgproxy") {
+  if (strategy === "shipped-imgproxy" || strategy === "shipped-imgproxy+sizes") {
     return (
       <ImageCacheProvider provider="imgproxy" cacheProxyUrl={imgproxy ?? ""}>
         <MicroImage
@@ -138,6 +138,7 @@ function StrategyImage({
           height={fixture.height}
           objectFit="cover"
           loading={lazy ? "lazy" : "eager"}
+          sizes={strategy === "shipped-imgproxy+sizes" && !lazy ? layout.exactSizes : undefined}
         />
       </ImageCacheProvider>
     );
@@ -162,14 +163,14 @@ function StrategyImage({
       />
     );
   }
-  if (strategy === "next-image") {
+  if (strategy === "next-image" || strategy === "next-image+sizes") {
     return (
       <NextImage
         alt=""
         src={path}
         width={fixture.width}
         height={fixture.height}
-        sizes="100vw"
+        sizes={strategy === "next-image+sizes" ? (lazy ? "auto" : layout.exactSizes) : "100vw"}
         preload={!lazy}
         style={imgStyle}
       />

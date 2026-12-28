@@ -22,7 +22,7 @@
  * BENCH_APP_ROOT is another checkout of this repo, already built, whose proxy and
  * docs app are measured instead of this one's. CI uses it to measure the base
  * branch with the PR's harness, so a difference between the two results comes
- * from the apps and never from the measuring code. BENCH_PORT moves the three
+ * from the apps and never from the measuring code. BENCH_PORT moves the
  * servers (3100), so two checkouts can be measured at once.
  *
  * BENCH_PROXY_RUNNING=1 measures a proxy that is already up, such as the Rust
@@ -31,7 +31,7 @@
  */
 import { spawn, type ChildProcess } from "child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
-import { createServer } from "http";
+import { Agent, createServer, request as httpRequest } from "http";
 import { join, resolve } from "path";
 import { chromium, type Browser, type Page } from "playwright-core";
 import {
@@ -57,7 +57,7 @@ const SOURCE = join(__dirname, "..", "public", "neom-bA32w6lebJg-unsplash.jpg");
 const OUT = resolve(process.env.BENCH_OUT ?? join(__dirname, "results"));
 
 const HOST = "127.0.0.1";
-/** The docs app's port. The fixtures take the next one up, and the proxy sits 1000 above. */
+/** The docs app's port. The fixtures and the front take the next two, and the proxy sits 1000 above. */
 const PORT = Number(process.env.BENCH_PORT) || 3100;
 /** Serves the docs app, and the fixtures to the `next-image` row. */
 const ORIGIN = `http://${HOST}:${PORT}`;
@@ -68,7 +68,16 @@ const ORIGIN = `http://${HOST}:${PORT}`;
 const FIXTURE_ORIGIN = `http://${HOST}:${PORT + 1}`;
 // the proxy binds `localhost` (apps/cache/src/index.ts)
 const PROXY_ROOT = `http://localhost:${PORT + 1000}`;
-const PROXY = `${PROXY_ROOT}/cache`;
+/**
+ * One address for the page and for every image server. Chromium opens six HTTP/1.1
+ * connections to each address. With the proxy on its own, a `next/image` photo would
+ * take one of the page's six and hold a script back, and every other row's photo would
+ * share the bandwidth with six scripts: up to 20 ms, for the same bytes.
+ */
+const FRONT = `http://${HOST}:${PORT + 2}`;
+const PROXY = `${FRONT}/cache`;
+/** The imgproxy the `shipped-imgproxy` rows go to, behind the front like the others. */
+const IMGPROXY_ROOT = process.env.BENCH_IMGPROXY_URL;
 const PROXY_RUNNING = process.env.BENCH_PROXY_RUNNING === "1";
 
 /** Warm-up loads in flight at once. Measured loads always run one at a time. */
@@ -126,7 +135,7 @@ async function main() {
     throw new Error("build first: npm run build");
   }
   // a server left on any of the ports would answer and be measured instead
-  for (const url of [ORIGIN, FIXTURE_ORIGIN, ...(PROXY_RUNNING ? [] : [PROXY_ROOT])]) {
+  for (const url of [ORIGIN, FIXTURE_ORIGIN, FRONT, ...(PROXY_RUNNING ? [] : [PROXY_ROOT])]) {
     if (await isUp(url)) throw new Error(`${url} is already in use`);
   }
 
@@ -140,6 +149,7 @@ async function main() {
   }
 
   const fixtureServer = serveFixtures();
+  const front = serveFront();
   const children = [
     start(
       "docs",
@@ -152,7 +162,12 @@ async function main() {
         String(PORT),
       ],
       DOCS,
-      { NODE_ENV: "production", BENCH_ORIGIN: FIXTURE_ORIGIN, BENCH_PROXY_URL: PROXY }
+      {
+        NODE_ENV: "production",
+        BENCH_ORIGIN: FIXTURE_ORIGIN,
+        BENCH_PROXY_URL: PROXY,
+        ...(IMGPROXY_ROOT && { BENCH_IMGPROXY_URL: FRONT }),
+      }
     ),
   ];
   if (!PROXY_RUNNING) {
@@ -184,6 +199,7 @@ async function main() {
   } finally {
     children.forEach((child) => child.kill());
     fixtureServer.close();
+    front.close();
   }
 }
 
@@ -208,6 +224,32 @@ function serveFixtures() {
       .end(readFileSync(join(FIXTURES, match[1])));
   });
   server.listen(PORT + 1, HOST);
+  return server;
+}
+
+/** Hands each request to the server its path belongs to. */
+function serveFront() {
+  const agent = new Agent({ keepAlive: true });
+  const targetOf = (path: string) => {
+    if (path.startsWith("/cache")) return PROXY_ROOT;
+    if (IMGPROXY_ROOT && path.startsWith("/insecure/")) return IMGPROXY_ROOT;
+    return ORIGIN;
+  };
+  const server = createServer((request, response) => {
+    const { url = "/", method, headers } = request;
+    const upstream = httpRequest(
+      new URL(url, targetOf(url)),
+      { method, headers, agent },
+      (answer) => {
+        response.writeHead(answer.statusCode ?? 502, answer.headers);
+        answer.pipe(response);
+      }
+    );
+    upstream.on("error", () => response.destroy());
+    response.on("close", () => upstream.destroy());
+    request.pipe(upstream);
+  });
+  server.listen(PORT + 2, HOST);
   return server;
 }
 
@@ -283,7 +325,7 @@ async function warmUp(browser: Browser, layout: LayoutName): Promise<Map<string,
 }
 
 function pageUrl(layout: LayoutName, strategy: StrategyName): string {
-  return `${ORIGIN}/bench?strategy=${encodeURIComponent(strategy)}&layout=${layout}`;
+  return `${FRONT}/bench?strategy=${encodeURIComponent(strategy)}&layout=${layout}`;
 }
 
 class NoSuchPage extends Error {}
