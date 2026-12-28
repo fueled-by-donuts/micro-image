@@ -36,8 +36,8 @@ export function imageMarkup(props: ImageProps, config: ImageCacheConfig) {
     image: {
       src: getUrlBuilder(config.provider)({ ...options, blur: 5 })(500),
       srcset: generateSrcSet(intrinsicWidth, urlForWidth),
-      // React measures an eager image that has no `sizes`. Here nothing will, so it
-      // gets the viewport, capped at the image's own width.
+      // Nobody knows the width of an eager image's box yet, so it gets the viewport,
+      // capped at the image's own width.
       sizes: sizes ?? (loading === "lazy" ? defaultSizes : viewportSizes)(intrinsicWidth),
       loading,
       alt: alt || "",

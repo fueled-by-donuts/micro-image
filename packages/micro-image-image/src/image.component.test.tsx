@@ -4,6 +4,7 @@
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, act, cleanup, fireEvent } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import Image from "./image.component";
 import { ImageCacheProvider } from "./image-cache-provider";
@@ -208,7 +209,7 @@ describe("Image — first paint", () => {
     expect(img()!.getAttribute("sizes")).toBe("auto, (max-width: 800px) 100vw, 800px");
   });
 
-  it("ships no srcset for an eager image without sizes until its box is measured", () => {
+  it("ships no srcset for an eager image the browser renders itself until its box is measured", () => {
     const { img } = renderImage({ loading: "eager" });
 
     expect(img()!.getAttribute("loading")).toBe("eager");
@@ -239,12 +240,80 @@ describe("Image — first paint", () => {
     expect(img()!.getAttribute("sizes")).toBe("800px");
   });
 
-  it("server-renders a noscript copy with a srcset for browsers without JavaScript", () => {
-    const html = renderToString(<Image src={SRC} width={800} height={600} loading="eager" />);
+  /** What the browser has once it parsed the server's HTML, before any of our JavaScript. */
+  function serverHtml(image: React.JSX.Element) {
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(image);
+    return { container, img: () => container.querySelector("img")! };
+  }
 
-    expect(html).toMatch(/<noscript><img srcSet="[^"]+" sizes="auto, 100vw"/);
-    // nothing outside the noscript for React to preload at the viewport width
-    expect(html).not.toContain('rel="preload"');
+  async function hydrate(container: HTMLElement, image: React.JSX.Element) {
+    const errors: unknown[] = [];
+    const root = await act(async () =>
+      hydrateRoot(container, image, { onRecoverableError: (error) => errors.push(error) })
+    );
+    return { root, errors };
+  }
+
+  it("server-renders an eager image without sizes at the width of the window", () => {
+    const { img } = serverHtml(<Image src={SRC} width={800} height={600} loading="eager" />);
+
+    expect(img().getAttribute("sizes")).toBe("100vw");
+    expect(widths(img().srcset).at(-1)).toBe("1900w");
+  });
+
+  it("caps those sizes at the source's own width", () => {
+    const { img } = serverHtml(<Image {...micro(800)} loading="eager" />);
+
+    expect(img().getAttribute("sizes")).toBe("(max-width: 800px) 100vw, 800px");
+  });
+
+  it("leaves the server's sizes alone when React takes over, so nothing is fetched twice", async () => {
+    const image = <Image src={SRC} width={800} height={600} loading="eager" alt="a cat" />;
+    const { container, img } = serverHtml(image);
+    const element = img();
+    const before = container.innerHTML;
+
+    const { root, errors } = await hydrate(container, image);
+
+    expect(errors).toEqual([]);
+    expect(img()).toBe(element);
+    expect(container.innerHTML).toBe(before);
+    expect(FakeResizeObserver.instances).toHaveLength(0);
+    act(() => root.unmount());
+  });
+
+  it("takes the placeholder off an image that loaded before React took over", async () => {
+    const placeholder = "data:image/jpeg;base64,AAAA";
+    const image = (
+      <Image _micro={{ src: SRC, width: 800, height: 600, placeholder }} loading="eager" />
+    );
+    const { container, img } = serverHtml(image);
+    expect(img().parentElement!.style.backgroundImage).toContain(placeholder);
+    Object.defineProperties(img(), { complete: { value: true }, naturalWidth: { value: 800 } });
+
+    const { root } = await hydrate(container, image);
+
+    expect(img().parentElement!.style.backgroundImage).toBe("");
+    act(() => root.unmount());
+  });
+
+  it.each([
+    ["removes an image that failed", () => Promise.reject(new Error("broken")), 0],
+    ["keeps an svg without a size", () => Promise.resolve(), 1],
+  ])("%s before React took over", async (_, decode, left) => {
+    const image = <Image src={SRC} width={800} height={600} loading="eager" alt="a cat" />;
+    const { container, img } = serverHtml(image);
+    Object.defineProperties(img(), {
+      complete: { value: true },
+      naturalWidth: { value: 0 },
+      decode: { value: decode },
+    });
+
+    const { root } = await hydrate(container, image);
+
+    expect(container.querySelectorAll("img")).toHaveLength(left);
+    act(() => root.unmount());
   });
 
   it("disconnects the observer on unmount", () => {
@@ -404,7 +473,7 @@ describe("Image — renders", () => {
 
     renderImage({ loading: "eager" });
 
-    // the srcset's, for the noscript copy and the measured image
+    // the srcset's
     expect(encode.mock.calls.filter(([value]) => value === SRC)).toHaveLength(1);
   });
 });

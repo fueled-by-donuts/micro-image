@@ -206,7 +206,8 @@ gated on [ADR 0011](docs/adr/0011-provider-selection.md), which is still `propos
 > #71 fixed BUG-10 for lazy images and for eager images with a written `sizes`. An eager image
 > without `sizes` still ships no `srcset` until its box is measured, on purpose: nothing knows
 > its slot before layout, and a viewport guess fetched 1.2–3× the needed width for a column or
-> grid cell in the browser benchmark.
+> grid cell in the browser benchmark. [ADR 0015](docs/adr/0015-react-eager-sizes.md) reverses that
+> for server-rendered images.
 
 > **BUG-11 was closed the same way** — see
 > [#19](https://github.com/veksen/micro-image/issues/19). `getImageProportions` read the size of

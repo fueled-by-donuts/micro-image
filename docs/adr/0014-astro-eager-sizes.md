@@ -26,3 +26,4 @@ A lazy image needs none of this. `sizes="auto"` gives it the exact container wid
   a 1280px window takes the 1300px file, where the exact choice is 1000px. Passing `sizes` fixes it.
 - The same `<Image loading="eager">` behaves differently in React and in Astro. Shipping a
   measuring script in Astro would make them match, and would put JavaScript on a page that has none.
+  Since `0015`, server-rendered React does the same as Astro.
