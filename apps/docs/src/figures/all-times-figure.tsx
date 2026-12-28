@@ -113,7 +113,8 @@ const Dot = ({ name, ms, className }: { name: string; ms: number; className: str
   </span>
 );
 
-const Key = ({ className, children }: { className: string; children: string }) => (
+/** A dot and the tool it stands for. */
+export const Key = ({ className, children }: { className: string; children: string }) => (
   <li className="flex items-center gap-2">
     <span aria-hidden="true" className={cx("size-3 shrink-0 rounded-full", className)} />
     <span>{keepName(children)}</span>

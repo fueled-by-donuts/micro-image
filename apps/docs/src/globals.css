@@ -234,6 +234,12 @@
   }
 }
 
+/* Paper torn off along its bottom edge. */
+@utility receipt {
+  mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% /
+    12px 100%;
+}
+
 /* A drawing that fills in from the left, the way requests travel through it. */
 @keyframes sweep {
   from {

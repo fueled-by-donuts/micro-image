@@ -21,6 +21,17 @@ export const rivals = [
   "@unpic/react",
 ] as const satisfies ReadonlyArray<(typeof strategies)[number]>;
 
+/** What each one adds to the page's JavaScript, in kilobytes after gzip, without React. */
+export const javascript: Record<(typeof strategies)[number], number> = {
+  "micro-image": 2.2,
+  "micro-image on imgproxy": 2.2,
+  "next/image": 6.5,
+  "next/image, AVIF": 6.5,
+  "Plain img": 0,
+  // its Next.js entry, which is the one the benchmark loads
+  "@unpic/react": 9.1,
+};
+
 export const layouts = ["Full width", "768px column", "Grid cell", "240px thumbnail"] as const;
 
 /** A row for each strategy, a column for each layout. */
