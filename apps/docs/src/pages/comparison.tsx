@@ -17,6 +17,7 @@ import ContactSheetFigure from "../figures/contact-sheet-figure";
 import DownloadFigure from "../figures/download-figure";
 import EndToEndFigure from "../figures/end-to-end-figure";
 import FilmFigure from "../figures/film-figure";
+import LiveFigure from "../figures/live-figure";
 import RaceFigure from "../figures/race-figure";
 import ReceiptsFigure from "../figures/receipts-figure";
 import ScorecardFigure from "../figures/scorecard-figure";
@@ -68,6 +69,7 @@ const Comparison: PageWithLayout = () => (
         imgproxy.
       </p>
     </PageHeader>
+    <LiveFigure />
     <BudgetFigure />
     <EndToEndFigure />
     <ScrollFigure />
