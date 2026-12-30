@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { resetBrowser, stubBrowser } from "../test-helpers";
 import Comparison from "../pages/comparison";
 import docsLayout from "./docs";
 import { nav } from "./nav";
@@ -11,7 +12,7 @@ vi.mock("next/router", () => ({ useRouter: () => router }));
 // Next.js replaces the call while it builds
 vi.mock("next/font/local", () => ({ default: () => ({ variable: "" }) }));
 
-afterEach(cleanup);
+afterEach(resetBrowser);
 
 type Options = Parameters<typeof docsLayout>[0];
 
@@ -49,11 +50,12 @@ describe("the layout of a docs page", () => {
   });
 
   it("leads from the menu to each comparison on its page", () => {
+    stubBrowser();
     router.asPath = "/comparison";
     render(<Comparison />);
     const parts = nav.flatMap(({ links }) => links).flatMap((link) => link.parts ?? []);
 
-    expect(parts).toHaveLength(14);
+    expect(parts).toHaveLength(15);
     for (const { href } of parts) {
       expect(document.querySelector(`figure[id="${href.split("#")[1]}"]`)).not.toBeNull();
     }
