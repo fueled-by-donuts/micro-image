@@ -11,13 +11,16 @@ import {
 } from "../components/prose.component";
 import { layouts, screens, strategies, type Screen } from "../figures/benchmark";
 import AllTimesFigure from "../figures/all-times-figure";
+import BudgetFigure from "../figures/budget-figure";
 import ConnectionFigure from "../figures/connection-figure";
 import ContactSheetFigure from "../figures/contact-sheet-figure";
 import DownloadFigure from "../figures/download-figure";
+import EndToEndFigure from "../figures/end-to-end-figure";
 import FilmFigure from "../figures/film-figure";
 import RaceFigure from "../figures/race-figure";
 import ReceiptsFigure from "../figures/receipts-figure";
 import ScorecardFigure from "../figures/scorecard-figure";
+import ScrollFigure from "../figures/scroll-figure";
 import SentenceFigure from "../figures/sentence-figure";
 import ThreeNumbersFigure from "../figures/three-numbers-figure";
 import TrafficFigure from "../figures/traffic-figure";
@@ -65,6 +68,9 @@ const Comparison: PageWithLayout = () => (
         imgproxy.
       </p>
     </PageHeader>
+    <BudgetFigure />
+    <EndToEndFigure />
+    <ScrollFigure />
     <ThreeNumbersFigure />
     <ReceiptsFigure />
     <ConnectionFigure />

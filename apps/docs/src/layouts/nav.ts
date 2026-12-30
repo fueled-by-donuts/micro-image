@@ -25,6 +25,9 @@ export const nav: Array<{ title: string; links: NavLink[] }> = [
         href: "/comparison",
         label: "Comparison",
         parts: [
+          { href: "/comparison#budget", label: "Comparison L: Same Data" },
+          { href: "/comparison#end-to-end", label: "Comparison M: End to End" },
+          { href: "/comparison#scroll", label: "Comparison N: Scroll" },
           { href: "/comparison#three-numbers", label: "Comparison I: Three Numbers" },
           { href: "/comparison#receipts", label: "Comparison J: Receipts" },
           { href: "/comparison#connection", label: "Comparison K: Connection" },
