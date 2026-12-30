@@ -53,7 +53,7 @@ describe("the layout of a docs page", () => {
     render(<Comparison />);
     const parts = nav.flatMap(({ links }) => links).flatMap((link) => link.parts ?? []);
 
-    expect(parts).toHaveLength(11);
+    expect(parts).toHaveLength(14);
     for (const { href } of parts) {
       expect(document.querySelector(`figure[id="${href.split("#")[1]}"]`)).not.toBeNull();
     }
