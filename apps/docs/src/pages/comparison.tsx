@@ -65,34 +65,36 @@ export default function Comparison() {
       <div className="flex flex-col gap-3">
         <h1 className="text-2xl font-bold">Comparison</h1>
         <p>
-          micro-image downloaded fewer bytes than next/image in every test on this page. On a
-          laptop, micro-image fetched 15 KB for a 240px thumbnail where next/image fetched 665 KB,
-          because micro-image picks a file about as wide as the image and next/image, with
-          sizes=&quot;100vw&quot;, picks one as wide as the screen. On the server,
-          micro-image&apos;s proxy makes a whole srcset of one photo with 31–42% of imgproxy&apos;s
-          CPU. micro-image pays for that in three places. Without a written sizes, its first image
-          starts only after JavaScript runs, which puts it 49–87 ms behind next/image on a phone.
-          Its files score lower than next/image&apos;s AVIF in 40 of 46 quality tests, because it
-          encodes at a lower quality setting. Its proxy uses 1.7× the memory of imgproxy, and more
-          CPU to turn an ordinary JPEG into a single JPEG or WebP.
+          micro-image downloaded fewer bytes than next/image in every test on this page, and its
+          first image finished loading sooner. With a written sizes, a 240px thumbnail on a laptop
+          took 11 KB, where next/image with sizes=&quot;100vw&quot; fetched 665 KB, a file as wide
+          as the screen. On the server, micro-image&apos;s proxy makes a whole srcset of one photo
+          with 31–42% of imgproxy&apos;s CPU. micro-image pays for that in three places. Without a
+          written sizes, its first image downloads a file for the full window: 117 KB instead of 5
+          KB for that thumbnail on a desktop. Its files score lower than next/image&apos;s AVIF in
+          40 of 46 quality tests, because it encodes at a lower quality setting. Its proxy uses 1.7×
+          the memory of imgproxy, and more CPU to turn an ordinary JPEG into a single JPEG or WebP.
         </p>
         <p>
           These results come from one 5272px photo in four layouts on three screens, plus 10 images
           for the quality tests. Bytes, times and quality were measured on main at commit e09a91a on
-          2026-12-24, with the Rust proxy in the container that ships it. The proxy&apos;s CPU and
-          memory were measured on 2026-12-27 at commit 6d40af1, whose container makes the same files
-          with faster image libraries. The 0.0.5 release on npm has the same component code. The
-          runs pass src, width and height by hand; the build plugin is in the repository but not
-          published, and it was not measured.
+          2026-12-24, with the Rust proxy in the container that ships it. The rows without a written
+          sizes were measured again on 2026-12-28, with the component that is now in 0.0.7. The
+          proxy&apos;s CPU and memory were measured on 2026-12-27 at commit 6d40af1, whose container
+          makes the same files with faster image libraries. The runs pass src, width and height by
+          hand; the build plugins were not measured.
         </p>
       </div>
 
-      <Section title="Bytes: micro-image downloads the least in every layout">
+      <Section title="Bytes: micro-image downloads the least when sizes is written">
         <p>
-          micro-image downloads less than next/image, a hand-written sizes and @unpic/react in every
-          cell of the three tables below. In a slot narrower than the screen, the saving comes from
-          width: micro-image fetches a file about as wide as the slot. At full width, where every
-          option fetches about 1900px, it comes from micro-image&apos;s AVIF settings.
+          With a written sizes, micro-image downloads less than next/image, a hand-written sizes and
+          @unpic/react in every cell of the three tables below. Without one, it still downloads less
+          than next/image in every cell, but its file is as wide as the window, so in a narrow slot
+          it can download more than the other two. In a slot narrower than the screen, the saving
+          comes from width: with a written sizes, micro-image fetches a file about as wide as the
+          slot. At full width, where every option fetches about 1900px, it comes from
+          micro-image&apos;s AVIF settings.
         </p>
         <p>Kilobytes downloaded for the first, eager image. All rows use the same source photo.</p>
         <ul className="list-disc pl-6 flex flex-col gap-1">
@@ -100,13 +102,16 @@ export default function Comparison() {
             micro-image gets AVIF at quality 50, effort 3, with half-resolution colour (4:2:0),
             because the source JPEG stores its colour that way. Its proxy picks the format from the
             browser&apos;s Accept header. The &quot;sizes written&quot; row passes a sizes that
-            matches the box.
+            matches the box. The other row passes none, so the server&apos;s HTML says the image is
+            as wide as the window.
           </li>
           <li>
             micro-image on imgproxy is the same component with provider=&quot;imgproxy&quot;,
             against imgproxy 4.0.26 set to the same quality per format and the same AVIF effort,
             with IMGPROXY_AUTO_AVIF and IMGPROXY_AUTO_WEBP on. The provider leaves the format out of
-            the URL, so imgproxy also picks AVIF from the Accept header.
+            the URL, so imgproxy also picks AVIF from the Accept header. This row is from
+            2026-12-24, when an image without a written sizes still waited for JavaScript to measure
+            its box, and then fetched a file for that box.
           </li>
           <li>
             next/image uses sizes=&quot;100vw&quot;, its usual value when the layout is unknown. Its
@@ -129,7 +134,7 @@ export default function Comparison() {
         <Table
           head={["", ...layouts]}
           rows={[
-            ["micro-image", ...kb(117, 24, 19, 5)],
+            ["micro-image", ...kb(117, 117, 117, 117)],
             ["micro-image, sizes written", ...kb(117, 24, 19, 5)],
             ["micro-image on imgproxy", ...kb(115, 24, 20, 5)],
             ["next/image, WebP", ...kb(175, 175, 175, 175)],
@@ -142,7 +147,7 @@ export default function Comparison() {
         <Table
           head={["", ...layouts]}
           rows={[
-            ["micro-image", ...kb(117, 84, 66, 15)],
+            ["micro-image", ...kb(117, 117, 117, 117)],
             ["micro-image, sizes written", ...kb(117, 84, 58, 11)],
             ["micro-image on imgproxy", ...kb(115, 84, 67, 15)],
             ["next/image, WebP", ...kb(665, 665, 665, 665)],
@@ -155,7 +160,7 @@ export default function Comparison() {
         <Table
           head={["", ...layouts]}
           rows={[
-            ["micro-image", ...kb(51, 51, 15, 30)],
+            ["micro-image", ...kb(51, 51, 51, 51)],
             ["micro-image, sizes written", ...kb(51, 43, 11, 24)],
             ["micro-image on imgproxy", ...kb(49, 49, 15, 30)],
             ["next/image, WebP", ...kb(75, 75, 75, 75)],
@@ -243,18 +248,20 @@ export default function Comparison() {
         <p>
           On the laptop at full width, part of micro-image&apos;s saving is a smaller image.
           micro-image&apos;s widths stop at 1900px, so it delivers 74% of the 2560px the box needs,
-          where next/image fetches 3840px, 150% of it. Everywhere else, without a written sizes,
-          micro-image picks a width at most 25% wider than the box.
+          where next/image fetches 3840px, 150% of it. Everywhere else, with a written sizes,
+          micro-image picks a width at most 25% wider than the box. Without one, the 240px thumbnail
+          gets a 1900px file on the desktop and the laptop.
         </p>
         <p>
-          On the phone, micro-image fetches a 600px file for the grid cell, where @unpic/react
-          fetches 1200px, 2.4× the width the cell needs. Below 768px, @unpic/react falls back to
-          sizes=&quot;100vw&quot;. On desktop it fetches the same widths as the hand-written sizes,
-          and micro-image still downloads less because it gets AVIF.
+          On the phone, with a written sizes, micro-image fetches a 500px file for the grid cell,
+          where @unpic/react fetches 1200px, 2.4× the width the cell needs. Below 768px,
+          @unpic/react falls back to sizes=&quot;100vw&quot;. On desktop it fetches the same widths
+          as the hand-written sizes, and micro-image with a written sizes still downloads less
+          because it gets AVIF.
         </p>
         <p>
-          On imgproxy, micro-image downloads within 2 KB of what it downloads from its own proxy in
-          every cell, because both servers send AVIF at the same quality and effort.
+          On imgproxy, micro-image downloads within 2 KB of what it downloads from its own proxy at
+          the same width, because both servers send AVIF at the same quality and effort.
         </p>
         <p>
           Below the fold, six lazy images in a grid cost micro-image 65 KB on desktop, and 67 KB on
@@ -266,13 +273,13 @@ export default function Comparison() {
         </p>
       </Section>
 
-      <Section title="Time: micro-image is first with a written sizes, and behind on phones without one">
+      <Section title="Time: micro-image finishes before next/image, and before every row when sizes is written">
         <p>Milliseconds from the document request until the eager image finished downloading.</p>
         <p className="font-medium">Desktop, 1920×1080 at DPR 1</p>
         <Table
           head={["", ...layouts]}
           rows={[
-            ["micro-image", ...ms(396, 311, 320, 308)],
+            ["micro-image", ...ms(300, 301, 300, 301)],
             ["micro-image, sizes written", ...ms(301, 174, 155, 108)],
             ["micro-image on imgproxy", ...ms(1079, 557, 530, 438)],
             ["next/image, WebP", ...ms(348, 347, 346, 345)],
@@ -285,7 +292,7 @@ export default function Comparison() {
         <Table
           head={["", ...layouts]}
           rows={[
-            ["micro-image", ...ms(397, 361, 358, 315)],
+            ["micro-image", ...ms(300, 300, 299, 300)],
             ["micro-image, sizes written", ...ms(300, 274, 246, 132)],
             ["micro-image on imgproxy", ...ms(1092, 916, 823, 501)],
             ["next/image, WebP", ...ms(735, 736, 739, 741)],
@@ -298,7 +305,7 @@ export default function Comparison() {
         <Table
           head={["", ...layouts]}
           rows={[
-            ["micro-image", ...ms(347, 344, 318, 330)],
+            ["micro-image", ...ms(236, 236, 236, 236)],
             ["micro-image, sizes written", ...ms(237, 225, 135, 176)],
             ["micro-image on imgproxy", ...ms(711, 700, 501, 596)],
             ["next/image, WebP", ...ms(268, 269, 269, 268)],
@@ -314,39 +321,39 @@ export default function Comparison() {
           ms ahead of @unpic/react at 1920px and 2 ms at 1280px.
         </p>
         <p>
-          Without a written sizes, micro-image&apos;s eager image has no srcset in the server HTML.
-          The component waits for hydration, measures the box, then sets srcset, so the request
-          starts after JavaScript runs. On a phone that puts micro-image 49–79 ms behind next/image
-          with WebP and 60–87 ms behind next/image with AVIF. On desktop micro-image is behind only
-          at full width, by 48 ms against WebP and 70 ms against AVIF; in the column, the grid and
-          the thumbnail it finishes 6–37 ms ahead of both.
+          Without a written sizes, micro-image finishes 22–441 ms before next/image, WebP or AVIF,
+          in every cell. The request starts just as early, but the file is as wide as the window. In
+          a narrow slot that costs time against the rows that know the box: for the thumbnail on the
+          desktop, micro-image finishes 182 ms after the hand-written sizes and 188 ms after
+          @unpic/react.
         </p>
         <p>
-          On the laptop, micro-image finishes in 315–397 ms in every layout, against 650–741 ms for
-          next/image, which downloads 559–665 KB there. micro-image is faster even in the full-width
-          cell where its file is too small.
+          On the laptop, micro-image without a written sizes finishes in 299–300 ms in every layout,
+          against 650–741 ms for next/image, which downloads 559–665 KB there. micro-image is faster
+          even in the full-width cell where its file is too small.
         </p>
         <p>
           On imgproxy, micro-image is the slowest row in every cell on desktop (438–1,079 ms) and on
-          the phone (501–711 ms). On the laptop, next/image is slower only for the thumbnail.
+          the phone (501–711 ms). On the laptop, next/image is slower only for the thumbnail. The
+          imgproxy times still include the wait for JavaScript, about 100 ms at full width.
           Open-source imgproxy keeps no result cache, so every load waits for a fresh AVIF encode of
           the 5272px source. A CDN in front of imgproxy would cache those results; this benchmark
           had none.
         </p>
       </Section>
 
-      <Section title="JavaScript: micro-image adds 1.8 KB gzip">
+      <Section title="JavaScript: micro-image adds 2.2 KB gzip">
         <p>
-          micro-image&apos;s component adds 1.8 KB of JavaScript after gzip, against 6.5 KB for
+          micro-image&apos;s component adds 2.2 KB of JavaScript after gzip, against 6.5 KB for
           next/image and 7.8 KB for @unpic/react. Each package was bundled with rolldown 1.2.1 from
           a one-image app, minified, with React left out.
         </p>
         <Table
           head={["Package", "Minified", "gzip", "brotli"]}
           rows={[
-            ["@micro-image/image (main, e09a91a)", "3.7 KB", "1.8 KB", "1.6 KB"],
+            ["@micro-image/image 0.0.7", "4.7 KB", "2.2 KB", "2.0 KB"],
             ["next/image (Next.js 16.2.12)", "17.9 KB", "6.5 KB", "5.8 KB"],
-            ["@unpic/react 1.0.2", "23.9 KB", "7.8 KB", "7.1 KB"],
+            ["@unpic/react 1.0.2", "24.0 KB", "7.8 KB", "7.1 KB"],
           ]}
         />
         <p>
@@ -508,7 +515,10 @@ export default function Comparison() {
             The proxy numbers are from 2026-12-27, at commit 6d40af1. Its container made the same
             bytes as the one before it in all 95 conversions compared, so the byte and quality
             numbers still hold. The load times hold too, because that benchmark loads images the
-            proxy has cached.
+            proxy has cached. The rows for micro-image without a written sizes are from 2026-12-28,
+            with the change merged as eee66aa, and average two rounds on the same machine.
+            next/image with WebP ran in both of those rounds, and its times were within 9 ms of the
+            ones here. The JavaScript sizes are from 2026-12-30.
           </li>
           <li>
             Browser numbers: Chromium 141 (Playwright 1.56.1), in a container pinned to 16 hardware
