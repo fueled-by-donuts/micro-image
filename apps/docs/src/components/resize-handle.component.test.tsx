@@ -2,14 +2,9 @@
  * @vitest-environment jsdom
  */
 import React from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import ResizeHandle from "./resize-handle.component";
-
-beforeEach(() => {
-  // jsdom has pointer events and no pointer capture
-  Element.prototype.setPointerCapture = vi.fn();
-});
 
 afterEach(cleanup);
 

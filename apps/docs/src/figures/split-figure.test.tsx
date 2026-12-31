@@ -19,7 +19,7 @@ describe("the JPEG and the AVIF", () => {
 
     const jpeg = container.querySelector(`[srcset*="format=jpeg"]`)!;
     expect(jpeg.closest<HTMLElement>("[style*=clip-path]")!.style.clipPath).toBe(
-      "inset(0 75% 0 0)"
+      "inset(0px 75% 0px 0px)"
     );
   });
 

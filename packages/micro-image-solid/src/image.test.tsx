@@ -134,9 +134,11 @@ describe("in the browser", () => {
   it("says what to change when the build did not read a relative src", () => {
     const image = () => <Image src="./hero.jpg" />;
     // Solid reports it there too
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    const reportError = vi.fn();
+    vi.stubGlobal("reportError", reportError);
 
     expect(() => mount(image)).toThrow("the build did not read");
+    expect(reportError).toHaveBeenCalledOnce();
   });
 });
 
