@@ -1,0 +1,55 @@
+Cloudinary sample.jpg 400 theirs image/avif 400x267 20089 @81.9 ours image/avif 10779 @70.7 same score: 1.01x 
+Cloudinary sample.jpg 800 theirs image/avif 800x533 37788 @80.4 ours image/avif 26065 @75.0 same score: 0.95x 
+Cloudinary couple.jpg 400 theirs image/avif 400x300 9901 @77.2 ours image/avif 8436 @71.3 same score: 1.07x 
+Cloudinary dog.jpg 400 theirs image/avif 400x267 9589 @70.9 ours image/avif 7222 @65.7 same score: 0.91x 
+Cloudinary dog.jpg 800 theirs image/avif 800x533 27029 @69.4 ours image/avif 21445 @65.7 same score: 0.91x 
+Cloudinary dog.jpg 1200 theirs image/avif 1200x800 49119 @69.3 ours image/avif 41121 @67.3 same score: 0.91x 
+Cloudinary basketball_shot.jpg 400 theirs image/avif 400x267 11384 @77.8 ours image/avif 8767 @72.9 same score: 0.94x 
+Cloudinary basketball_shot.jpg 800 theirs image/avif 800x534 22391 @76.9 ours image/avif 20396 @75.8 same score: 0.97x 
+Cloudinary woman.jpg 400 theirs image/avif 400x275 5747 @73.4 ours image/avif 5388 @72.1 same score: 1.00x 
+Cloudinary woman.jpg 800 theirs image/avif 800x550 12597 @70.5 ours image/avif 14109 @72.9 same score: 1.01x 
+Cloudinary docs/shoes.jpg 400 theirs image/avif 400x282 7638 @75.5 ours image/avif 4515 @64.4 same score: 2.33x more than
+Cloudinary docs/shoes.jpg 800 theirs image/avif 800x564 24477 @73.4 ours image/avif 14481 @66.7 same score: 0.82x 
+Cloudinary docs/shoes.jpg 1200 theirs image/avif 1200x846 50473 @71.7 ours image/avif 30468 @65.0 same score: 0.84x 
+imgix examples/kingfisher.jpg 400 theirs image/avif 400x267 4624 @65.0 ours image/avif 4060 @69.6 same score: 0.72x 
+imgix examples/kingfisher.jpg 800 theirs image/avif 800x533 10774 @66.3 ours image/avif 10251 @70.3 same score: 0.75x 
+imgix examples/kingfisher.jpg 1200 theirs image/avif 1200x800 19947 @67.7 ours image/avif 18890 @69.1 same score: 0.85x 
+imgix examples/butterfly.jpg 400 theirs image/avif 400x266 8848 @72.0 ours image/avif 6093 @72.1 same score: 0.70x 
+imgix examples/butterfly.jpg 800 theirs image/avif 800x532 18575 @71.5 ours image/avif 15170 @72.6 same score: 0.76x 
+imgix examples/butterfly.jpg 1200 theirs image/avif 1200x798 29279 @71.7 ours image/avif 26116 @74.1 same score: 0.79x 
+imgix examples/treefrog.jpg 400 theirs image/avif 400x511 16297 @68.8 ours image/avif 12128 @67.2 same score: 0.79x 
+imgix examples/treefrog.jpg 800 theirs image/avif 800x1022 35726 @68.4 ours image/avif 29583 @70.2 same score: 0.76x 
+imgix examples/treefrog.jpg 1200 theirs image/avif 1200x1534 57299 @68.1 ours image/avif 50504 @72.1 same score: 0.73x 
+imgix examples/leaves.jpg 400 theirs image/avif 400x300 12286 @72.8 ours image/avif 10206 @70.7 same score: 0.92x 
+imgix examples/leaves.jpg 800 theirs image/avif 800x600 28493 @68.6 ours image/avif 29319 @70.5 same score: 0.95x 
+imgix examples/leaves.jpg 1200 theirs image/avif 1200x900 47173 @67.3 ours image/avif 53143 @70.9 same score: 0.97x 
+imgix unsplash/hotairballoon.jpg 400 theirs image/avif 400x267 6136 @66.4 ours image/avif 5154 @74.6 same score: 0.61x 
+imgix unsplash/hotairballoon.jpg 800 theirs image/avif 800x533 15019 @66.9 ours image/avif 13304 @73.2 same score: 0.65x 
+imgix unsplash/hotairballoon.jpg 1200 theirs image/avif 1200x800 26610 @68.6 ours image/avif 23543 @74.5 same score: 0.68x 
+imgix unsplash/bear.jpg 400 theirs image/avif 400x267 11004 @63.9 ours image/avif 7576 @65.9 same score: 0.65x 
+imgix unsplash/bear.jpg 800 theirs image/avif 800x533 33010 @62.6 ours image/avif 23757 @64.6 same score: 0.67x 
+imgix unsplash/bear.jpg 1200 theirs image/avif 1200x800 60934 @64.1 ours image/avif 47298 @66.0 same score: 0.73x 
+imgix unsplash/coyote.jpg 400 theirs image/avif 400x267 9211 @64.1 ours image/avif 6526 @67.1 same score: 0.64x 
+imgix unsplash/coyote.jpg 800 theirs image/avif 800x533 29300 @64.1 ours image/avif 21576 @66.1 same score: 0.68x 
+imgix unsplash/coyote.jpg 1200 theirs image/avif 1200x800 58005 @67.5 ours image/avif 44071 @67.4 same score: 0.76x 
+ImageKit ikmedia/woman.jpg 400 theirs image/avif 400x266 6264 @74.8 ours image/avif 5345 @71.3 same score: 1.03x 
+ImageKit ikmedia/woman.jpg 800 theirs image/avif 800x533 13317 @76.6 ours image/avif 12708 @75.8 same score: 0.99x 
+ImageKit ikmedia/woman.jpg 1200 theirs image/avif 1200x800 20846 @75.9 ours image/avif 21002 @76.7 same score: 0.97x 
+ImageKit demo/img/image1.jpeg 400 theirs image/avif 400x286 8661 @69.5 ours image/avif 7071 @68.6 same score: 0.87x 
+ImageKit demo/img/image1.jpeg 800 theirs image/avif 800x572 31681 @64.9 ours image/avif 24887 @64.2 same score: 0.81x 
+ImageKit demo/img/image1.jpeg 1200 theirs image/avif 1200x859 65466 @63.3 ours image/avif 53124 @65.1 same score: 0.75x 
+ImageKit demo/img/image2.jpeg 400 theirs image/avif 400x266 3453 @67.3 ours image/avif 3545 @70.5 same score: 0.86x 
+ImageKit demo/img/image2.jpeg 800 theirs image/avif 800x533 13381 @57.0 ours image/avif 14428 @62.0 same score: 0.85x 
+ImageKit demo/img/image2.jpeg 1200 theirs image/avif 1200x799 31970 @56.3 ours image/avif 34230 @63.4 same score: 0.81x 
+ImageKit demo/img/image4.jpeg 400 theirs image/avif 400x266 5404 @42.1 ours image/avif 5026 @44.0 same score: 0.77x 
+ImageKit demo/img/image4.jpeg 800 theirs image/avif 800x533 23036 @61.4 ours image/avif 20531 @62.2 same score: 0.86x 
+ImageKit demo/img/image4.jpeg 1200 theirs image/avif 1200x800 48168 @62.6 ours image/avif 43172 @62.3 same score: 0.90x 
+ImageKit demo/img/image10.jpeg 400 theirs image/avif 400x266 3683 @47.4 ours image/avif 4821 @58.5 same score: 0.88x 
+ImageKit demo/img/image10.jpeg 800 theirs image/avif 800x532 12577 @42.1 ours image/avif 17712 @54.8 same score: 0.90x 
+ImageKit demo/img/image10.jpeg 1200 theirs image/avif 1200x798 40508 @50.9 ours image/avif 46995 @57.5 same score: 0.90x 
+ImageKit demo/default-image.jpg 400 theirs image/avif 400x400 9843 @65.8 ours image/avif 10487 @68.5 same score: 0.96x 
+ImageKit demo/default-image.jpg 800 theirs image/avif 800x800 28241 @61.4 ours image/avif 35348 @67.4 same score: 0.96x 
+Cloudinary 13 cases; bytes at same score, median 0.95 min 0.82 max 2.33 | wins 9 | shipped bytes ratio 0.77 | their score 73.4 our shipped score 70.7
+imgix 21 cases; bytes at same score, median 0.73 min 0.61 max 0.97 | wins 21 | shipped bytes ratio 0.83 | their score 67.5 our shipped score 70.3
+ImageKit 17 cases; bytes at same score, median 0.88 min 0.75 max 1.03 | wins 16 | shipped bytes ratio 1.01 | their score 62.6 our shipped score 64.2
+DONE
