@@ -74,7 +74,7 @@ Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-erro
     </P>
     <P>
       If the proxy can’t convert an image, it sends the original and lets browsers and CDNs keep it
-      for one minute. After that it downloads the image and tries again.
+      for one minute. The next request after that downloads the image and tries again.
     </P>
 
     <H2 id="settings">{sections.settings}</H2>

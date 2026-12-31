@@ -371,7 +371,7 @@ describe("GET /cache — transform parameters [BUG-3, BUG-4, BUG-2]", () => {
 
   it("does not fall back to the smaller original when a format was requested", async () => {
     // a tiny flat png converts to a webp that is larger than the source, which
-    // is exactly when getSmallestImage would have handed back png bytes
+    // is exactly when comparing sizes alone would have handed back png bytes
     const png = await makePng({ width: 40, height: 40, content: "flat" });
     origin = await startOrigin({ "/flat.png": { body: png, contentType: "image/png" } });
 
@@ -1604,6 +1604,7 @@ describe("bug ledger", () => {
     });
     afterEach(() => {
       vi.useRealTimers();
+      vi.restoreAllMocks();
     });
 
     const pass = (ms: number) => vi.setSystemTime(Date.now() + ms);
@@ -1627,6 +1628,17 @@ describe("bug ledger", () => {
       }
     });
 
+    it("does not flatten an animation whose header could not be read once", async () => {
+      const gif = makeLoopingGif({ frames: 3 });
+      origin = await startOrigin({ "/anim.gif": { body: gif, contentType: "image/gif" } });
+      vi.spyOn(sharp.prototype, "metadata").mockRejectedValueOnce(new Error("out of memory"));
+
+      const res = await get({ image: `${origin.url}/anim.gif` });
+
+      expect(res.rawPayload.equals(gif)).toBe(true);
+      expect(res.headers["cache-control"]).toBe("public, max-age=60");
+    });
+
     it("downloads and converts again after that, whichever variant asked last", async () => {
       const route = { body: UNDECODABLE, contentType: "image/png" };
       origin = await startOrigin({ "/late.png": route });
@@ -1637,13 +1649,16 @@ describe("bug ledger", () => {
       pass(59_000);
       // another variant shares the held original, and must not prolong its stay
       await get({ image, width: "200" });
+      expect(origin.hits["/late.png"]).toBe(1);
       expect((await get({ image, width: "100" })).rawPayload.equals(UNDECODABLE)).toBe(true);
       expect(origin.hits["/late.png"]).toBe(1);
 
       pass(1_000);
       const res = await get({ image, width: "100" });
+      const other = await get({ image, width: "200" });
 
       expect(origin.hits["/late.png"]).toBe(2);
+      expect((await sharp(other.rawPayload).metadata()).width).toBe(200);
       expect((await sharp(res.rawPayload).metadata()).width).toBe(100);
       expect(res.headers["cache-control"]).toContain("immutable");
 
