@@ -13,6 +13,7 @@ const sections = {
   next: "Next.js",
   astro: "Astro",
   react: "Another React App",
+  vite: "TanStack Start and React Router",
   check: "Check That It Works",
   local: "Images on Your Own Machine",
 } satisfies Sections;
@@ -23,7 +24,8 @@ const Install: PageWithLayout = () => (
       <p>
         micro-image has two parts: a proxy you run in a container, and a package for your app. There
         are packages for <A href="#next">Next.js</A>, <A href="#astro">Astro</A> and{" "}
-        <A href="#react">other React apps</A>. Vue and Svelte <A href="/roadmap#next">are next</A>.
+        <A href="#react">other React apps</A>. Vue, Svelte, Solid and Preact{" "}
+        <A href="/roadmap#next">are next</A>.
       </p>
     </PageHeader>
 
@@ -158,6 +160,70 @@ export const Page = () => (
     <P>
       A package for React with Vite, including the build plugin, isn't on npm yet.{" "}
       <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
+    </P>
+    <P>
+      The package for Preact with Vite isn't on npm yet either. It has{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/preact`}>an example app</A> too.
+    </P>
+
+    <H2 id="vite">{sections.vite}</H2>
+    <P>
+      Both use the package for React with Vite, <Code>@micro-image/react</Code>. It isn't on npm
+      yet, so you can't install it today. The example apps for{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/tanstack-start`}>TanStack Start</A> and{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/react-router`}>React Router</A> build it from
+      the repository. This is the setup they use.
+    </P>
+    <P>
+      In TanStack Start, add the build plugin to your Vite config, with your site's address as{" "}
+      <Code>origin</Code>:
+    </P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/react/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), tanstackStart(), react()],
+});`}
+    </CodeBlock>
+    <P>In React Router, the plugin goes next to React Router's own:</P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/react/vite";
+import { reactRouter } from "@react-router/dev/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), reactRouter()],
+});`}
+    </CodeBlock>
+    <P>
+      Then set the proxy's address in your root route, <Code>src/routes/__root.tsx</Code> or{" "}
+      <Code>app/root.tsx</Code>:
+    </P>
+    <CodeBlock title="In the root route" language="tsx">
+      {`import { ImageCacheProvider } from "@micro-image/react";
+
+<ImageCacheProvider cacheProxyUrl="https://images.example.com/cache">
+  <Outlet />
+</ImageCacheProvider>`}
+    </CodeBlock>
+    <P>
+      You can now add an image to any route's component. Its path is relative to the file you write
+      it in:
+    </P>
+    <CodeBlock title="In a route" language="tsx">
+      {`import Image from "@micro-image/react";
+
+function Home() {
+  return <Image src="../images/towers.jpg" alt="Sandstone towers in a desert" />;
+}`}
+    </CodeBlock>
+    <P>
+      It works with TanStack Start 1.132 or later, and with React Router 7.18 or later in framework
+      mode. It needs React 19 and Vite 7 or 8. The newest versions ask for more: TanStack Start
+      1.169 needs Vite 8, and React Router 8 needs React 19.2.7.
     </P>
 
     <H2 id="check">{sections.check}</H2>

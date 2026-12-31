@@ -189,8 +189,8 @@ transform is a pure optimization.
 - **Not eliminating the proxy for static images.** Keeping the proxy authoritative avoids
   duplicating resize logic and lets one deployment serve static and dynamic uniformly.
 - **Not importing non-local URLs at build.** That would make CI depend on the external network.
-- **Not shipping every framework at once.** React, Astro and Next.js run on the shared core today.
-  Vue and Svelte come next, then Solid and Preact, one at a time.
+- **Not shipping every framework there is.** React, Preact, Solid, Vue, Svelte, Astro and Next.js run
+  on the shared core today.
 - **Not making Flutter an adapter.** It is a separate client, admitted on a benchmark. Dart cannot
   share the core, so shared test vectors keep its URLs and widths identical (ADR `0017`).
 

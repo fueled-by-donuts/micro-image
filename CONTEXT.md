@@ -16,6 +16,10 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | **yes**     |
 | `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | **yes**     |
 | `packages/micro-image-react`        | `@micro-image/react`        | React on Vite: `<Image>`, and the Vite plugin.             | when named  |
+| `packages/micro-image-svelte`       | `@micro-image/svelte`       | Svelte on Vite and SvelteKit: `<Image>`, and the plugin.   | when named  |
+| `packages/micro-image-vue`          | `@micro-image/vue`          | Vue on Vite, and Nuxt: `<Image>`, and the Vite plugin.     | when named  |
+| `packages/micro-image-solid`        | `@micro-image/solid`        | Solid 2, and SolidStart: `<Image>`, and the Vite plugin.   | when named  |
+| `packages/micro-image-preact`       | `@micro-image/preact`       | Preact on Vite: `<Image>`, and the Vite plugin.            | when named  |
 | `packages/micro-image-markup`       | `@micro-image/markup`       | `srcset`, `sizes`, the box, the providers. No framework.   | no, bundled |
 | `packages/micro-image-unplugin`     | `@micro-image/unplugin`     | The build core: reads a file, writes its `?micro` module.  | no, bundled |
 | `packages/micro-image-plugin-react` | `@micro-image/plugin-react` | Finds `<Image>` in JSX and points it at `?micro`.          | no, bundled |
@@ -35,7 +39,8 @@ share one version (`fixed` in that config), so a changeset for one releases them
 `0013`). "Bundled" means its code ships inside the published ones, so a change to it needs a changeset
 for them.
 
-`examples/next`, `examples/astro` and `examples/react` are apps outside the workspaces.
+The folders in `examples/` are apps outside the workspaces, one for each framework a package is claimed
+to work in. `examples/README.md` lists them.
 `node examples/run.mjs next` installs one from packed tarballs, builds it and checks the HTML, the
 way a user would meet it.
 
@@ -93,6 +98,10 @@ Every dependency is pinned to an explicit range. Nothing resolves `latest`.
   `packages/micro-image-plugin-react`. It is the bundler tsdown already runs; it is declared
   explicitly there because their tests and `scripts/provider-size.mjs` import it directly rather
   than relying on hoisting.
+- **Svelte** 5. `packages/micro-image-svelte` has its own TypeScript 7.1, the first that
+  `svelte-check` reads `.svelte` files with, through `@sveltejs/ts-content-mapper`. It ships its two
+  components as `.svelte` source, because the app compiles them once for the server and once for the
+  browser.
 
 ### Installing
 
@@ -226,6 +235,7 @@ From `VISION.md`. Each step is independently useful and does not strictly requir
 4. **Component `?meta` fallback** — dynamic `src` becomes one small JSON request.
 5. **`unplugin` scaffold + `?micro` loader** — framework-agnostic core, no JSX transform yet.
 6. **React JSX transform** — the transparent DX layer, lowered onto step 5.
-7. **Astro and Next.js** — done, on npm. Then Vue and Svelte, one at a time, on the shared core.
+7. **The framework packages** — built. Next.js and Astro are on npm. React, Vue, Svelte, Solid and
+   Preact stay private until the maintainer confirms their names.
 
 By the end of step 4 the runtime story is complete. Steps 5–7 unlock the zero-config DX.
