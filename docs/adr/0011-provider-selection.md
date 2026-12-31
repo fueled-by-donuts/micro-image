@@ -66,7 +66,8 @@ the private `@micro-image/markup`, which has no directive.
 
 `microImage({ provider: ipx })` runs in `astro.config.mjs`, and a function there cannot be written
 into the built site. The integration compares the function with its own exports to find its name,
-then generates `import { ipx } from "@micro-image/astro/providers"` for the component. The built
+then generates an import of that export for the component. It imports by file path, because the site
+itself may not depend on the package when a theme does. The built
 server therefore holds only that provider. A function the package doesn't export stops the build with
 a message, so Astro takes no custom provider for now. Astro's `/providers` has no directive, because
 only the config and the server read it.

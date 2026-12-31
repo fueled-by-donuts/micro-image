@@ -21,7 +21,8 @@ export function ImageCacheProvider(config: ImageCacheProviderProps) {
   const { format, quality, blur } = config.defaultGeneratorOptions ?? {};
 
   // A new value re-renders every image below, so it changes only when an option
-  // does, not when the parent re-renders or writes the options inline.
+  // does, not when the parent re-renders or writes the options inline. An imported
+  // provider is the same function every time. One written inline is not.
   const value = React.useMemo(
     () => ({ provider, cacheProxyUrl, defaultGeneratorOptions: { format, quality, blur } }),
     [provider, cacheProxyUrl, format, quality, blur]

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import microImageVite from "@micro-image/unplugin/vite";
 import { defaultConfig, type ImageCacheConfig } from "@micro-image/markup";
 import type { AstroIntegration } from "astro";
@@ -67,6 +68,15 @@ export default function microImage(options: MicroImageOptions = {}): AstroIntegr
 const configId = "virtual:micro-image/config";
 
 /**
+ * The built `/providers`, by path. Vite would look for the package's name from the site's root,
+ * which fails when a theme or a shared config is what depends on this package.
+ */
+const providersFile = fileURLToPath(new URL("./providers.mjs", import.meta.url)).replaceAll(
+  "\\",
+  "/"
+);
+
+/**
  * The export to import the provider by. A function in the Astro config cannot be written into
  * the built site, so the site imports the same one from this package.
  */
@@ -105,7 +115,7 @@ function configModule(
       const config = { ...cacheConfig };
       config.cacheProxyUrl ||= defaultConfig.cacheProxyUrl;
       return (
-        `import { ${providerName} as provider } from "@micro-image/astro/providers";\n` +
+        `import { ${providerName} as provider } from ${JSON.stringify(providersFile)};\n` +
         `export default { ...${JSON.stringify(config)}, provider };`
       );
     },

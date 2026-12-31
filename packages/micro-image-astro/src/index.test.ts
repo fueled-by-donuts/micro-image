@@ -21,9 +21,7 @@ function loadConfig(options: MicroImageOptions, command: "build" | "dev") {
   // The module imports the provider from the built package, so the test hands it the source.
   const [, name, value] = plugin
     .load("\0virtual:micro-image/config")!
-    .match(
-      /^import \{ (\w+) as provider \} from "@micro-image\/astro\/providers";\nexport default (.*);$/
-    )!;
+    .match(/^import \{ (\w+) as provider \} from "\/.*\/providers\.mjs";\nexport default (.*);$/)!;
   const [, provider] = Object.entries(providers).find(([key]) => key === name)!;
   return new Function("provider", `return ${value}`)(provider);
 }

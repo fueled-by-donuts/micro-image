@@ -77,7 +77,7 @@ const examples = {
     html: "dist/index.html",
     file: (path) => `dist${path}`,
     images: 3,
-    scripts: ["dist"],
+    scripts: ["server-js"],
     providerIn: "astro.config.mjs",
   },
   react: {
@@ -116,6 +116,28 @@ if (values.provider !== "microImage") {
   if (selected === code) throw new Error(`Found nowhere to pass a provider in ${file}`);
   const line = `import { ${values.provider} } from "@micro-image/${name}/providers";\n`;
   writeFileSync(file, line + selected);
+}
+
+if (name === "astro") {
+  // The page ships no JavaScript, and a static build deletes the code that rendered it.
+  const file = join(app, "astro.config.mjs");
+  const keep = `import { mkdirSync, writeFileSync } from "node:fs";
+const keepServerJs = {
+  name: "keep-server-js",
+  generateBundle(_, bundle) {
+    mkdirSync("server-js", { recursive: true });
+    for (const { type, fileName, code } of Object.values(bundle))
+      if (type === "chunk") writeFileSync("server-js/" + fileName.replaceAll("/", "_"), code);
+  },
+};
+`;
+  const config = readFileSync(file, "utf8");
+  const kept = config.replace(
+    "defineConfig({",
+    "defineConfig({ vite: { plugins: [keepServerJs] },"
+  );
+  if (kept === config) throw new Error(`Found nowhere to add a plugin in ${file}`);
+  writeFileSync(file, keep + kept);
 }
 
 const tarballs = example.packages.map((pkg) => {
@@ -189,12 +211,10 @@ const shipped = Object.keys(providers).filter((key) => built.includes(providers[
 for (const [key, { mark }] of Object.entries(providers)) {
   expect(installed.includes(mark), `${key}: ${mark} no longer finds it, so update its mark`);
   // React keeps micro-image as the fallback for an app that passes no provider.
-  const wanted = key === values.provider || key === "microImage";
+  const wanted = key === values.provider || (key === "microImage" && name !== "astro");
   expect(wanted || !shipped.includes(key), `${key} is in the bundle, and nothing imports it`);
 }
-if (name !== "astro") {
-  expect(shipped.includes(values.provider), `${values.provider} is missing from the bundle`);
-}
+expect(shipped.includes(values.provider), `${values.provider} is missing from the bundle`);
 
 for (const { alt, sizes, srcset } of images) {
   console.log(`${alt}\n  sizes  ${sizes}\n  srcset ${srcset.split(", ").at(-1)}`);
