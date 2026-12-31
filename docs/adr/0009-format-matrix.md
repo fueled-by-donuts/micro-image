@@ -50,6 +50,10 @@ a mime allowlist:
 | AVIF   | `{ quality: 50, effort: 4 }`              | 39–40% smaller than mozjpeg **and** more faithful, at 3.1x CPU |
 | PNG    | `{ palette: true, effort: 1, dither: 0 }` | only when the client cannot accept WebP                        |
 
+The AVIF row has moved since. The effort is 3 (`avifEffort` in `apps/cache/src/server.ts` has the
+measurement). The quality is 56 at 4:2:0 and 55 at 4:4:4 since 2026-12-31, to match next/image's
+AVIF instead of scoring below it (`docs/research/2026-12-31-avif-default-quality/`).
+
 **Not emitted:** GIF (animated GIF re-encode is 73 s and 221 MB for one 100-frame 1080p request —
 a one-request denial of service), HEIC, JXL.
 

@@ -2,6 +2,8 @@
 
 On a phone, an eager `<Image>` with a written `sizes` asks for its photo 170 ms into the page load, and the default lazy one at 195 ms. When React builds the page in the browser, the same eager `<Image>` asks at 644 ms, so its photo appears 364 ms later. For a 412px screen at DPR 1.75, the first two fetch a 24,100 B AVIF of a 3,580,492 B JPEG.
 
+**Newer numbers.** On 2026-12-31 the proxy's default AVIF quality went from 50 to 56, so the timeline and the AVIF sizes were measured again. The docs figures read those: [`2026-12-31-avif-default-quality`](../2026-12-31-avif-default-quality/README.md). The numbers below are for quality 50.
+
 **Measured on.** 2026-12-26, commit `f1e0983`, Apple M2 Max (12 cores), macOS 26.5.1, Node 24.22.3, React 19.2.8, Chromium 161.0.8219.4 (headless shell, driven by playwright-core 1.56.1). The timeline was measured again on 2026-12-30 with `@micro-image/image` 0.0.7 (commit `849de84`), Node 26.13.1 and Chromium 161.0.8219.4 (headless shell). File sizes come from the proxy deployed at `images.sirois.xyz` that day.
 
 ## Results

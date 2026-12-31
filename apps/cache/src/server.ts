@@ -325,14 +325,15 @@ const defaultQuality = 75;
 /**
  * AVIF gets its own default, because the shared 75 is the wrong number for it.
  *
- * Measured on the benchmark photo fixture at 400w
- * (`docs/research/image-format-coverage.md` §7): `avif({quality: 50})` is 4,990
- * bytes against mozjpeg quality 75's 8,205 — 60.8% — and more faithful
- * (RMSE 2.87 vs 3.76). At quality 75 AVIF is 8,663 bytes, *larger* than mozjpeg,
- * so encoding it at the shared default would have made `?format=avif` a
- * regression rather than a saving.
+ * On the benchmark photo fixture at 400w, AVIF at quality 75 is larger than
+ * mozjpeg at 75 (`docs/research/image-format-coverage.md` §7).
+ *
+ * 56 is where the default matches next/image's AVIF: over 46 cases it scores 1.2
+ * SSIMULACRA2 points higher at 0.98x the bytes. The old default, 50, scored lower
+ * in 40 of them, by 3.2 points at the median, at 0.81x the bytes
+ * (`docs/research/2026-12-31-avif-default-quality/`).
  */
-export const avifQuality = 50;
+export const avifQuality = 56;
 
 /**
  * aom's speed preset. Effort 3 (aom speed 6) is the knee on a cold path.
@@ -373,8 +374,8 @@ export const avifChromaSubsampling: "4:2:0" | "4:4:4" = "4:2:0";
 /**
  * Which AVIF chroma layout to encode, from `AVIF_CHROMA`. Unset is "auto".
  *
- * - "4:2:0": every AVIF at 4:2:0, quality 50.
- * - "4:4:4": every AVIF at 4:4:4, quality 49.
+ * - "4:2:0": every AVIF at 4:2:0, quality 56.
+ * - "4:4:4": every AVIF at 4:4:4, quality 55.
  * - "auto": 4:2:0 when the source is a JPEG that already stores chroma at half
  *   resolution, 4:4:4 otherwise (PNG, WebP, 4:4:4 JPEG). A 4:2:0 JPEG shrunk to
  *   half its width or less does have full-resolution chroma to keep. It stays at
@@ -410,11 +411,11 @@ export function avifChromaFor(mode: AvifChroma, subsampledSource: boolean): "4:2
 }
 
 /**
- * The 4:4:4 default sits one step below 4:2:0's. At quality 49, 4:4:4 matches
- * 4:2:0 quality 50's SSIMULACRA2 on photos within 0.6 points at 0.97-0.98x the
- * bytes, and scores about 1 point higher on text and UI images.
+ * The 4:4:4 default sits one step below 4:2:0's. On 4:2:0 JPEG photos, 4:4:4 at
+ * quality 55 scores the same SSIMULACRA2 as 4:2:0 at 56 (median -0.02 points, at
+ * most 0.9 apart) at 0.99x the bytes. 54 scores 1.1 points lower and 56 1.1 higher.
  */
-export const avifQuality444 = 49;
+export const avifQuality444 = 55;
 
 /**
  * The quality the encoder will really use: its own default when the request
