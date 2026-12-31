@@ -12,7 +12,7 @@
 //
 // `--with next@16.2.0` replaces a version the example pins. `--dir <path>` keeps the app there.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,6 +57,7 @@ const examples = {
     packages: ["vue"],
     check: true,
     html: "dist/index.html",
+    scripts: "dist/assets",
     file: (path) => `dist${path}`,
     images: 3,
   },
@@ -64,6 +65,7 @@ const examples = {
     packages: ["vue"],
     check: true,
     html: ".output/public/index.html",
+    scripts: ".output/public/_nuxt",
     file: (path) => `.output/public${path}`,
     images: 3,
   },
@@ -149,6 +151,16 @@ for (const [index, image] of images.entries()) {
   );
   expect(image.sizes?.includes(`(max-width: ${width}px) 100vw, ${width}px`), `${image.alt}: sizes`);
   expect(Math.abs(ratios[index] - width / height) < 0.001, `${image.alt}: ratio ${ratios[index]}`);
+}
+// The browser gets a separate compile of each page, which the HTML does not show.
+if (example.scripts) {
+  const scripts = readdirSync(join(app, example.scripts)).filter((file) => file.endsWith(".js"));
+  expect(scripts.length > 0, `no scripts in ${example.scripts}`);
+  for (const file of scripts) {
+    const code = readFileSync(join(app, example.scripts, file), "utf8");
+    const unread = code.match(/\.\/images\/[\w-]+\.jpg/);
+    expect(!unread, `${file}: the build did not read ${unread}`);
+  }
 }
 
 for (const { alt, sizes, srcset } of images) {
