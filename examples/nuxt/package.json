@@ -1,0 +1,20 @@
+{
+  "name": "micro-image-example-nuxt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt generate",
+    "check": "nuxt typecheck",
+    "dev": "nuxt dev",
+    "preview": "nuxt preview"
+  },
+  "dependencies": {
+    "nuxt": "4.7.1",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "typescript": "5.9.3",
+    "vue-tsc": "3.4.5"
+  }
+}
