@@ -38,7 +38,7 @@ const FAILED_MAX_AGE: Duration = Duration::from_secs(60);
 const FAILED_CACHE_CONTROL: &str = "public, max-age=60";
 
 /// Raise when an output changes in a way the libvips version does not show.
-const PIPELINE: &str = "rust/3";
+const PIPELINE: &str = "rust/4";
 
 pub struct Config {
     pub trusted_origins: String,
@@ -51,6 +51,8 @@ pub struct Config {
     pub drop_jpeg_scans: bool,
     pub avif_chroma: ChromaMode,
     pub transforms: usize,
+    pub misses: usize,
+    pub max_held_pixels: f64,
     pub disk: Option<(PathBuf, u64)>,
 }
 
@@ -91,6 +93,9 @@ pub struct App {
     drop_jpeg_scans: bool,
     avif_chroma: ChromaMode,
     slots: Semaphore,
+    /// See `DEFAULT_MISS_CONCURRENCY` in apps/cache.
+    misses: Semaphore,
+    max_held_pixels: f64,
     responses: Mutex<ByteLru<Record>>,
     sources: Mutex<ByteLru<Arc<Source>>>,
     /// Decoded pixels by source and load shrink. Decoding is most of the cost of a small
@@ -128,6 +133,8 @@ impl App {
             drop_jpeg_scans: config.drop_jpeg_scans,
             avif_chroma: config.avif_chroma,
             slots: Semaphore::new(config.transforms),
+            misses: Semaphore::new(config.misses),
+            max_held_pixels: config.max_held_pixels,
             responses: Mutex::new(ByteLru::new(config.cache_max_bytes)),
             sources: Mutex::new(ByteLru::new(config.source_cache_max_bytes)),
             decoded: Mutex::new(ByteLru::new(config.decoded_cache_max_bytes)),
@@ -275,6 +282,7 @@ impl App {
             }
         }
 
+        let _slot = self.misses.acquire().await.unwrap();
         let source = self.source(&options.image).await?;
         let upstream_mime = options::response_mime(&source.record.content_type);
         let relay = || source.record.relabelled(&upstream_mime);
@@ -284,19 +292,21 @@ impl App {
             return Ok(self.store(id, relay()));
         }
 
-        let Some(probe) = self.probe(&source).await else {
+        let probe = self.probe(&source).await;
+
+        // an animation is relayed whole: a resize would keep its first frame only
+        if probe.as_ref().is_some_and(|probe| probe.frames > 1) {
+            return Ok(self.store(id, relay()));
+        }
+
+        let Some(probe) = probe.filter(|probe| probe.fits(self.max_held_pixels)) else {
             self.log_failure(
-                "unsupported image format",
+                "unsupported image format, or too many pixels to hold in memory",
                 &options,
                 &options.output_mime(&upstream_mime),
             );
             return Ok(self.stand_in(&id, &source, relay()));
         };
-
-        // an animation is relayed whole: a resize would keep its first frame only
-        if probe.frames > 1 {
-            return Ok(self.store(id, relay()));
-        }
 
         let mime = options.output_mime(&upstream_mime);
         let chroma = self.avif_chroma.resolve(&probe);
@@ -493,6 +503,22 @@ async fn log_requests(
     response
 }
 
+/// See `securityHeaders` in apps/cache.
+async fn secure(mut response: Response) -> Response {
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static(
+            "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox",
+        ),
+    );
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    response
+}
+
 async fn not_found(request: Request) -> Response {
     let message = format!("Route {}:{} not found", request.method(), request.uri());
     json_reply(
@@ -513,5 +539,6 @@ pub fn router(app: &'static App) -> Router {
         .route("/cache", get(cache))
         .fallback(not_found)
         .layer(middleware::from_fn(log_requests))
+        .layer(middleware::map_response(secure))
         .with_state(app)
 }

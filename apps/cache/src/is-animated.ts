@@ -60,6 +60,11 @@ export interface Probe {
   orientation: number;
   /** A JPEG that stores chroma below full resolution (4:2:0, 4:2:2, ...). */
   subsampledJpeg: boolean;
+  /**
+   * Decoding holds every pixel in memory at once. Only a JPEG or PNG stored top to
+   * bottom decodes a few rows at a time.
+   */
+  heldWhole: boolean;
 }
 
 /**
@@ -102,6 +107,7 @@ export async function probe(buffer: Buffer): Promise<Probe> {
       size: null,
       orientation: 1,
       subsampledJpeg: false,
+      heldWhole: false,
     };
   }
 
@@ -115,6 +121,8 @@ export async function probe(buffer: Buffer): Promise<Probe> {
       metadata.format === "jpeg" &&
       metadata.chromaSubsampling !== undefined &&
       !metadata.chromaSubsampling.startsWith("4:4:4"),
+    heldWhole:
+      metadata.isProgressive === true || (metadata.format !== "jpeg" && metadata.format !== "png"),
   };
 }
 

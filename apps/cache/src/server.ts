@@ -15,7 +15,7 @@ import { createDiskCache, type DiskCacheOptions } from "./disk-cache";
 import { etagFor, matchesEtag } from "./etag";
 import { dropUnusedScans } from "./jpeg-scans";
 import { overrideIdentity } from "./libvips-override";
-import { createLimit, transformConcurrency } from "./limit";
+import { createLimit, createSlots, transformConcurrency } from "./limit";
 import {
   createUpstream,
   parseAllowedOrigins,
@@ -145,7 +145,8 @@ export function parseCacheOptions(query: CacheQuerystring): CacheOptions {
   return {
     width: clampedInteger(query.width, 1, maxWidth),
     quality: clampedInteger(query.quality, minQuality, maxQuality),
-    format: query.format ? query.format.toLowerCase() : undefined,
+    // a repeated key arrives as an array, which reads as "a,b" and is refused as a format
+    format: query.format ? String(query.format).toLowerCase() : undefined,
     blur: parseBlur(query.blur),
   };
 }
@@ -436,7 +437,7 @@ export function effectiveQuality(
  */
 export function pipelineVersionFor(chroma: AvifChroma): string {
   return [
-    3,
+    4,
     sharp.versions.sharp,
     sharp.versions.vips,
     sharp.versions.aom,
@@ -553,6 +554,31 @@ export const DEFAULT_UPSTREAM_TIMEOUT_MS = 10_000;
  */
 export const DEFAULT_MAX_UPSTREAM_BYTES = 32 * 1024 * 1024;
 
+/**
+ * The most pixels an image may have when decoding holds all of them in memory
+ * (`Probe.heldWhole`). A larger one is relayed. Four requests for a 5 MB, 256 MP
+ * interlaced PNG took either proxy to 4.7 GB, because sharp's own limit is 268 MP.
+ * Override with MAX_HELD_PIXELS.
+ */
+export const DEFAULT_MAX_HELD_PIXELS = 50_000_000;
+
+/**
+ * Uncached requests worked on at once; the rest wait. Each can hold an original of up
+ * to UPSTREAM_MAX_BYTES until its transform is done. Override with MISS_CONCURRENCY.
+ */
+export const DEFAULT_MISS_CONCURRENCY = 32;
+
+/**
+ * On every response. An SVG is relayed with whatever script it carries, which a
+ * browser runs when the url is opened as a page. This stops it, and leaves `<img>`
+ * alone. `nosniff` keeps other relayed bytes from being read as HTML.
+ */
+export const securityHeaders = {
+  "Content-Security-Policy":
+    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox",
+  "X-Content-Type-Options": "nosniff",
+};
+
 /** What the disk cache may hold. Override with CACHE_DISK_MAX_BYTES. */
 export const DEFAULT_DISK_MAX_BYTES = 1024 * 1024 * 1024;
 
@@ -574,6 +600,10 @@ export interface BuildServerOptions {
   allowedOrigins?: readonly string[];
   /** Image transforms allowed at once. Overrides `TRANSFORM_CONCURRENCY`. */
   transformConcurrency?: number;
+  /** See `DEFAULT_MAX_HELD_PIXELS`. */
+  maxHeldPixels?: number;
+  /** See `DEFAULT_MISS_CONCURRENCY`. */
+  missConcurrency?: number;
   /** Keeps responses on disk too. Overrides `CACHE_DIR`; false turns it off. */
   diskCache?: DiskCacheOptions | false;
   /** See `CompressOptions.dropJpegScans`. On unless `JPEG_DROP_SCANS=0`. */
@@ -613,6 +643,12 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   // Every sharp call goes through this, so a burst of misses queues instead of
   // time-slicing more transforms than there are cores. See `createLimit`.
   const transform = createLimit(options.transformConcurrency ?? transformConcurrency());
+  const missSlot = createSlots(
+    options.missConcurrency ??
+      Math.ceil(readPositiveEnv("MISS_CONCURRENCY", DEFAULT_MISS_CONCURRENCY))
+  );
+  const maxHeldPixels =
+    options.maxHeldPixels ?? readPositiveEnv("MAX_HELD_PIXELS", DEFAULT_MAX_HELD_PIXELS);
   const dropJpegScans = options.dropJpegScans ?? process.env.JPEG_DROP_SCANS !== "0";
   const avifChromaMode = options.avifChroma ?? parseAvifChroma(process.env.AVIF_CHROMA);
 
@@ -632,6 +668,10 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
   // a write still in flight at shutdown lands before the process goes
   fastify.addHook("onClose", () => disk?.settled());
+
+  fastify.addHook("onRequest", async (_request, reply) => {
+    reply.headers(securityHeaders);
+  });
 
   /** Holds a response in memory and, when there is one, in the disk cache. */
   const store = (id: string, record: CacheRecord) => {
@@ -685,9 +725,11 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
       };
     }
 
+    const image = String(request.query.image);
+
     // Refuse a malformed URL or a blocked IP literal before the cache is read.
     try {
-      upstream.check(request.query.image);
+      upstream.check(image);
     } catch (error) {
       if (!(error instanceof UpstreamError)) {
         throw error;
@@ -705,7 +747,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
       ? { ...requested, format: negotiateFormat(request.headers.accept) }
       : requested;
 
-    const id = buildId(request.query.image, resolved);
+    const id = buildId(image, resolved);
 
     // Every successful response leaves through here, so the caching policy
     // cannot drift between branches again. It previously lived on three of the
@@ -756,7 +798,9 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
           return stored;
         }
 
-        const source = await fetchSource(request.query.image);
+        using _slot = await missSlot();
+
+        const source = await fetchSource(image);
 
         // What reaches the wire is whatever resolveResponseMime is willing to
         // vouch for, never the raw header.
@@ -825,6 +869,10 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
           // that worked would keep its first frame only and be cached as a good answer.
           if (probed.size === null) {
             throw new Error("unsupported image format");
+          }
+
+          if (probed.heldWhole && probed.size.width * probed.size.height > maxHeldPixels) {
+            throw new Error("the image has too many pixels to hold in memory");
           }
 
           // Named by the source's content, not its url: a source replaced in

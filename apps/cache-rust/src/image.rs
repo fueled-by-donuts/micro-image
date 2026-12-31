@@ -36,6 +36,7 @@ extern "C" {
         sample_size: *mut c_int,
         is_srgb: *mut c_int,
         subsampled: *mut c_int,
+        held_whole: *mut c_int,
         icc: *mut *mut c_void,
         icc_len: *mut usize,
     ) -> c_int;
@@ -148,6 +149,8 @@ pub struct Probe {
     pub no_op_profile: bool,
     /// A JPEG that stores chroma below full resolution.
     pub subsampled_jpeg: bool,
+    /// Decoding holds every pixel at once. See `Probe.heldWhole` in apps/cache.
+    pub held_whole: bool,
     /// Bytes per channel of a pixel.
     sample_size: i32,
     format: c_int,
@@ -158,6 +161,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
     let (mut width, mut height, mut orientation) = (0, 0, 1);
     let (mut pages, mut format) = (0, 0);
     let (mut uchar, mut sample_size, mut srgb, mut subsampled) = (0, 0, 0, 0);
+    let mut held_whole = 0;
     let mut icc: *mut c_void = std::ptr::null_mut();
     let mut icc_len = 0;
     let failed = unsafe {
@@ -173,6 +177,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
             &mut sample_size,
             &mut srgb,
             &mut subsampled,
+            &mut held_whole,
             &mut icc,
             &mut icc_len,
         )
@@ -203,6 +208,7 @@ pub fn probe(buf: &[u8]) -> Option<Probe> {
         frames,
         no_op_profile,
         subsampled_jpeg: subsampled == 1,
+        held_whole: held_whole == 1,
         sample_size,
         format,
     })
@@ -272,6 +278,11 @@ impl Probe {
             && blur.is_none()
     }
 
+    /// Whether decoding stays within `max_held` pixels of memory.
+    pub fn fits(&self, max_held: f64) -> bool {
+        !self.held_whole || self.width as f64 * self.height as f64 <= max_held
+    }
+
     /// How far the loader can shrink while decoding, for an output bounded by `width`.
     pub fn load_shrink(&self, width: i64) -> f64 {
         unsafe {
@@ -285,7 +296,7 @@ impl Probe {
         }
     }
 
-    /// True when variants of other widths can start from this decode. WebP and SVG decode at
+    /// True when variants of other widths can start from this decode. WebP decodes at
     /// the exact output scale, so a decode of a shrunk one fits a single width.
     pub fn is_reusable(&self, load_shrink: f64) -> bool {
         load_shrink == 1.0 || self.format == FORMAT_JPEG

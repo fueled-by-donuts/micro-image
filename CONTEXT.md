@@ -137,6 +137,15 @@ Two more trade nothing visible for CPU. Both are measured in
 - `LIBVIPS_PATH` is the absolute path of a libvips built by `apps/cache/libvips`. `npm start`
   preloads it in place of sharp's own, and the proxy refuses to boot if that did not happen.
 
+Two bound what strangers' images can cost. `MAX_HELD_PIXELS` (50 million) relays an image that
+decoding would hold in memory whole when it has more pixels than that. `MISS_CONCURRENCY` (32) is
+how many uncached requests are worked on at once.
+
+Only the JPEG, PNG, WebP and GIF decoders are enabled (`apps/cache/src/decoders.ts` and
+`shim_init` in `shim.c`), because libvips picks one from the bytes, whatever the content type
+says. A security release of sharp also needs `SHARP_LIBVIPS_REF` raised in
+`apps/cache/libvips/build.sh`: the production container runs that library, not sharp's.
+
 `AVIF_CHROMA` picks the AVIF chroma layout: `4:2:0`, `4:4:4` at quality 49, or `auto` (the
 default), which keeps 4:2:0 for a JPEG source that is already 4:2:0 and uses 4:4:4 otherwise. A
 4:4:4 encode costs 1.12× the CPU, and buys text and UI images that 4:2:0 cannot match at any

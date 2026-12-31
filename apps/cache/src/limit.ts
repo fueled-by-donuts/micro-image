@@ -16,10 +16,31 @@ import os from "node:os";
  * arriving in between cannot slip past the queue and exceed the limit.
  */
 export function createLimit(max: number) {
+  const slot = createSlots(max);
+
+  return async function run<T>(work: () => Promise<T>): Promise<T> {
+    using _slot = await slot();
+
+    return await work();
+  };
+}
+
+/** The same limit for a caller that holds its slot with `using` until its scope ends. */
+export function createSlots(max: number): () => Promise<Disposable> {
   let active = 0;
   const waiting: (() => void)[] = [];
 
-  return async function run<T>(work: () => Promise<T>): Promise<T> {
+  const release = () => {
+    const next = waiting.shift();
+
+    if (next) {
+      next();
+    } else {
+      active--;
+    }
+  };
+
+  return async () => {
     if (active < max) {
       active++;
     } else {
@@ -27,17 +48,7 @@ export function createLimit(max: number) {
       await new Promise<void>((resolve) => waiting.push(resolve));
     }
 
-    try {
-      return await work();
-    } finally {
-      const next = waiting.shift();
-
-      if (next) {
-        next();
-      } else {
-        active--;
-      }
-    }
+    return { [Symbol.dispose]: release };
   };
 }
 

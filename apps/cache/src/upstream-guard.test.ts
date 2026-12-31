@@ -34,6 +34,12 @@ describe("isBlockedAddress", () => {
     "fd12:3456::1",
     "fe80::1",
     "ff02::1",
+    "168.63.129.16",
+    "192.88.99.1",
+    "::ffff:0:7f00:1",
+    "2001:10::1",
+    "3fff::1",
+    "5f00::1",
   ])("blocks %s", (address) => {
     expect(isBlockedAddress(address)).toBe(true);
   });

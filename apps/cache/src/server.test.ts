@@ -1,3 +1,5 @@
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import sharp from "sharp";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
@@ -12,6 +14,7 @@ import {
   maxHeight,
   maxWidth,
   resolveResponseMime,
+  securityHeaders,
   fallbackMime,
   avifQuality,
   avifEffort,
@@ -1499,6 +1502,24 @@ describe("GET /cache — upstream limits [BUG-24]", () => {
     expect(res.statusCode).toBe(200);
   });
 
+  it("gives up on an origin that keeps sending a little at a time", async () => {
+    const slow = http.createServer((_request, response) => {
+      response.writeHead(200, { "content-type": "image/png" });
+      const timer = setInterval(() => response.write("x"), 50);
+      response.on("close", () => clearInterval(timer));
+    });
+    await new Promise<void>((resolve) => slow.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${(slow.address() as AddressInfo).port}`;
+
+    try {
+      app = buildServer({ logger: false, trustedOrigins: [url], upstreamTimeoutMs: 300 });
+
+      expect((await get({ image: `${url}/drip.png` })).statusCode).toBe(504);
+    } finally {
+      slow.close();
+    }
+  });
+
   it("refuses an upstream body over the configured ceiling", async () => {
     const jpeg = await makeJpeg({ width: 800, height: 600, quality: 100 });
     origin = await startOrigin({ "/big.jpg": { body: jpeg, contentType: "image/jpeg" } });
@@ -1512,6 +1533,76 @@ describe("GET /cache — upstream limits [BUG-24]", () => {
 
     expect(jpeg.byteLength).toBeGreaterThan(1_024);
     expect(res.statusCode).toBe(502);
+  });
+});
+
+describe("GET /cache — untrusted images", () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+
+  it("sends headers that keep a relayed SVG from running script, on every answer", async () => {
+    origin = await startOrigin({ "/i.svg": { body: svg, contentType: "image/svg+xml" } });
+
+    const relayed = await get({ image: `${origin.url}/i.svg` });
+    const refused = await get({ image: "http://10.0.0.1/" });
+
+    expect(relayed.headers["content-type"]).toBe("image/svg+xml");
+    for (const { headers } of [relayed, refused]) {
+      expect(headers["content-security-policy"]).toBe(securityHeaders["Content-Security-Policy"]);
+      expect(headers["content-security-policy"]).toContain("sandbox");
+      expect(headers["x-content-type-options"]).toBe("nosniff");
+    }
+  });
+
+  it("does not let a url that spells out options fill another request's entry", async () => {
+    const jpeg = await makeJpeg({ width: 400, height: 300, quality: 80 });
+    origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
+    const image = `${origin.url}/cat.jpg?v=1`;
+
+    await get({ image: `${image}__format-webp__width-100` });
+    const res = await get({ image, format: "webp", width: "100" });
+
+    expect(res.headers["content-type"]).toBe("image/webp");
+    expect((await sharp(res.rawPayload).metadata()).width).toBe(100);
+  });
+
+  it("relays an image too large to hold, and still resizes one that streams", async () => {
+    const make = (progressive: boolean) =>
+      sharp({ create: { width: 200, height: 100, channels: 3, background: "red" } })
+        .png({ progressive })
+        .toBuffer();
+    const interlaced = await make(true);
+    origin = await startOrigin({
+      "/interlaced.png": { body: interlaced, contentType: "image/png" },
+      "/plain.png": { body: await make(false), contentType: "image/png" },
+    });
+    app = buildServer({ logger: false, trustedOrigins: [origin.url], maxHeldPixels: 19_999 });
+
+    const relayed = await get({ image: `${origin.url}/interlaced.png`, format: "webp" });
+    const resized = await get({ image: `${origin.url}/plain.png`, format: "webp" });
+
+    expect(Buffer.compare(relayed.rawPayload, interlaced)).toBe(0);
+    expect(resized.headers["content-type"]).toBe("image/webp");
+  });
+
+  it("works on no more misses at once than it is told to", async () => {
+    const jpeg = await makeJpeg({ width: 50, height: 50 });
+    const paths = ["/a.jpg", "/b.jpg", "/c.jpg"];
+    origin = await startOrigin(
+      Object.fromEntries(paths.map((path) => [path, { body: jpeg, delayMs: 100 }]))
+    );
+    app = buildServer({ logger: false, trustedOrigins: [origin.url], missConcurrency: 1 });
+
+    const start = Date.now();
+    const all = await Promise.all(paths.map((path) => get({ image: `${origin!.url}${path}` })));
+
+    expect(all.map((res) => res.statusCode)).toEqual([200, 200, 200]);
+    expect(Date.now() - start).toBeGreaterThanOrEqual(290);
+  });
+
+  it("refuses a repeated format instead of failing", async () => {
+    const res = await server().inject("/cache?image=http://1.1.1.1/a&format=webp&format=png");
+
+    expect(res.statusCode).toBe(400);
   });
 });
 

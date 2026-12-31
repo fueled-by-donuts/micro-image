@@ -183,6 +183,10 @@ export interface CacheKeyOptions {
  * literal. `undefined` values are dropped, so an option that was absent and one
  * that parsed to nothing produce the same id, which is correct because they
  * produce the same bytes.
+ *
+ * The url comes last, after a separator no option can contain. With the options
+ * after it, a url ending in `__width-400` had the id of the plain url at that
+ * width, so a stranger could fill another request's entry.
  */
 export function buildId(url: string, options: CacheKeyOptions = {}): string {
   const parts = Object.entries(options)
@@ -190,7 +194,7 @@ export function buildId(url: string, options: CacheKeyOptions = {}): string {
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, value]) => `${key}-${value}`);
 
-  return parts.length > 0 ? `${url}__${parts.join("__")}` : url;
+  return `${parts.join("__")}|${url}`;
 }
 
 /** What the source and the encoder make of a request, once both are known. */
