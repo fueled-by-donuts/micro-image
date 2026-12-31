@@ -5,7 +5,7 @@
 ---
 
 **Breaking:** `provider` takes a function you import, not a name. Providers you don't import stay out
-of your bundle.
+of your bundle. The exception is Turbopack in Next.js 16.2 and 16.3, where importing one ships all three.
 
 In React and Next.js, with `@micro-image/next/providers` if you use `@micro-image/next`:
 
