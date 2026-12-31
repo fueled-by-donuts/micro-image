@@ -88,9 +88,10 @@ interface ImageMeta {
 }
 ```
 
-The component accepts each field as an **optional prop**. Present → use it. Missing → fetch
-it at runtime from the proxy `?meta` endpoint. This invariant is what lets one component
-serve both the static-optimized and the dynamic path. See
+The component accepts each field as an **optional prop**. Present → use it. Missing → the server
+that renders the page asks the proxy's `?meta` endpoint before it sends the HTML. A browser never
+asks, because the page would move when the answer arrived (ADR `0016`). This invariant is what lets
+one component serve both the static-optimized and the dynamic path. See
 `.claude/skills/image-meta-contract/`.
 
 ### The three layers
@@ -103,9 +104,9 @@ serve both the static-optimized and the dynamic path. See
  (build-time)  (runtime, dynamic)          (runtime, no proxy)
       │             │                              │
  unplugin +    proxy ?meta endpoint          sizes="auto" +
- ?micro loader injects dimensions            native srcset
- injects full  + placeholder at              container-width
- ImageMeta     runtime                       selection at layout
+ ?micro loader answers the server            native srcset
+ injects full  with dimensions               container-width
+ ImageMeta     + placeholder                 selection at layout
       │             │                              │
       └─────────────┴──────────────────────────────┘
                     │
@@ -175,8 +176,8 @@ The packages are named after the framework: `@micro-image/astro`, `@micro-image/
 
 Binding detection uses the parser's own scope/binding API — never hand-rolled data-flow
 analysis. Bias toward **precision, not recall**: never transform what you cannot prove is
-yours. This is safe because a missed static resolution degrades to a `?meta` fetch, so the
-transform is a pure optimization.
+yours. This is safe because a missed static resolution never renders wrong: the component throws an
+error that says what to write instead.
 
 ## Non-goals
 
@@ -217,8 +218,9 @@ transform is a pure optimization.
 - A consumer writes `<Image src="./hero.jpg" alt="…" />` in React, Vue, Svelte, or Astro,
   installs the plugin, and gets an image that loads only the variant matching its container,
   ships an inline placeholder, has zero CLS, and never triggers a JS-gated round trip.
-- The same consumer writes `<Image src={dynamicUrl} />` and gets the same behavior with one
-  additional small JSON request — nothing else changes.
+- The same consumer writes `<Image src={dynamicUrl} />` on a page a server renders and gets the same
+  behavior, zero CLS included. The server makes one additional small JSON request to the proxy, and
+  the browser makes none. In a browser-only app the consumer writes `width` and `height`.
 - The proxy negotiates AVIF/WebP on `Accept`, coalesces concurrent requests, and stays
   memory-bounded under load.
 - All framework packages share one core; adding a framework is hundreds of lines, not thousands.

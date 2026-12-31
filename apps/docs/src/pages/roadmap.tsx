@@ -39,6 +39,10 @@ const Roadmap: PageWithLayout = () => (
       <li>
         Support for <A href="/providers">ipx and imgproxy</A> instead of the proxy.
       </li>
+      <li>
+        Photos whose URL is only known at runtime, <A href="/usage#src">without a size</A>, on pages
+        that Next.js or Astro renders on a server.
+      </li>
     </List>
 
     <H2 id="next">{sections.next}</H2>
@@ -82,10 +86,7 @@ const Roadmap: PageWithLayout = () => (
 
     <H2 id="later">{sections.later}</H2>
     <List>
-      <li>
-        Images whose URL is only known at runtime, without setting <Code>width</Code> and{" "}
-        <Code>height</Code>.
-      </li>
+      <li>The same in the other frameworks, wherever a server renders the page.</li>
       <li>A hosted proxy, with the same features as the one you run yourself.</li>
     </List>
 

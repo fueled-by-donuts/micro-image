@@ -19,7 +19,7 @@ next to this one — read the one that matches what you're changing.
 **One shape, three paths.** Build-time (`unplugin` + `?micro` loader), runtime-dynamic (proxy
 `?meta` endpoint), and no-proxy (native `srcset` + `sizes`, `auto` for lazy images) all produce
 the same `ImageMeta`. The component takes every field as an optional prop: present → use it,
-missing → fetch it. That invariant is what lets one component serve all three. A change that makes one
+missing → the server asks the proxy for it. That invariant is what lets one component serve all three. A change that makes one
 path produce a different shape is the failure mode that ends the project.
 
 **Adapters do one thing.** A framework package finds `<Image>` elements whose import binding
@@ -30,9 +30,8 @@ costs thousands of lines instead of hundreds.
 
 **Precision, not recall.** Never transform what you cannot prove is yours. Use the parser's
 own scope/binding API; never hand-roll data-flow analysis. This is safe because a missed
-static resolution degrades to a `?meta` fetch — the transform is a pure optimization, and the
-`?micro` query-import is the escape hatch for what the analysis can't reach. A wrong transform
-corrupts a build; a missed one costs one small JSON request.
+static resolution throws an error that names the fix, and the `?micro` query-import is the escape
+hatch for what the analysis can't reach. A wrong transform corrupts a build.
 
 ## Before you change the contract
 

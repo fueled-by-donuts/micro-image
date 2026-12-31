@@ -68,9 +68,8 @@ shadow the import. So `rewrite-vue.ts` leaves an element alone when one around i
 
 Never transform something you cannot prove is yours.
 
-This is safe because the runtime path already works: a missed static resolution degrades to a
-`?meta` fetch — one small JSON request. So the transform is a **pure optimization**, and its
-failure mode is a slightly slower page.
+This is safe because a missed static resolution is loud: the component throws an error that says what
+to write instead, such as a `?micro` import.
 
 A wrong transform is not symmetric. It rewrites code the plugin doesn't own, and the failure
 surfaces at build time in someone else's project.

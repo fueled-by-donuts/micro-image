@@ -39,6 +39,21 @@ const Usage: PageWithLayout = () => (
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image src="https://example.com/towers.jpg" alt="Sandstone towers" width={3} height={2} />`}
     </CodeBlock>
+    <P>
+      When the URL is only known at runtime, a server can look the size up. Leave out{" "}
+      <Code>width</Code> and <Code>height</Code> in Astro, or in a Next.js server component:
+    </P>
+    <CodeBlock title="page.tsx" language="tsx">
+      {`import Image from "@micro-image/next/server";
+
+<Image src={user.photoUrl} alt="Ada" />`}
+    </CodeBlock>
+    <P>
+      The server asks <A href="/proxy">the proxy</A> for the photo's size before it sends the page.
+      In Next.js, also set <Code>cacheProxyUrl</Code> in the options of the build plugin. The proxy
+      can size JPEG, PNG, WebP and GIF photos. Any other photo gets a box in 4:3 proportions. With
+      ipx or imgproxy, set <Code>width</Code> and <Code>height</Code>.
+    </P>
 
     <H2 id="size">{sections.size}</H2>
     <P>
