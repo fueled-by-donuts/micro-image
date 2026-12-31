@@ -193,6 +193,9 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
         >
           {!failed && (
             <img
+              // React copies it to the preload link it writes for an eager image. Without it,
+              // the photo waits behind the page's scripts.
+              fetchPriority={loading === "eager" ? "high" : undefined}
               {...imgSources}
               ref={imageRef}
               loading={loading}

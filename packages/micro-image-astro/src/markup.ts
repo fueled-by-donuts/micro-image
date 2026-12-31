@@ -67,6 +67,7 @@ export function imageMarkup(props: SharedImageProps & SourceProps, config: Image
       // capped at the image's own width.
       sizes: sizes ?? (loading === "lazy" ? defaultSizes : viewportSizes)(intrinsicWidth),
       loading,
+      fetchpriority: loading === "eager" ? ("high" as const) : undefined,
       alt: alt || "",
       style: imageStyle(objectFit),
     },
