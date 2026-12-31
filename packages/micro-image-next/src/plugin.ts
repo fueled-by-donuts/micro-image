@@ -16,6 +16,15 @@ export interface MicroImageOptions {
    * another machine.
    */
   devOrigin?: string;
+  /**
+   * The proxy, as your server reaches it, e.g. `https://images.example.com/cache`.
+   * `@micro-image/next/server` asks it for the size of an image that has none written.
+   * The build writes it into the server's code. To set it when the server starts, leave
+   * it out and set `MICRO_IMAGE_PROXY_URL`.
+   */
+  cacheProxyUrl?: string;
+  /** Milliseconds a page waits for the size of one image. Defaults to 2000, and 15000 in a build. */
+  lookupTimeout?: number;
 }
 
 type NextConfigFunction = (
@@ -26,7 +35,7 @@ type NextConfigFunction = (
 const loader = (name: string) => fileURLToPath(new URL(`./${name}.mjs`, import.meta.url));
 
 /** The packages whose `<Image>` the JSX loader rewrites. Other files never reach it. */
-const imagePackage = /@micro-image\/(?:image|next)["']/;
+const imagePackage = /@micro-image\/(?:image|next(?:\/server)?)["']/;
 const microQuery = /^\?micro$/;
 
 /** Adds micro-image's two loaders to a Next.js config, for Turbopack and for webpack. */
@@ -54,8 +63,16 @@ export function withMicroImage(
   const metaLoader = loader("meta-loader");
   const jsxLoader = { loader: loader("jsx-loader") };
 
+  const { cacheProxyUrl, lookupTimeout } = options;
+
   return {
     ...nextConfig,
+    // How a server component reads them. An unset one is left to the real environment.
+    env: {
+      ...nextConfig.env,
+      ...(cacheProxyUrl && { MICRO_IMAGE_PROXY_URL: cacheProxyUrl }),
+      ...(lookupTimeout !== undefined && { MICRO_IMAGE_LOOKUP_TIMEOUT: String(lookupTimeout) }),
+    },
     turbopack: {
       ...nextConfig.turbopack,
       rules: {

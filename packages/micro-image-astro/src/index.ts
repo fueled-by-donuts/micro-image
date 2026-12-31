@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import microImageVite from "@micro-image/unplugin/vite";
 import { defaultConfig, type ImageCacheConfig } from "@micro-image/markup";
+import type { ComponentConfig } from "./markup";
 import type { AstroIntegration } from "astro";
 import type { Plugin } from "vite";
 import * as providers from "./providers";
@@ -18,6 +19,11 @@ export interface MicroImageOptions extends Partial<ImageCacheConfig> {
    * or on another machine.
    */
   devOrigin?: string;
+  /**
+   * Milliseconds a page waits for the size of an image written without one. Defaults to
+   * 2000, and to 15000 for a prerendered page.
+   */
+  lookupTimeout?: number;
 }
 
 export default function microImage(options: MicroImageOptions = {}): AstroIntegration {
@@ -94,7 +100,7 @@ function nameOf(provider: unknown): string {
 /** Hands the integration's options to `Image.astro`, which has no context to read them from. */
 function configModule(
   providerName: string,
-  cacheConfig: Omit<Partial<ImageCacheConfig>, "provider">,
+  cacheConfig: Omit<Partial<ComponentConfig>, "provider" | "providerName">,
   dev: boolean
 ): Plugin {
   return {
@@ -112,7 +118,7 @@ function configModule(
         );
       }
       // An unset environment variable passes undefined, which must not hide the default.
-      const config = { ...cacheConfig };
+      const config = { ...cacheConfig, providerName };
       config.cacheProxyUrl ||= defaultConfig.cacheProxyUrl;
       return (
         `import { ${providerName} as provider } from ${JSON.stringify(providersFile)};\n` +

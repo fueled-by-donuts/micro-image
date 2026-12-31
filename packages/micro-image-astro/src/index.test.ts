@@ -30,12 +30,16 @@ describe("the options Image.astro reads", () => {
   it("uses the proxy it is given", () => {
     const options = { cacheProxyUrl: "https://i.example/cache", provider: providers.ipx };
 
-    expect(loadConfig(options, "build")).toEqual(options);
+    expect(loadConfig(options, "build")).toEqual({
+      ...options,
+      providerName: "ipx",
+    });
   });
 
   it("falls back to the local proxy in dev, even for an unset environment variable", () => {
     expect(loadConfig({ cacheProxyUrl: undefined }, "dev")).toEqual({
       provider: providers.microImage,
+      providerName: "microImage",
       cacheProxyUrl: "http://localhost:4000/cache",
     });
   });

@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     // The `test` task runs before anything is built.
     alias: {
+      "@micro-image/image": source("../micro-image-image/src/index.tsx"),
       "@micro-image/plugin-react": source("../micro-image-plugin-react/src/index.ts"),
       "@micro-image/unplugin": source("../micro-image-unplugin/src/index.ts"),
     },

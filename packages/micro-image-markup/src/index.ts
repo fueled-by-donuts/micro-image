@@ -13,6 +13,13 @@ export {
   type SharedImageProps,
   type SourceProps,
 } from "./image";
+export {
+  lookUpImage,
+  needsLookup,
+  sizeImage,
+  type LookupOptions,
+  type ServerSourceProps,
+} from "./lookup";
 export type { IProviderOptions, UrlForWidth } from "./providers/base";
 export { urlBuilder as imgproxy } from "./providers/imgproxy";
 export { urlBuilder as ipx } from "./providers/ipx";

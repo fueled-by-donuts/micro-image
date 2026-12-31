@@ -4,19 +4,47 @@ import {
   frameStyle,
   generateSrcSet,
   imageStyle,
+  lookUpImage,
+  needsLookup,
   resolveImage,
+  sizeImage,
   viewportSizes,
   type ImageCacheConfig,
+  type ServerSourceProps,
   type SharedImageProps,
   type SourceProps,
 } from "@micro-image/markup";
 
 export type { ImageCacheConfig, MicroImage } from "@micro-image/markup";
 
-export type ImageProps = SharedImageProps & SourceProps;
+export type ImageProps = SharedImageProps & ServerSourceProps;
+
+/** What `Image.astro` reads from the integration's options. */
+export interface ComponentConfig extends ImageCacheConfig {
+  lookupTimeout?: number;
+  /** What `provider` is called. Comparing the function would put micro-image's in every bundle. */
+  providerName: string;
+}
+
+/** Asks the proxy for the size of a URL written without one. Astro renders on a server only. */
+export async function sizeProps(props: ImageProps, config: ComponentConfig, prerender = false) {
+  if (needsLookup(props) && config.providerName !== "microImage") {
+    throw new Error(
+      `micro-image: <Image src=${JSON.stringify(props.src)}> has no width and height, and ` +
+        `${config.providerName} cannot look them up. Pass both. Only their ratio matters.`
+    );
+  }
+  return sizeImage(props, (src) =>
+    lookUpImage(src, {
+      cacheProxyUrl: config.cacheProxyUrl,
+      timeout: config.lookupTimeout,
+      prerender,
+    })
+  );
+}
 
 /** The attributes `Image.astro` writes. The page may ship no JavaScript, so nothing here waits for any. */
-export function imageMarkup(props: ImageProps, config: ImageCacheConfig) {
+export function imageMarkup(props: SharedImageProps & SourceProps, config: ImageCacheConfig) {
   const { src, width, height } = resolveImage(props);
   const { alt, objectFit, sizes, loading = "lazy" } = props;
   const options = {

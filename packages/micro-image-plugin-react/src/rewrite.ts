@@ -11,6 +11,7 @@ export interface ImageExport {
 export const reactImages: ImageExport[] = [
   { module: "@micro-image/image", name: "default" },
   { module: "@micro-image/next", name: "default" },
+  { module: "@micro-image/next/server", name: "default" },
   { module: "@micro-image/react", name: "default" },
 ];
 
