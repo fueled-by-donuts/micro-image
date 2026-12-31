@@ -49,9 +49,15 @@ const BuildPlugin: PageWithLayout = () => (
     </List>
 
     <P>
-      For a photo with a full URL, set <Code>width</Code> and <Code>height</Code>. If you can't
-      write a photo's path in <Code>src</Code>, import the photo with <Code>?micro</Code> and pass
-      it as <Code>_micro</Code>:
+      For a photo with a full URL, set <Code>width</Code> and <Code>height</Code>. You can leave
+      them out in Astro, and in a Next.js server component that imports <Code>Image</Code> from{" "}
+      <Code>@micro-image/next/server</Code>. The server then asks the proxy for the photo's size.
+      That also needs <Code>cacheProxyUrl</Code> in the Next.js plugin's options, and it doesn't
+      work with ipx or imgproxy.
+    </P>
+    <P>
+      If you can't write a photo's path in <Code>src</Code>, import the photo with{" "}
+      <Code>?micro</Code> and pass it as <Code>_micro</Code>:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`import towers from "./towers.jpg?micro";

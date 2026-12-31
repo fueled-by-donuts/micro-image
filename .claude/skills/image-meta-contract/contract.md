@@ -13,8 +13,8 @@ interface ImageMeta {
 
 ## Why every path produces it
 
-The component accepts each field as an **optional prop**. Present → use it. Missing → fetch it
-from the proxy `?meta` endpoint at runtime.
+The component accepts each field as an **optional prop**. Present → use it. Missing → the server that
+renders the page asks the proxy's `?meta` endpoint. A browser never does (ADR `0016`).
 
 That single rule is what lets one component serve three different acquisition paths without
 branching on which one produced its data:
@@ -22,7 +22,7 @@ branching on which one produced its data:
 | Path              | Who fills `ImageMeta`                      | Cost                   |
 | ----------------- | ------------------------------------------ | ---------------------- |
 | Build-time static | `unplugin` + `?micro` loader, at build     | zero runtime           |
-| Runtime dynamic   | proxy `?meta` endpoint                     | one small JSON request |
+| Runtime dynamic   | proxy `?meta` endpoint, on the server      | one small JSON request |
 | No proxy          | native `srcset` + `sizes` (`auto` if lazy) | zero, but no LQIP      |
 
 If a path starts producing a differently-shaped object, the component has to learn where its

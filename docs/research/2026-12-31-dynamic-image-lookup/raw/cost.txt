@@ -1,0 +1,8 @@
+next: size written, no lookup: median 9.2 ms, p95 46.9 ms
+next: cold, the proxy downloads the photo: median 29.8 ms, p95 74.3 ms
+next: same page again: median 8.3 ms, p95 23.4 ms
+next: warm in the proxy, first time on the page: median 11.2 ms, p95 92.7 ms
+astro: size written, no lookup: median 2.7 ms, p95 6.0 ms
+astro: cold, the proxy downloads the photo: median 21.5 ms, p95 39.4 ms
+astro: same page again: median 3.4 ms, p95 13.0 ms
+astro: warm in the proxy, first time on the page: median 3.4 ms, p95 16.1 ms

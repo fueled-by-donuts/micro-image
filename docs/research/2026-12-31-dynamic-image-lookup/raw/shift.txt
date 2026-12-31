@@ -1,0 +1,30 @@
+chromium 161.0.8219.4
+chromium control, img without a size: shift 0.0064, #after at 131 then 565 px, image drawn, nullw file
+chromium next: shift 0.0000, #after at 562 px, image drawn, 1300w file
+chromium astro: shift 0.0000, #after at 545 px, image drawn, 1300w file
+chromium next, slow lookup: shift 0.0000, #after at 562 px, image drawn, 1300w file
+chromium astro, slow lookup: shift 0.0000, #after at 546 px, image drawn, 1300w file
+chromium next, lookup failed and the photo loads: shift 0.0000, #after at 563 px, image drawn, 1300w file
+chromium astro, lookup failed and the photo loads: shift 0.0000, #after at 546 px, image drawn, 1300w file
+chromium next, dead url: shift 0.0000, #after at 563 px, image not drawn
+chromium astro, dead url: shift 0.0000, #after at 546 px, image not drawn
+firefox 162.0.1
+firefox control, img without a size: shift n/a, #after at 133 then 566 px, image drawn, nullw file
+firefox next: shift n/a, #after at 562 px, image drawn, 1300w file
+firefox astro: shift n/a, #after at 547 px, image drawn, 1300w file
+firefox next, slow lookup: shift n/a, #after at 562 px, image drawn, 1300w file
+firefox astro, slow lookup: shift n/a, #after at 547 px, image drawn, 1300w file
+firefox next, lookup failed and the photo loads: shift n/a, #after at 563 px, image drawn, 1300w file
+firefox astro, lookup failed and the photo loads: shift n/a, #after at 547 px, image drawn, 1300w file
+firefox next, dead url: shift n/a, #after at 563 px, image not drawn
+firefox astro, dead url: shift n/a, #after at 547 px, image not drawn
+webkit 27.2
+webkit control, img without a size: shift n/a, #after at 131 then 565 px, image drawn, nullw file
+webkit next: shift n/a, #after at 562 px, image drawn, 1300w file
+webkit astro: shift n/a, #after at 545 px, image drawn, 1300w file
+webkit next, slow lookup: shift n/a, #after at 562 px, image drawn, 1300w file
+webkit astro, slow lookup: shift n/a, #after at 545 px, image drawn, 1300w file
+webkit next, lookup failed and the photo loads: shift n/a, #after at 563 px, image drawn, 1300w file
+webkit astro, lookup failed and the photo loads: shift n/a, #after at 546 px, image drawn, 1300w file
+webkit next, dead url: shift n/a, #after at 563 px, image not drawn
+webkit astro, dead url: shift n/a, #after at 546 px, image not drawn

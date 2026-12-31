@@ -79,7 +79,8 @@ AVIF is opt-in because Flutter decodes it only where the platform does. WebP dec
 
 - **No placeholder.** The box is empty until the image arrives.
 - **Only the micro-image proxy.** The web package's `ipx` and `imgproxy` providers are not ported.
-- **No size lookup.** See above; `aspectRatio` stays required until the proxy can report sizes.
+- **No size lookup.** `aspectRatio` is required. The proxy can report a photo's size with `&meta=1`, and the
+  widget doesn't ask for it yet.
 - **No intrinsic sizing.** The widget reads its width from layout, so it throws inside
   `IntrinsicHeight` or `IntrinsicWidth`. Give it a width from its parent instead.
 

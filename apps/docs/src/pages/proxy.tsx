@@ -44,6 +44,11 @@ const Proxy: PageWithLayout = () => (
           "The format of the result. By default, the proxy picks one from the browser's `Accept` header.",
         ],
         ["`blur`", "1 to 50", "The radius of a blur."],
+        [
+          "`meta`",
+          "`1`",
+          "Returns the original's width, height and a tiny placeholder as JSON, instead of an image. Works for JPEG, PNG, WebP and GIF.",
+        ],
       ]}
     />
     <P>

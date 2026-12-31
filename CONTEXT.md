@@ -231,8 +231,9 @@ From `VISION.md`. Each step is independently useful and does not strictly requir
    srcset, aspect-ratio via CSS. No server changes.
 2. **Proxy quick wins** — `Cache-Control` on hits, request coalescing, `Accept`-based
    AVIF/WebP, and format in the cache key.
-3. **Proxy `?meta` endpoint** — an image's dimensions without downloading the image.
-4. **Component `?meta` fallback** — dynamic `src` becomes one small JSON request.
+3. **Proxy `?meta` endpoint** — done: an image's dimensions and placeholder as JSON.
+4. **Component `?meta` lookup** — done, on the server only (ADR `0016`): `lookup.ts` in
+   `packages/micro-image-markup`, used by Astro's `<Image>` and `@micro-image/next/server`.
 5. **`unplugin` scaffold + `?micro` loader** — framework-agnostic core, no JSX transform yet.
 6. **React JSX transform** — the transparent DX layer, lowered onto step 5.
 7. **The framework packages** — built. Next.js and Astro are on npm. React, Vue, Svelte, Solid and
