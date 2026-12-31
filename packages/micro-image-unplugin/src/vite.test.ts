@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -138,38 +138,69 @@ describe("vite build", () => {
     }
   });
 
-  it("leaves the original out of what the manifest says a script needs, so a framework doesn't preload it", async () => {
-    await writeFile(
-      join(root, "both.js"),
-      [
-        `import hero from "./hero.jpg?micro";`,
-        `import tiny from "./tiny.png?micro";`,
-        `import url from "./tiny.png?no-inline";`,
-        `export { hero, tiny, url };`,
-      ].join("\n")
-    );
-    const assetsOf = async (page: string, ssr = false) => {
+  describe("what the manifest says a script needs", () => {
+    const assetsOf = async (files: Record<string, string>, config: UserConfig["build"] = {}) => {
+      for (const [name, code] of Object.entries(files)) await writeFile(join(root, name), code);
+      const pages = Object.keys(files).filter((name) => name.startsWith("page"));
       await build({
         root,
         logLevel: "silent",
         plugins: [microImage({ origin: "https://example.com" })],
         build: {
-          ssr,
           outDir: "dist-manifest",
           manifest: true,
-          rollupOptions: { input: join(root, page) },
+          rollupOptions: { input: pages.map((page) => join(root, page)) },
+          ...config,
         },
       });
       const file = join(root, "dist-manifest", ".vite", "manifest.json");
       const manifest = JSON.parse(await readFile(file, "utf8"));
-      return manifest[page].assets;
+      return pages.map((page) => manifest[page].assets ?? []);
     };
+    const read = `import hero from "./hero.jpg?micro"; console.log(hero);`;
+    const original = [expect.stringMatching(/^assets\/hero-/)];
 
-    expect(await assetsOf("main.js")).toBeUndefined();
-    // this page shows the original of tiny.png too
-    expect(await assetsOf("both.js")).toEqual([expect.stringMatching(/^assets\/tiny-/)]);
-    // Astro copies the files a server's build lists
-    expect(await assetsOf("main.js", true)).toHaveLength(2);
+    it("leaves out an original only the proxy reads, so a framework doesn't preload it", async () => {
+      expect(await assetsOf({ "page.js": read })).toEqual([[]]);
+    });
+
+    it("leaves out two copies of one photo, which share a file", async () => {
+      await copyFile(join(root, "hero.jpg"), join(root, "copy.jpg"));
+      const both = `${read} import copy from "./copy.jpg?micro"; console.log(copy);`;
+      expect(await assetsOf({ "page.js": both })).toEqual([[]]);
+    });
+
+    it.each([
+      ["a plain import", `import url from "./hero.jpg"; console.log(url);`],
+      ["the import the plugin writes", `import url from "./hero.jpg?no-inline"; console.log(url);`],
+      ["new URL()", `console.log(new URL("./hero.jpg", import.meta.url).href);`],
+      ["its stylesheet", `import "./hero.css";`],
+    ])("keeps an original the page also shows through %s", async (_, show) => {
+      const files = {
+        "hero.css": "body { background: url(./hero.jpg) }",
+        "page.js": `${read} ${show}`,
+      };
+      expect(await assetsOf(files)).toEqual([original]);
+      expect(await assetsOf(files, { cssCodeSplit: false })).toEqual([original]);
+    });
+
+    it("keeps an original loaded on demand", async () => {
+      await assetsOf({
+        "page.js": `${read} import("./hero.jpg").then(console.log);`,
+      });
+      const file = join(root, "dist-manifest", ".vite", "manifest.json");
+      const manifest = JSON.parse(await readFile(file, "utf8"));
+      expect(manifest["hero.jpg"].assets).toEqual(original);
+    });
+
+    it("leaves an original out of one page when another page shows it", async () => {
+      const show = `import url from "./hero.jpg"; console.log(url);`;
+      expect(await assetsOf({ "page-a.js": read, "page-b.js": show })).toEqual([[], original]);
+    });
+
+    it("keeps every original in a server's build, whose list Astro copies files from", async () => {
+      expect(await assetsOf({ "page.js": read }, { ssr: true })).toEqual([original]);
+    });
   });
 
   it("refuses to build without an origin rather than emit a src the proxy cannot fetch", async () => {

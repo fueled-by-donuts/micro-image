@@ -1,4 +1,4 @@
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import type { UnpluginFactory } from "unplugin";
 import type { ViteDevServer } from "vite";
 import { metaModule } from "./meta-module";
@@ -22,6 +22,9 @@ export interface MicroImageOptions {
 }
 
 const query = "?micro";
+
+/** Stops Vite turning a small file into a data URI, which the proxy could not fetch. */
+const assetQuery = "?no-inline";
 
 /**
  * With a relative `base`, which SvelteKit's browser build always has, `asset` is an
@@ -75,9 +78,7 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
           file,
           origin: resolveOrigin(),
           cacheDirectory,
-          // `no-inline` stops Vite turning a small file into a data URI, which the
-          // proxy could not fetch.
-          assetQuery: "?no-inline",
+          assetQuery,
           assetUrl,
         });
       },
@@ -100,30 +101,44 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
        * script needs, and a framework that preloads or prefetches those, as Nuxt does,
        * would have every visitor download it. A server's build keeps the list: Astro reads
        * it to know which files to copy.
+       *
+       * A script can also show the same file, through a plain import, `new URL()` or its
+       * CSS. So a file leaves a script's list only when `?micro` accounts for every mention.
        */
       generateBundle(_, bundle) {
-        if (this.environment.config.consumer !== "client") return;
-        const read = new Set<string>();
-        // a page can also import the same file as a plain image
-        const shown = new Set<string>();
-        for (const id of this.getModuleIds()) {
-          const file = resolve(id.split("?")[0]);
-          if (id.endsWith(query)) read.add(file);
-          else if (this.getModuleInfo(id)?.importers.some((importer) => !importer.endsWith(query)))
-            shown.add(file);
-        }
-        const files = Object.values(bundle);
-        const originals = files.filter(
-          (file) =>
-            file.type === "asset" &&
-            file.originalFileNames.length > 0 &&
-            file.originalFileNames
-              .map((name) => resolve(root, name))
-              .every((name) => read.has(name) && !shown.has(name))
-        );
-        for (const file of files) {
-          if (file.type !== "chunk") continue;
-          for (const { fileName } of originals) file.viteMetadata?.importedAssets.delete(fileName);
+        const { consumer, build } = this.environment.config;
+        // Without `cssCodeSplit` the stylesheet isn't written yet, so its images can't be told.
+        if (consumer !== "client" || !build.cssCodeSplit) return;
+
+        const onlyRead = (id: string) => {
+          const info = id.endsWith(assetQuery) && this.getModuleInfo(id);
+          if (!info) return false;
+          const importers = [...info.importers, ...info.dynamicImporters];
+          return importers.length > 0 && importers.every((importer) => importer.endsWith(query));
+        };
+
+        for (const chunk of Object.values(bundle)) {
+          if (chunk.type !== "chunk" || !chunk.viteMetadata?.importedAssets.size) continue;
+          const { importedAssets, importedCss } = chunk.viteMetadata;
+          const originals = Object.keys(chunk.modules)
+            .filter(onlyRead)
+            .map((id) => resolve(id.slice(0, -assetQuery.length)));
+          if (originals.length === 0) continue;
+
+          const styles = [...importedCss].map((fileName) => {
+            const css = bundle[fileName];
+            return css?.type === "asset" ? css.source.toString() : "";
+          });
+          for (const fileName of importedAssets) {
+            const asset = bundle[fileName];
+            if (asset?.type !== "asset") continue;
+            const sources = asset.originalFileNames.map((name) => resolve(root, name));
+            const reads = originals.filter((file) => sources.includes(file)).length;
+            const written = encodeURI(basename(fileName));
+            const mentions = chunk.code.split(written).length - 1;
+            if (reads > 0 && mentions === reads && !styles.some((css) => css.includes(written)))
+              importedAssets.delete(fileName);
+          }
         }
       },
     },
