@@ -1,4 +1,4 @@
-// The libvips calls sharp 0.35.3 makes for apps/cache's one pipeline, split where the
+// The libvips calls sharp 0.35.6 makes for apps/cache's one pipeline, split where the
 // work splits: `shim_decode` is everything that depends only on the source and its
 // shrink-on-load factor, `shim_render` everything that depends on the variant. The order
 // and options follow sharp's src/pipeline.cc, and the parity test compares the bytes.
@@ -9,7 +9,7 @@
 #include <malloc.h>
 #endif
 
-enum { JPEG = 1, PNG = 2, WEBP = 3, GIF = 4, AVIF = 5, SVG = 6 };
+enum { JPEG = 1, PNG = 2, WEBP = 3, GIF = 4, AVIF = 5 };
 
 // sharp's default `limitInputPixels`
 #define MAX_PIXELS 268402689.0
@@ -35,6 +35,12 @@ int shim_init(int concurrency) {
   vips_cache_set_max(0);
   vips_cache_set_max_mem(0);
   vips_cache_set_max_files(0);
+  // Only the decoders the proxy needs: apps/cache's decoders.ts says why.
+  vips_operation_block_set("VipsForeignLoad", TRUE);
+  vips_operation_block_set("VipsForeignLoadJpeg", FALSE);
+  vips_operation_block_set("VipsForeignLoadPng", FALSE);
+  vips_operation_block_set("VipsForeignLoadWebp", FALSE);
+  vips_operation_block_set("VipsForeignLoadNsgif", FALSE);
   return 0;
 }
 
@@ -51,7 +57,6 @@ static int source_format(const char *loader) {
          : strcasestr(loader, "png")  ? PNG
          : strcasestr(loader, "webp") ? WEBP
          : strcasestr(loader, "gif")  ? GIF
-         : strcasestr(loader, "svg")  ? SVG
                                       : 0;
 }
 
@@ -79,7 +84,7 @@ static int orientation_of(VipsImage *im) {
 // and `height` are those of the upright picture.
 int shim_probe(const void *buf, size_t len, int *width, int *height, int *orientation,
                int *pages, int *format, int *is_uchar, int *sample_size, int *is_srgb,
-               int *subsampled, void **icc, size_t *icc_len) {
+               int *subsampled, int *held_whole, void **icc, size_t *icc_len) {
   const char *loader = vips_foreign_find_load_buffer(buf, len);
   VipsImage *im;
   if (!loader || !(im = open_source(buf, len))) return -1;
@@ -95,6 +100,7 @@ int shim_probe(const void *buf, size_t len, int *width, int *height, int *orient
   *subsampled = *format == JPEG && vips_image_get_typeof(im, "jpeg-chroma-subsample") &&
     !vips_image_get_string(im, "jpeg-chroma-subsample", &chroma) &&
     strncmp(chroma, "4:4:4", 5) != 0;
+  *held_whole = (*format != JPEG && *format != PNG) || vips_image_get_typeof(im, "interlaced");
   *icc = NULL;
   *icc_len = 0;
   if (vips_image_get_typeof(im, VIPS_META_ICC_NAME)) {
@@ -120,12 +126,12 @@ static void resolve_shrink(int w, int h, int target_w, int target_h, double *hs,
 }
 
 // The factor a loader can shrink by while decoding. A JPEG takes 1, 2, 4 or 8, so many
-// widths share one decode. WebP and SVG take the exact ratio, so every width has its own.
+// widths share one decode. WebP takes the exact ratio, so every width has its own.
 double shim_load_shrink(int format, int w, int h, int target_w, int target_h) {
   double hs, vs;
   resolve_shrink(w, h, target_w, target_h, &hs, &vs);
   double shrink = VIPS_MIN(hs, vs);
-  if (format == WEBP || format == SVG) return shrink;
+  if (format == WEBP) return shrink;
   if (format != JPEG) return 1;
   int factor = shrink >= 8 ? 8 : shrink >= 4 ? 4 : shrink >= 2 ? 2 : 1;
   // sharp steps down one factor here, for libjpeg's rounding
@@ -147,9 +153,6 @@ int shim_decode(const void *buf, size_t len, int format, double load_shrink, int
       VIPS_ACCESS_SEQUENTIAL, "fail_on", VIPS_FAIL_ON_WARNING, NULL));
   else if (format == WEBP && load_shrink > 1)
     TRY(vips_webpload_buffer((void *)buf, len, &t, "scale", 1.0 / load_shrink, "access",
-      VIPS_ACCESS_SEQUENTIAL, "fail_on", VIPS_FAIL_ON_WARNING, NULL));
-  else if (format == SVG && load_shrink > 1)
-    TRY(vips_svgload_buffer((void *)buf, len, &t, "scale", 1.0 / load_shrink, "access",
       VIPS_ACCESS_SEQUENTIAL, "fail_on", VIPS_FAIL_ON_WARNING, NULL));
 
   VipsInterpretation interp = vips_image_get_interpretation(im);

@@ -20,9 +20,9 @@
     "benchmark:history": "vite-node benchmark/history.ts"
   },
   "dependencies": {
-    "axios": "^1.19.0",
-    "fastify": "^5.11.0",
-    "sharp": "^0.35.3"
+    "axios": "^1.23.0",
+    "fastify": "^5.12.10",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
