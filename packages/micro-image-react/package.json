@@ -63,7 +63,7 @@
     "@micro-image/unplugin": "*",
     "@types/node": "^24.13.3",
     "tsdown": "^0.22.14",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^8.2.0"
   },
   "peerDependencies": {
