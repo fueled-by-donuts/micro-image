@@ -73,7 +73,7 @@ const servers = {
   ipx: {
     find: "echo $IPX_PID",
     request: (src, w, f, kind) => ({
-      url: `http://127.0.0.1:4003/w_${w},f_${f ?? kind},q_${(f ?? kind) === "avif" ? 50 : 75}/${encodeURIComponent(src)}`,
+      url: `http://127.0.0.1:4003/w_${w},f_${f ?? kind},q_${(f ?? kind) === "avif" ? (process.env.AVIF_QUALITY ?? 50) : 75}/${encodeURIComponent(src)}`,
     }),
   },
 };

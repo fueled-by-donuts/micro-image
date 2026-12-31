@@ -4,9 +4,9 @@ use crate::image::{Probe, MAX_HEIGHT, MAX_WIDTH};
 const LEGACY_BLUR: i64 = 10;
 const MAX_BLUR: i64 = 50;
 const DEFAULT_QUALITY: i64 = 75;
-const AVIF_QUALITY: i64 = 50;
+const AVIF_QUALITY: i64 = 56;
 /// See `avifQuality444` in apps/cache.
-const AVIF_QUALITY_FULL_CHROMA: i64 = 49;
+const AVIF_QUALITY_FULL_CHROMA: i64 = 55;
 
 pub const FALLBACK_MIME: &str = "application/octet-stream";
 pub const PASSTHROUGH: &str = "original";
@@ -357,10 +357,10 @@ mod tests {
     #[test]
     fn reads_the_chroma_mode_and_refuses_a_typo() {
         for (value, version) in [
-            ("", "/auto-q49"),
+            ("", "/auto-q55"),
             ("4:2:0", ""),
-            ("4:4:4", "/4:4:4-q49"),
-            ("auto", "/auto-q49"),
+            ("4:4:4", "/4:4:4-q55"),
+            ("auto", "/auto-q55"),
         ] {
             assert_eq!(ChromaMode::parse(value).unwrap().version(), version);
         }

@@ -158,7 +158,7 @@ Only the JPEG, PNG, WebP and GIF decoders are enabled (`apps/cache/src/decoders.
 says. A security release of sharp also needs `SHARP_LIBVIPS_REF` raised in
 `apps/cache/libvips/build.sh`: the production container runs that library, not sharp's.
 
-`AVIF_CHROMA` picks the AVIF chroma layout: `4:2:0`, `4:4:4` at quality 49, or `auto` (the
+`AVIF_CHROMA` picks the AVIF chroma layout: `4:2:0`, `4:4:4` at quality 55, or `auto` (the
 default), which keeps 4:2:0 for a JPEG source that is already 4:2:0 and uses 4:4:4 otherwise. A
 4:4:4 encode costs 1.12× the CPU, and buys text and UI images that 4:2:0 cannot match at any
 quality. Measured in `docs/research/2026-12-23-avif-text-chroma/`.

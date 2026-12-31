@@ -50,7 +50,7 @@ const app = (props) => `
   export default function App() {
     React.useEffect(() => { performance.mark("hydrated"); }, []);
     return (
-      <ImageCacheProvider provider="micro-image" cacheProxyUrl="/cache">
+      <ImageCacheProvider cacheProxyUrl="/cache">
         <h1>Desert towers</h1>
         <Image src="${PHOTO}" width={5272} height={3948} objectFit="cover" alt="" ${props} />
         <p>${"The first light reaches the tallest rock. ".repeat(12)}</p>

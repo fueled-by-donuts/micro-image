@@ -410,7 +410,7 @@ describe("GET /cache — AVIF output", () => {
     expect(meta.compression).toBe("av1");
   });
 
-  it("encodes at quality 50, effort 3, 4:2:0 when the request asks for no quality", async () => {
+  it("encodes at quality 56, effort 3, 4:2:0 when the request asks for no quality", async () => {
     const jpeg = await photo();
     origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
 
@@ -433,7 +433,7 @@ describe("GET /cache — AVIF output", () => {
       .avif({ quality: avifQuality, effort: avifEffort, chromaSubsampling: avifChromaSubsampling })
       .toBuffer();
 
-    expect(avifQuality).toBe(50);
+    expect(avifQuality).toBe(56);
     expect(avifEffort).toBe(3);
     expect(avifChromaSubsampling).toBe("4:2:0");
     expect(Buffer.compare(res.rawPayload, expected)).toBe(0);
@@ -521,13 +521,13 @@ describe("GET /cache — AVIF chroma mode", () => {
     expect(new Set(versions).size).toBe(3);
   });
 
-  it("encodes every source at 4:4:4, quality 49, under 4:4:4", async () => {
+  it("encodes every source at 4:4:4, quality 55, under 4:4:4", async () => {
     const source = await jpeg420();
     origin = await startOrigin({ "/cat.jpg": { body: source, contentType: "image/jpeg" } });
 
-    expect(avifQuality444).toBe(49);
+    expect(avifQuality444).toBe(55);
     expect(
-      Buffer.compare(await avifOf("4:4:4", "/cat.jpg"), await expected(source, "4:4:4", 49))
+      Buffer.compare(await avifOf("4:4:4", "/cat.jpg"), await expected(source, "4:4:4", 55))
     ).toBe(0);
   });
 
@@ -538,7 +538,7 @@ describe("GET /cache — AVIF chroma mode", () => {
 
     try {
       expect(
-        Buffer.compare(await avifOf(undefined, "/ui.png"), await expected(graphic, "4:4:4", 49))
+        Buffer.compare(await avifOf(undefined, "/ui.png"), await expected(graphic, "4:4:4", 55))
       ).toBe(0);
     } finally {
       vi.unstubAllEnvs();
@@ -554,12 +554,12 @@ describe("GET /cache — AVIF chroma mode", () => {
     });
 
     expect(
-      Buffer.compare(await avifOf("auto", "/cat.jpg"), await expected(photo, "4:2:0", 50))
+      Buffer.compare(await avifOf("auto", "/cat.jpg"), await expected(photo, "4:2:0", 56))
     ).toBe(0);
     await app?.close();
     clearCache();
     expect(
-      Buffer.compare(await avifOf("auto", "/ui.png"), await expected(graphic, "4:4:4", 49))
+      Buffer.compare(await avifOf("auto", "/ui.png"), await expected(graphic, "4:4:4", 55))
     ).toBe(0);
   });
 
@@ -572,7 +572,7 @@ describe("GET /cache — AVIF chroma mode", () => {
     origin = await startOrigin({ "/red.jpg": { body: source, contentType: "image/jpeg" } });
 
     expect(
-      Buffer.compare(await avifOf("auto", "/red.jpg"), await expected(source, "4:4:4", 49))
+      Buffer.compare(await avifOf("auto", "/red.jpg"), await expected(source, "4:4:4", 55))
     ).toBe(0);
   });
 });

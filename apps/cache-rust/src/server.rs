@@ -38,7 +38,7 @@ const FAILED_MAX_AGE: Duration = Duration::from_secs(60);
 const FAILED_CACHE_CONTROL: &str = "public, max-age=60";
 
 /// Raise when an output changes in a way the libvips version does not show.
-const PIPELINE: &str = "rust/4";
+const PIPELINE: &str = "rust/5";
 
 pub struct Config {
     pub trusted_origins: String,

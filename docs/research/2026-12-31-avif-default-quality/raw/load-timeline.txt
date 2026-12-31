@@ -1,0 +1,9 @@
+# 2026-12-31, the container of the day before, AVIF at quality 50, 15 loads each
+eager-sizes {"html":{"start":0,"end":160,"bytes":978},"script":{"start":175,"end":782,"bytes":70030},"image":{"start":175,"end":567,"bytes":24270,"width":800},"firstPaint":196,"hydrated":901,"imagePainted":584} painted 576-596 ms
+lazy {"html":{"start":0,"end":161,"bytes":903},"script":{"start":177,"end":782,"bytes":70012},"image":{"start":196,"end":588,"bytes":24270,"width":800},"firstPaint":204,"hydrated":935,"imagePainted":604} painted 592-612 ms
+in-browser {"html":{"start":0,"end":161,"bytes":478},"script":{"start":179,"end":667,"bytes":69969},"image":{"start":772,"end":1039,"bytes":24270,"width":800},"firstPaint":824,"hydrated":807,"imagePainted":1060} painted 1040-1092 ms
+
+# 2026-12-31, AVIF at quality 56, 15 loads each. These are the numbers in apps/docs/src/figures/data/load-timeline.json.
+eager-sizes {"html":{"start":0,"end":159,"bytes":978},"script":{"start":174,"end":809,"bytes":70030},"image":{"start":176,"end":624,"bytes":30657,"width":800},"firstPaint":196,"hydrated":936,"imagePainted":640} painted 632-656 ms
+lazy {"html":{"start":0,"end":153,"bytes":903},"script":{"start":173,"end":811,"bytes":70012},"image":{"start":193,"end":638,"bytes":30657,"width":800},"firstPaint":200,"hydrated":915,"imagePainted":656} painted 648-672 ms
+in-browser {"html":{"start":0,"end":161,"bytes":478},"script":{"start":174,"end":660,"bytes":69969},"image":{"start":760,"end":1060,"bytes":30657,"width":800},"firstPaint":812,"hydrated":797,"imagePainted":1084} painted 1060-1144 ms

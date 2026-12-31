@@ -39,7 +39,7 @@ Note: The image will always take 100% of the width of the parent, that's intende
 `generatorOptions`: optional, passed through to the provider when it builds each URL.
 
 - `quality`: encoder quality, 1 to 100. Values outside the range are clamped. With the micro-image
-  proxy, omit it to let the proxy choose per output format: 75 for JPEG and WebP, 50 for AVIF.
+  proxy, omit it to let the proxy choose per output format: 75 for JPEG and WebP, 56 for AVIF.
   With imgproxy, omit it to use the server's `IMGPROXY_QUALITY` and `IMGPROXY_FORMAT_QUALITY`.
   With ipx, omit it to use sharp's defaults: 50 for AVIF, 80 for WebP and JPEG.
   Applies to JPEG, WebP and AVIF output; PNG and GIF stay lossless.
@@ -109,7 +109,7 @@ imgproxy with these variables to serve AVIF and WebP:
 ```sh
 IMGPROXY_AUTO_AVIF=true
 IMGPROXY_AUTO_WEBP=true
-IMGPROXY_FORMAT_QUALITY=avif=50
+IMGPROXY_FORMAT_QUALITY=avif=56
 ```
 
 Without them, imgproxy keeps the source format: a JPEG source stays JPEG, at `IMGPROXY_QUALITY`
