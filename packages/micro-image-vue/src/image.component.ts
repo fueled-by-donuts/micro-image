@@ -3,6 +3,7 @@ import {
   defineComponent,
   getCurrentInstance,
   h,
+  mergeProps,
   onBeforeMount,
   onMounted,
   shallowRef,
@@ -31,8 +32,11 @@ export type ImageProps = SharedImageProps & SourceProps;
 
 /** The Vue half of the React component in `micro-image-image`, which it has to behave like. */
 const Image = defineComponent(
-  (props: ImageProps) => {
+  (props: ImageProps, { attrs }) => {
     const config = useImageCacheConfig();
+    // Strings, so that a config whose object is new but whose values are not costs no work.
+    const provider = computed(() => config.value.provider);
+    const cacheProxyUrl = computed(() => config.value.cacheProxyUrl);
     const resolved = computed(() => resolveImage(props));
     const src = computed(() => resolved.value.src);
 
@@ -54,8 +58,8 @@ const Image = defineComponent(
     const blur = generatorOption("blur");
 
     const urlBuilder = (radius: number | undefined) =>
-      getUrlBuilder(config.value.provider)({
-        url: config.value.cacheProxyUrl,
+      getUrlBuilder(provider.value)({
+        url: cacheProxyUrl.value,
         src: src.value,
         format: format.value,
         quality: quality.value,
@@ -75,8 +79,8 @@ const Image = defineComponent(
     const unsized = computed(() => loading.value === "eager" && props.sizes === undefined);
     const inServerHtml = shallowRef(true);
     const instance = getCurrentInstance()!;
-    // Never runs on the server. The vnode has an element before it is mounted only
-    // when Vue is hydrating, which is the test Vue itself uses.
+    // Never runs on the server. Before a vnode is mounted, it has an element only when
+    // Vue is hydrating it.
     onBeforeMount(() => {
       inServerHtml.value = instance.vnode.el !== null;
     });
@@ -170,11 +174,18 @@ const Image = defineComponent(
     return () => {
       const { width, height } = resolved.value;
       const current = src.value;
-      return h("div", { style: frameStyle(width / height) }, [
+      // `class` and `style` place the box. The rest, such as `fetchpriority`, is for the image.
+      const { class: className, style, ...imageAttrs } = attrs;
+      const frame = mergeProps({ style: frameStyle(width / height) }, { class: className, style });
+      return h("div", frame, [
         h("div", { style: [boxStyle, placeholderStyle.value] }, [
           failedSrc.value === current
             ? null
             : h("img", {
+                ...mergeProps(imageAttrs, {
+                  onLoad: () => (loadedSrc.value = current),
+                  onError: () => (failedSrc.value = current),
+                }),
                 ref: image,
                 // Set before the sources, which start the request.
                 loading: loading.value,
@@ -182,8 +193,6 @@ const Image = defineComponent(
                 // until it has sources there is no picture to describe
                 alt: (sources.value && props.alt) || "",
                 style: imageStyle(props.objectFit),
-                onLoad: () => (loadedSrc.value = current),
-                onError: () => (failedSrc.value = current),
               }),
         ]),
       ]);
@@ -191,6 +200,7 @@ const Image = defineComponent(
   },
   {
     name: "Image",
+    inheritAttrs: false,
     props: [
       "src",
       "width",

@@ -226,6 +226,27 @@ describe("an eager image only the browser renders", () => {
   });
 });
 
+describe("attributes that are not props", () => {
+  it("puts class and style on the box, and the rest on the image", async () => {
+    const onLoad = vi.fn();
+    const { container, img } = await mount(Image, {
+      ...written,
+      class: "hero",
+      style: { borderRadius: "8px" },
+      fetchpriority: "high",
+      onLoad,
+    });
+    const frame = container.firstElementChild as HTMLElement;
+
+    expect(frame.className).toBe("hero");
+    expect(frame.style.borderRadius).toBe("8px");
+    expect(frame.style.position).toBe("relative");
+    expect(img()!.getAttribute("fetchpriority")).toBe("high");
+    img()!.dispatchEvent(new Event("load"));
+    expect(onLoad).toHaveBeenCalledOnce();
+  });
+});
+
 describe("a failed image", () => {
   it("is removed, tried again with another src, and measured as the new element", async () => {
     const { img, setProps } = await mount(Image, { ...written, loading: "eager" });
@@ -246,17 +267,28 @@ describe("a failed image", () => {
 describe("ImageCacheProvider", () => {
   it("names the proxy for the images inside it, and follows a change", async () => {
     const url = ref<string | undefined>("https://images.example/cache");
+    const renders = ref(0);
     const App = defineComponent((_, { slots }) => {
       const cacheProxyUrl = computed(() => url.value);
-      return () =>
-        h(
+      return () => {
+        void renders.value;
+        return h(
           ImageCacheProvider,
-          { cacheProxyUrl: cacheProxyUrl.value, defaultGeneratorOptions: { quality: 60 } },
+          {
+            cacheProxyUrl: cacheProxyUrl.value,
+            defaultGeneratorOptions: { quality: 60 },
+          },
           slots
         );
+      };
     });
     const { img } = await mount(Image, written, App);
     expect(img()!.getAttribute("srcset")).toMatch(/^https:\/\/images\.example\/cache.*quality=60/);
+
+    const encode = vi.spyOn(globalThis, "encodeURIComponent");
+    renders.value++;
+    await nextTick();
+    expect(encode).not.toHaveBeenCalled();
 
     url.value = undefined;
     await nextTick();

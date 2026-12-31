@@ -33,6 +33,7 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
   let devServer: ViteDevServer | undefined;
   let serving = false;
   let cacheDirectory: string | undefined;
+  let hostPlacesFiles = false;
 
   const resolveOrigin = () => {
     const origin = typeof options.origin === "function" ? options.origin() : options.origin;
@@ -69,15 +70,18 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
           // `no-inline` stops Vite turning a small file into a data URI, which the
           // proxy could not fetch.
           assetQuery: "?no-inline",
-          // In the browser, a relative `base` has already put the page's own address in
-          // front, and that may be a preview deploy's. A CDN's address stays.
-          assetUrl: 'asset.replace(`${globalThis.location?.origin}/`, "/")',
+          // Nuxt makes its server's URLs start at the root, and its browser's at the
+          // page's own address, which may be a preview deploy's. A CDN's address stays.
+          assetUrl: hostPlacesFiles
+            ? 'asset.replace(`${globalThis.location?.origin}/`, "/")'
+            : "asset",
         });
       },
     },
     vite: {
       configResolved(config) {
         serving = config.command === "serve";
+        hostPlacesFiles = config.experimental.renderBuiltUrl !== undefined;
         // under `node_modules/.vite` by default
         cacheDirectory = join(config.cacheDir, "micro-image");
       },

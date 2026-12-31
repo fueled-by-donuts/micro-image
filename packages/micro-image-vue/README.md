@@ -79,6 +79,9 @@ before any JavaScript runs.
 | `object-fit`        | `cover`, `contain` or `none` (the default).                                                                                      |
 | `generator-options` | `quality`, `format` and `blur` for the proxy.                                                                                    |
 
+`class` and `style` go on the box around the image. Any other attribute or listener, such as
+`fetchpriority` or `@load`, goes on the `<img>`.
+
 The image fills the width of its parent. To make it narrower, put it in a narrower element.
 
 ## Options

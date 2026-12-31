@@ -92,7 +92,7 @@ describe("vite build", () => {
   });
 
   it("keeps the origin when the browser resolves the file against the page's own address", async () => {
-    // What Nuxt does in the browser's build, and `base: "./"` in any app.
+    // What Nuxt does in the browser's build.
     await buildLibrary("https://example.com", {
       experimental: { renderBuiltUrl: () => ({ relative: true }) },
     });

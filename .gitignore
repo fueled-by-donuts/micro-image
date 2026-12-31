@@ -3,6 +3,8 @@ node_modules
 .turbo
 *.log
 .next
+.nuxt
+.output
 dist
 dist-ssr
 *.local
