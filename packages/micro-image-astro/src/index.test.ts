@@ -24,7 +24,8 @@ function loadConfig(options: MicroImageOptions, command: "build" | "dev") {
     .match(
       /^import \{ (\w+) as provider \} from "@micro-image\/astro\/providers";\nexport default (.*);$/
     )!;
-  return new Function("provider", `return ${value}`)(providers[name as keyof typeof providers]);
+  const [, provider] = Object.entries(providers).find(([key]) => key === name)!;
+  return new Function("provider", `return ${value}`)(provider);
 }
 
 describe("the options Image.astro reads", () => {
