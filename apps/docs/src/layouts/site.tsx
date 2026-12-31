@@ -5,8 +5,7 @@ import { useRouter } from "next/router";
 import React from "react";
 import { ImageCacheProvider } from "@micro-image/image";
 import { keepName, Leaving } from "../components/prose.component";
-import { markdownPath } from "../markdown/convert";
-import { nav, repositoryUrl, siteUrl, type NavLink } from "./nav";
+import { markdownPath, nav, repositoryUrl, siteUrl, type NavLink } from "./nav";
 
 const archivo = localFont({
   src: "../fonts/archivo.woff2",

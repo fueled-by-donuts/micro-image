@@ -1,6 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { nav, siteUrl } from "../../layouts/nav";
-import { markdownPath } from "../../markdown/convert";
+import { markdownPath, nav, siteUrl } from "../../layouts/nav";
 
 const pairs = (text: string) => {
   const letters = text.toLowerCase().replace(/[^a-z]/g, "");
