@@ -47,7 +47,7 @@ docker run -p 4000:4000 -v micro-image-cache:/cache -e CACHE_DIR=/cache \
 - **Give it about 800 MB**, or lower `CACHE_MAX_BYTES`, `SOURCE_CACHE_MAX_BYTES` and `DECODED_CACHE_MAX_BYTES`. With their defaults and four transforms at once it peaked at 670 to 775 MB under uncached requests, then settled near 450 MB.
 - **It encodes each image on one thread** (`VIPS_CONCURRENCY=1`), which costs the least CPU when requests keep the cores busy. On a mostly idle machine with several cores, a higher value answers a lone AVIF request sooner, for up to 8% more CPU and 3% larger AVIFs.
 - **Set `ALLOWED_IMAGE_ORIGINS`** to the sites whose images it serves, separated by commas. Without it, the container serves only `TRUSTED_ORIGINS`, and does not start when that is unset too. `*` lets anyone have it transform any public image.
-- **Put a reverse proxy in front of it.** It has no rate limit, and it does not close a connection whose request headers never finish.
+- **Put a reverse proxy in front of it.** It has no rate limit.
 - **`GET /` answers 200** once the server is up, for a health check.
 - **A CDN in front needs `Accept` in its cache key.** The response format depends on it, and `Vary: Accept` says so.
 
