@@ -16,6 +16,7 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | **yes**     |
 | `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | **yes**     |
 | `packages/micro-image-react`        | `@micro-image/react`        | React on Vite: `<Image>`, and the Vite plugin.             | when named  |
+| `packages/micro-image-solid`        | `@micro-image/solid`        | Solid 2, and SolidStart: `<Image>`, and the Vite plugin.   | when named  |
 | `packages/micro-image-markup`       | `@micro-image/markup`       | `srcset`, `sizes`, the box, the providers. No framework.   | no, bundled |
 | `packages/micro-image-unplugin`     | `@micro-image/unplugin`     | The build core: reads a file, writes its `?micro` module.  | no, bundled |
 | `packages/micro-image-plugin-react` | `@micro-image/plugin-react` | Finds `<Image>` in JSX and points it at `?micro`.          | no, bundled |
@@ -29,7 +30,8 @@ share one version (`fixed` in that config), so a changeset for one releases them
 `0013`). "Bundled" means its code ships inside the published ones, so a change to it needs a changeset
 for them.
 
-`examples/next`, `examples/astro` and `examples/react` are apps outside the workspaces.
+`examples/next`, `examples/astro`, `examples/react`, `examples/solid` and `examples/solid-start` are
+apps outside the workspaces.
 `node examples/run.mjs next` installs one from packed tarballs, builds it and checks the HTML, the
 way a user would meet it.
 

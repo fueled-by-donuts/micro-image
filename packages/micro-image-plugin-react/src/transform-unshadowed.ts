@@ -1,4 +1,5 @@
 import {
+  isTypeScript,
   reactImages,
   Rewriter,
   type ImageExport,
@@ -28,14 +29,15 @@ const babelNames = 9;
 export function transformUnshadowed(
   code: string,
   id: string,
-  parse: Parse
+  parse: Parse,
+  images: ImageExport[] = reactImages
 ): TransformResult | null | undefined {
   // Babel would have to pick another name, or see through an escape in one.
   if (code.includes("_micro") || code.includes("\\u")) return undefined;
 
   let body: Node[];
   try {
-    const lang = id.endsWith(".tsx") ? "tsx" : "jsx";
+    const lang = isTypeScript(id) ? "tsx" : "jsx";
     body = (parse(code, { lang }) as { body: Node[] }).body;
   } catch {
     // Not this parser's syntax. Rollup's, under Vite 7, reads no TypeScript.
@@ -48,7 +50,7 @@ export function transformUnshadowed(
     importsAfter = node.end;
   }
   return rewriteUnshadowed(code, id, {
-    images: reactImages,
+    images,
     statements: body,
     template: [],
     importsAfter,

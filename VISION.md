@@ -176,8 +176,8 @@ transform is a pure optimization.
 - **Not eliminating the proxy for static images.** Keeping the proxy authoritative avoids
   duplicating resize logic and lets one deployment serve static and dynamic uniformly.
 - **Not importing non-local URLs at build.** That would make CI depend on the external network.
-- **Not shipping every framework at once.** React, Astro and Next.js run on the shared core today.
-  Vue and Svelte come next, then Solid and Preact, one at a time.
+- **Not shipping every framework at once.** React, Astro, Next.js and Solid run on the shared core
+  today. Vue, Svelte and Preact come next, one at a time.
 
 ## Success criteria
 

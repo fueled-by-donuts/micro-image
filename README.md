@@ -31,6 +31,7 @@ Coming soon :)
 - `@micro-image/astro`: the component and build plugin for Astro
 - `@micro-image/next`: the component and build plugin for Next.js
 - `@micro-image/react`: the component and build plugin for React on Vite, not published yet
+- `@micro-image/solid`: the component and build plugin for Solid, not published yet
 - `@micro-image/tsconfig`: shared `tsconfig.json`s used throughout the monorepo
 
 Each package and app is 100% [TypeScript](https://www.typescriptlang.org/).

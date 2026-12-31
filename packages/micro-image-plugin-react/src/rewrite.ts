@@ -19,6 +19,9 @@ export interface TransformResult {
   map: ReturnType<MagicString["generateMap"]>;
 }
 
+/** Whether a module holds TypeScript. Its id may end in a query a framework added. */
+export const isTypeScript = (id: string) => /\.tsx(?:\?|$)/.test(id);
+
 /** Raster formats sharp reads and the proxy serves. SVG has no pixels to size. */
 const rasterExtension = String.raw`\.(?:avif|gif|jpe?g|png|tiff?|webp)`;
 const rasterSource = new RegExp(`${rasterExtension}$`, "i");
