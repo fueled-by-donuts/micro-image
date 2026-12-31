@@ -17,7 +17,7 @@ import docsLayout, { type Sections } from "../layouts/docs";
 import { nav } from "../layouts/nav";
 
 const sections = {
-  time: "Time: micro-image Loads First in Every Test",
+  time: "Time: micro-image Loads First With These Settings",
   bytes: "Bytes: micro-image Downloads the Least in Every Layout",
   javascript: "JavaScript: micro-image Adds 2.2 KB gzip",
   cpu: "Proxy CPU: micro-image Makes a Whole srcset with 31–42% of imgproxy's",
@@ -54,6 +54,12 @@ const Comparison: PageWithLayout = () => (
         micro-image loads the first photo faster than next/image, @unpic/react and a plain img, on
         every screen and in every layout tested here. For a 768px photo in an article on a laptop,
         micro-image takes 280 ms and next/image takes 353 ms.
+      </p>
+      <p>
+        These load times favor micro-image. next/image had <Code>preload</Code> here, without the
+        high fetch priority that the Next.js docs now recommend.{" "}
+        <A href="/vs/next-image">A newer test</A> sets it, and there next/image with AVIF loads
+        slightly faster than micro-image on the phone.
       </p>
       <p>
         micro-image is faster because its files are smaller. It adds 2.2 KB of JavaScript to the
