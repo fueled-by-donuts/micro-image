@@ -19,7 +19,11 @@ const entry = (name: string, responseEnd: number, kb: number) => ({
 });
 
 /** The tool's page is here: its photos and script, and what the browser noted about them. */
-function pageLoads(tool: string, ms: number, { broken = false, missing = false } = {}) {
+function pageLoads(
+  tool: string,
+  ms: number,
+  { broken = false, missing = false, unsized = false } = {}
+) {
   const frame = screen.getByTitle<HTMLIFrameElement>(`The page with ${tool}`);
   const images = [0, 1].map((index) => ({
     complete: true,
@@ -37,7 +41,7 @@ function pageLoads(tool: string, ms: number, { broken = false, missing = false }
         getEntriesByType: () => [
           entry("https://docs.test/app.js", 20, 70),
           entry(photo(tool, 0), ms, 40),
-          entry(photo(tool, 1), ms + 50, 10),
+          entry(photo(tool, 1), ms + 50, unsized ? 0 : 10),
         ],
       },
     },
@@ -74,6 +78,16 @@ it("loads the pages one after the other, and shows what each one cost", async ()
   expect(screen.getByText("120 ms")).toBeDefined();
   expect(screen.getAllByText(/50 KB of photos/)).toHaveLength(2);
   expect(screen.getAllByText(/70 KB of JavaScript/)).toHaveLength(2);
+});
+
+it("counts a photo whose size the browser left out", async () => {
+  render(<VersusLiveFigure tools={tools} />);
+  vi.mocked(fetch).mockImplementation(async () => new Response(new Uint8Array(10 * 1024)));
+  fireEvent.click(button("Load the Page"));
+  await loading("micro-image");
+  pageLoads("micro-image", 120, { unsized: true });
+
+  expect(await screen.findByText(/50 KB of photos/)).toBeDefined();
 });
 
 it("starts the next press with the other tool, and shows the middle of all loads", async () => {

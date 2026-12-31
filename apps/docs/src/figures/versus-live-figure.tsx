@@ -39,6 +39,15 @@ const arrival = (image: HTMLImageElement) =>
         image.addEventListener("error", resolve, { once: true });
       });
 
+/** How many KB a photo is. WebKit sometimes notes 0 for one it did download. */
+async function readKb(photo: string, entries: PerformanceResourceTiming[]) {
+  const noted = Math.max(
+    0,
+    ...entries.filter(({ name }) => name === photo).map(({ encodedBodySize }) => encodedBodySize)
+  );
+  return (noted || (await (await fetch(photo)).blob()).size) / 1024;
+}
+
 /** What the page cost, out of the browser's own record of its requests. */
 async function readLoad(frame: HTMLIFrameElement): Promise<Load> {
   // a browser hides its own error page from this one
@@ -52,13 +61,13 @@ async function readLoad(frame: HTMLIFrameElement): Promise<Load> {
   const entries = frame.contentWindow!.performance.getEntriesByType(
     "resource"
   ) as PerformanceResourceTiming[];
-  const kb = (own: PerformanceResourceTiming[]) =>
-    own.reduce((total, { encodedBodySize }) => total + encodedBodySize, 0) / 1024;
-  const photos = new Set(images.map((image) => image.currentSrc));
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const photos = [...new Set(images.map((image) => image.currentSrc))];
+  const scripts = entries.filter(({ name }) => new URL(name).pathname.endsWith(".js"));
   return {
     ms: entries.find(({ name }) => name === images[0].currentSrc)!.responseEnd,
-    photosKb: kb(entries.filter(({ name }) => photos.has(name))),
-    scriptsKb: kb(entries.filter(({ name }) => new URL(name).pathname.endsWith(".js"))),
+    photosKb: sum(await Promise.all(photos.map((photo) => readKb(photo, entries)))),
+    scriptsKb: sum(scripts.map(({ encodedBodySize }) => encodedBodySize)) / 1024,
   };
 }
 
