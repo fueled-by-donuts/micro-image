@@ -35,6 +35,10 @@ describe("resolveImage", () => {
     }
   );
 
+  it("names the Next.js package, for an app that has another one of ours", () => {
+    expect(() => resolveImage({ src: "./hero.jpg" })).toThrow("@micro-image/next/plugin");
+  });
+
   it("lets an untyped caller through with no src, which breaks one image and not the page", () => {
     const props = { src: undefined, width: 4, height: 3 } as unknown as SourceProps;
     expect(resolveImage(props)).toEqual({ src: undefined, width: 4, height: 3 });

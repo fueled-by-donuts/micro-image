@@ -199,8 +199,7 @@ const Home: PageWithLayout = () => (
       <div className="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
         <Text>
           micro-image is at version {process.env.MICRO_IMAGE_VERSION}, so breaking changes can still
-          happen. It needs Next.js 16.2, Astro 7 or React 19. The build plugin for React with Vite{" "}
-          <A href="/roadmap#next">isn't on npm yet</A>.
+          happen. It needs Next.js 16.2, Astro 7 or React 19.
         </Text>
         <Text>
           micro-image doesn't resize animated GIFs yet. Set <Code>sizes</Code> on the first photo of

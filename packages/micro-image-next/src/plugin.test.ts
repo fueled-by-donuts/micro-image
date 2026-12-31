@@ -26,6 +26,24 @@ describe("withMicroImage", () => {
     expect(Object.keys(config.turbopack!.rules!)).toEqual(["**/*.{js,jsx,tsx}", "**/*", "*.svg"]);
   });
 
+  it.each(["image", "next", "react"])(
+    "sends a file that imports @micro-image/%s to its JSX loader",
+    (name) => {
+      const rule = withMicroImage().turbopack!.rules!["**/*.{js,jsx,tsx}"] as {
+        condition: { all: [unknown, { content: RegExp }] };
+      };
+
+      expect(`import Image from "@micro-image/${name}";`).toMatch(rule.condition.all[1].content);
+    }
+  );
+
+  it("tells @micro-image/react that its images are read, and keeps the app's own env", () => {
+    expect(withMicroImage({ env: { API: "https://api.example" } }).env).toEqual({
+      API: "https://api.example",
+      MICRO_IMAGE_PLUGIN: "next",
+    });
+  });
+
   it("adds its loaders to webpack before the app's own function runs", () => {
     const seen: number[] = [];
     const config = withMicroImage({
@@ -105,10 +123,14 @@ describe("withMicroImage", () => {
 
     expect(withMicroImage({ env: { OWN: "1" } }, options).env).toEqual({
       OWN: "1",
+      MICRO_IMAGE_PLUGIN: "next",
       MICRO_IMAGE_PROXY_URL: "https://i.example/cache",
       MICRO_IMAGE_LOOKUP_TIMEOUT: "500",
     });
-    expect(withMicroImage({ env: { OWN: "1" } }).env).toEqual({ OWN: "1" });
+    expect(withMicroImage({ env: { OWN: "1" } }).env).toEqual({
+      OWN: "1",
+      MICRO_IMAGE_PLUGIN: "next",
+    });
   });
 
   it("sends files that import the server component to the JSX loader", () => {

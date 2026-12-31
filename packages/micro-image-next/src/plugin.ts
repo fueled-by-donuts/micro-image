@@ -35,7 +35,7 @@ type NextConfigFunction = (
 const loader = (name: string) => fileURLToPath(new URL(`./${name}.mjs`, import.meta.url));
 
 /** The packages whose `<Image>` the JSX loader rewrites. Other files never reach it. */
-const imagePackage = /@micro-image\/(?:image|next(?:\/server)?)["']/;
+const imagePackage = /@micro-image\/(?:image|next(?:\/server)?|react)["']/;
 const microQuery = /^\?micro$/;
 
 /** Adds micro-image's two loaders to a Next.js config, for Turbopack and for webpack. */
@@ -67,9 +67,12 @@ export function withMicroImage(
 
   return {
     ...nextConfig,
-    // How a server component reads them. An unset one is left to the real environment.
     env: {
       ...nextConfig.env,
+      // Tells `@micro-image/react`, in a component shared with a Vite app, that its images are read
+      // here too. Without it, that package warns in dev that the app should use this one.
+      MICRO_IMAGE_PLUGIN: "next",
+      // How a server component reads them. An unset one is left to the real environment.
       ...(cacheProxyUrl && { MICRO_IMAGE_PROXY_URL: cacheProxyUrl }),
       ...(lookupTimeout !== undefined && { MICRO_IMAGE_LOOKUP_TIMEOUT: String(lookupTimeout) }),
     },

@@ -25,8 +25,8 @@ const Usage: PageWithLayout = () => (
 
     <H2 id="src">{sections.src}</H2>
     <P>
-      In Next.js and Astro, <Code>src</Code> can be the path to a photo in your project. The build
-      plugin fills in its URL, width and height:
+      In Next.js, Astro and React with Vite, <Code>src</Code> can be the path to a photo in your
+      project. The build plugin fills in its URL, width and height:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image src="./towers.jpg" alt="Sandstone towers" />`}

@@ -15,7 +15,7 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `packages/micro-image-image`        | `@micro-image/image`        | The React `<Image>` + `ImageCacheProvider`.                | **yes**     |
 | `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | **yes**     |
 | `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | **yes**     |
-| `packages/micro-image-react`        | `@micro-image/react`        | React on Vite: `<Image>`, and the Vite plugin.             | when named  |
+| `packages/micro-image-react`        | `@micro-image/react`        | React on Vite: `<Image>`, and the Vite plugin.             | **yes**     |
 | `packages/micro-image-svelte`       | `@micro-image/svelte`       | Svelte on Vite and SvelteKit: `<Image>`, and the plugin.   | when named  |
 | `packages/micro-image-vue`          | `@micro-image/vue`          | Vue on Vite, and Nuxt: `<Image>`, and the Vite plugin.     | when named  |
 | `packages/micro-image-solid`        | `@micro-image/solid`        | Solid 2, and SolidStart: `<Image>`, and the Vite plugin.   | when named  |
@@ -239,7 +239,7 @@ From `VISION.md`. Each step is independently useful and does not strictly requir
    `packages/micro-image-markup`, used by Astro's `<Image>` and `@micro-image/next/server`.
 5. **`unplugin` scaffold + `?micro` loader** — framework-agnostic core, no JSX transform yet.
 6. **React JSX transform** — the transparent DX layer, lowered onto step 5.
-7. **The framework packages** — built. Next.js and Astro are on npm. React, Vue, Svelte, Solid and
+7. **The framework packages** — built. Next.js, Astro and React are on npm. Vue, Svelte, Solid and
    Preact stay private until the maintainer confirms their names.
 
 By the end of step 4 the runtime story is complete. Steps 5–7 unlock the zero-config DX.

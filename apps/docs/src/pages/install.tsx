@@ -12,6 +12,7 @@ const sections = {
   proxy: "Run the Proxy",
   next: "Next.js",
   astro: "Astro",
+  "react-vite": "React with Vite",
   react: "Another React App",
   vite: "TanStack Start and React Router",
   check: "Check That It Works",
@@ -23,9 +24,9 @@ const Install: PageWithLayout = () => (
     <PageHeader title="Installation">
       <p>
         micro-image has two parts: a proxy you run in a container, and a package for your app. There
-        are packages for <A href="#next">Next.js</A>, <A href="#astro">Astro</A> and{" "}
-        <A href="#react">other React apps</A>. Vue, Svelte, Solid and Preact{" "}
-        <A href="/roadmap#next">are next</A>.
+        are packages for <A href="#next">Next.js</A>, <A href="#astro">Astro</A>,{" "}
+        <A href="#react-vite">React with Vite</A> and <A href="#react">other React apps</A>. Vue,
+        Svelte, Solid and Preact <A href="/roadmap#next">are next</A>.
       </p>
     </PageHeader>
 
@@ -121,6 +122,44 @@ import { Image } from "@micro-image/astro/components";
       <A href="/usage">Usage</A>.
     </P>
 
+    <H2 id="react-vite">{sections["react-vite"]}</H2>
+    <CodeBlock title="Terminal" language="sh">
+      npm install @micro-image/react
+    </CodeBlock>
+    <P>
+      Add the build plugin to your Vite config, with your site's address as <Code>origin</Code>:
+    </P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/react/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), react()],
+});`}
+    </CodeBlock>
+    <P>
+      Then wrap your app in <Code>ImageCacheProvider</Code> to set the proxy's address, and add an
+      image. Its path is relative to the file you write it in:
+    </P>
+    <CodeBlock title="src/app.tsx" language="tsx">
+      {`import Image, { ImageCacheProvider } from "@micro-image/react";
+
+export const App = () => (
+  <ImageCacheProvider cacheProxyUrl="https://images.example.com/cache">
+    <Image src="./towers.jpg" alt="Sandstone towers in a desert" />
+  </ImageCacheProvider>
+);`}
+    </CodeBlock>
+    <P>
+      This package needs Vite 7 or 8, and React 19. In a Next.js app, use{" "}
+      <A href="#next">
+        <Code>@micro-image/next</Code>
+      </A>
+      . <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> also prerenders
+      its page.
+    </P>
+
     <H2 id="react">{sections.react}</H2>
     <CodeBlock title="Terminal" language="sh">
       npm install @micro-image/image
@@ -158,21 +197,15 @@ export const Page = () => (
       is as wide as the element around it.
     </P>
     <P>
-      A package for React with Vite, including the build plugin, isn't on npm yet.{" "}
-      <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
-    </P>
-    <P>
-      The package for Preact with Vite isn't on npm yet either. It has{" "}
-      <A href={`${repositoryUrl}/tree/main/examples/preact`}>an example app</A> too.
+      The package for Preact with Vite isn't on npm yet. It has{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/preact`}>an example app</A>.
     </P>
 
     <H2 id="vite">{sections.vite}</H2>
     <P>
-      Both use the package for React with Vite, <Code>@micro-image/react</Code>. It isn't on npm
-      yet, so you can't install it today. The example apps for{" "}
-      <A href={`${repositoryUrl}/tree/main/examples/tanstack-start`}>TanStack Start</A> and{" "}
-      <A href={`${repositoryUrl}/tree/main/examples/react-router`}>React Router</A> build it from
-      the repository. This is the setup they use.
+      Both use the package for React with Vite, <Code>@micro-image/react</Code>. There are example
+      apps for <A href={`${repositoryUrl}/tree/main/examples/tanstack-start`}>TanStack Start</A> and{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/react-router`}>React Router</A>.
     </P>
     <P>
       In TanStack Start, add the build plugin to your Vite config, with your site's address as{" "}
@@ -261,7 +294,7 @@ function Home() {
     <P>
       <Code>host.docker.internal</Code> is your machine's address inside a Docker Desktop container,
       where <Code>localhost</Code> is the container itself. <Code>3000</Code> is the port of your
-      dev server. Astro uses <Code>4321</Code>.
+      dev server. Astro uses <Code>4321</Code> and Vite uses <Code>5173</Code>.
     </P>
     <P>
       Read <Code>cacheProxyUrl</Code> from an environment variable that you only set in production.
@@ -291,8 +324,21 @@ function Home() {
   ],
 });`}
     </CodeBlock>
+    <P>The Vite package needs the same two settings:</P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`export default defineConfig({
+  server: { host: "127.0.0.1", allowedHosts: ["host.docker.internal"] },
+  plugins: [
+    microImage({
+      origin: "https://example.com",
+      devOrigin: "http://host.docker.internal:5173",
+    }),
+    react(),
+  ],
+});`}
+    </CodeBlock>
     <P>
-      In another React app, use that address in <Code>src</Code>:{" "}
+      With <Code>@micro-image/image</Code>, use that address in <Code>src</Code>:{" "}
       <Code>http://host.docker.internal:3000/towers.jpg</Code>.
     </P>
   </>
@@ -301,7 +347,7 @@ function Home() {
 Install.getLayout = docsLayout({
   title: "Installation",
   description:
-    "Run the micro-image proxy in a container, and add the package for Next.js, Astro or React to your app.",
+    "Run the micro-image proxy in a container, and add the package for Next.js, Astro, Vite or React to your app.",
   sections,
 });
 
