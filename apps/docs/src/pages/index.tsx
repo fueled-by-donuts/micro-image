@@ -32,7 +32,7 @@ function Command({ title, children }: { title: React.ReactNode; children: string
 const frameworks = [
   { value: "next", label: "Next.js", command: "npm install @micro-image/next" },
   { value: "astro", label: "Astro", command: "npx astro add @micro-image/astro" },
-  { value: "react", label: "React", command: "npm install @micro-image/image" },
+  { value: "react", label: "React", command: "npm install @micro-image/react" },
 ] as const;
 
 /** Both commands. The proxy's is the same whatever the framework. */
@@ -215,8 +215,8 @@ const Home: PageWithLayout = () => (
 
 Home.getLayout = (page) => (
   <SiteLayout
-    title="micro-image: images sized to the box they fill"
-    description="An image component for Next.js, Astro, React, Vue, Svelte, Solid and Preact, and a self-hosted proxy. Each image downloads at the width of the box it renders into, as AVIF or WebP."
+    title="micro-image: self-hosted responsive image component"
+    description="An image component for Next.js, Astro, React, Vue, Svelte, Solid and Preact, with a proxy you host. Each image downloads at the width it has on the page."
   >
     {page}
   </SiteLayout>

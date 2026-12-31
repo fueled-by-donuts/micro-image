@@ -101,7 +101,7 @@ export const Hero = () => <Image _micro={towers} alt="Sandstone towers" />;`}
 );
 
 BuildPlugin.getLayout = docsLayout({
-  title: "Build Plugin",
+  title: "Image Build Plugin for Next.js, Astro and Vite",
   description:
     "The build plugin for Next.js, Astro and Vite reads your photos, so an Image needs only a relative src.",
   wide: true,

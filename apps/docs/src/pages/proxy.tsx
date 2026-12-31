@@ -168,7 +168,7 @@ Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-erro
 );
 
 Proxy.getLayout = docsLayout({
-  title: "The Proxy",
+  title: "Self-Hosted Image Proxy: URL and Settings",
   description:
     "The URL, answers and settings of micro-image's image proxy, with a live URL to change.",
   sections,

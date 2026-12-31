@@ -500,7 +500,7 @@ const Comparison: PageWithLayout = () => (
 );
 
 Comparison.getLayout = docsLayout({
-  title: "Comparison",
+  title: "Image Component Benchmarks",
   description:
     "What micro-image downloads, how long it takes and what its proxy costs, measured against next/image, @unpic/react, imgproxy and a plain img.",
   sections: {

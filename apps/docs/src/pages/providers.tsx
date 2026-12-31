@@ -79,7 +79,7 @@ import { ipx } from "@micro-image/image/providers";
 );
 
 Providers.getLayout = docsLayout({
-  title: "ipx and imgproxy",
+  title: "Image Component for ipx and imgproxy",
   description: "Use micro-image's image component with an ipx or imgproxy server you already run.",
   sections,
 });

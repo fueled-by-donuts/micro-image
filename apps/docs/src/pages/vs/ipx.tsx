@@ -124,7 +124,7 @@ import { ipx } from "@micro-image/image/providers";
 Ipx.getLayout = docsLayout({
   title: "ipx Alternative, Benchmarked",
   description:
-    "micro-image vs ipx: load time, file size, quality and CPU of two self-hosted image servers, with photos from both loading live, and when ipx is the better choice.",
+    "micro-image vs ipx: load time, file size, quality and CPU of two self-hosted image servers, and when ipx is the better choice.",
   sections,
   wide: true,
 });

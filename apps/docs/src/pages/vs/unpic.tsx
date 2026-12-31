@@ -123,7 +123,7 @@ const Unpic: PageWithLayout = () => (
 Unpic.getLayout = docsLayout({
   title: "unpic Alternative, Benchmarked",
   description:
-    "micro-image vs unpic: load time, photo size and JavaScript of @unpic/react and micro-image in three browsers, with both pages running live, and which one fits your site.",
+    "micro-image vs @unpic/react: load time, photo size and JavaScript in three browsers, with both pages running live, and which one fits your site.",
   sections,
   wide: true,
 });

@@ -87,7 +87,7 @@ const Showcase: PageWithLayout = () => (
 );
 
 Showcase.getLayout = docsLayout({
-  title: "Showcase",
+  title: "AVIF and WebP Examples From the Live Proxy",
   description:
     "Photos served by the live micro-image proxy, each with its size and its original's.",
   wide: true,

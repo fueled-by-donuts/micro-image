@@ -134,7 +134,7 @@ import { imgproxy } from "@micro-image/image/providers";
 Imgproxy.getLayout = docsLayout({
   title: "imgproxy Alternative, Benchmarked",
   description:
-    "micro-image vs imgproxy: load time, file size, CPU and memory of two self-hosted image servers, with photos from both loading live, and when imgproxy is the better choice.",
+    "micro-image vs imgproxy: load time, file size, CPU and memory of two self-hosted image servers, and when imgproxy is the better choice.",
   sections,
   wide: true,
 });

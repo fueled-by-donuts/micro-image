@@ -185,7 +185,7 @@ const Usage: PageWithLayout = () => (
 );
 
 Usage.getLayout = docsLayout({
-  title: "Usage",
+  title: "Image Component Props and Examples",
   description:
     "Every prop of micro-image's image component, with a live example to change them on.",
   sections,

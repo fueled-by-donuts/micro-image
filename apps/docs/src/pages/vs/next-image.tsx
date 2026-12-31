@@ -156,7 +156,7 @@ import towers from "./towers.jpg";
 NextImage.getLayout = docsLayout({
   title: "next/image Alternative, Benchmarked",
   description:
-    "micro-image vs next/image: load time, photo size, quality and JavaScript in three browsers, with both pages running live, and when next/image is the better choice.",
+    "micro-image vs next/image: load time, photo size, quality and JavaScript in three browsers, and when next/image is the better choice.",
   sections,
   wide: true,
 });
