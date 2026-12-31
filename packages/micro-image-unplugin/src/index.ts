@@ -69,7 +69,9 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
           // `no-inline` stops Vite turning a small file into a data URI, which the
           // proxy could not fetch.
           assetQuery: "?no-inline",
-          assetUrl: "asset",
+          // In the browser, a relative `base` has already put the page's own address in
+          // front, and that may be a preview deploy's. A CDN's address stays.
+          assetUrl: 'asset.replace(`${globalThis.location?.origin}/`, "/")',
         });
       },
     },

@@ -2,8 +2,8 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { build, createServer } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { build, createServer, type UserConfig } from "vite";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import microImage from "./vite";
 
 let root: string;
@@ -32,8 +32,9 @@ afterAll(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-const buildLibrary = (origin?: string) =>
+const buildLibrary = (origin?: string, config: UserConfig = {}) =>
   build({
+    ...config,
     root,
     logLevel: "silent",
     plugins: [microImage({ origin })],
@@ -88,6 +89,28 @@ describe("vite build", () => {
     // no package.json above `root`, so Vite puts its cache in `.vite`
     const entries = await readdir(join(root, ".vite", "micro-image"));
     expect(entries).toHaveLength(2);
+  });
+
+  it("keeps the origin when the browser resolves the file against the page's own address", async () => {
+    // What Nuxt does in the browser's build, and `base: "./"` in any app.
+    await buildLibrary("https://example.com", {
+      experimental: { renderBuiltUrl: () => ({ relative: true }) },
+    });
+    const built = await readFile(join(root, "dist", "main.js"), "utf8");
+    expect(built).toContain("import.meta.url");
+    const onPreview = join(root, "dist", "preview.mjs");
+    await writeFile(
+      onPreview,
+      built.replaceAll("import.meta.url", `"https://preview.example/main.js"`)
+    );
+
+    vi.stubGlobal("location", new URL("https://preview.example/page"));
+    try {
+      const { hero } = await import(onPreview);
+      expect(hero.src).toMatch(/^https:\/\/example\.com\/assets\/hero-[\w-]+\.jpg$/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("refuses to build without an origin rather than emit a src the proxy cannot fetch", async () => {
