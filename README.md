@@ -1,5 +1,6 @@
 > [!WARNING]
-> This set of package is still in development, not meant to be used at the time being.
+> micro-image is before 1.0, and any release can break something. Each package's `CHANGELOG.md` lists
+> the breaking changes.
 
 # micro-image
 
@@ -8,32 +9,45 @@
   <img src=".github/logo-light.svg" alt="" width="360" />
 </picture>
 
-This project is a multi-package with 2 main components:
+micro-image shows each image at the width it has on the page. It has two parts:
 
-- A self-hosted image proxy, meant to cache and compress images
-- An image component (currently for React), that uses an image proxy to render the correctly
+- A proxy you run in a container. It resizes images by URL, converts them to AVIF or WebP, and caches
+  the results.
+- An image component for your app. It writes the `srcset` and `sizes`, and reserves the image's box.
 
-## Future plans
+The Next.js and Astro packages include a build plugin that reads each photo, so you write no width or
+height:
 
-- Supporting (already partly implemented) multiple image proxy providers, like ipx (already supported), imgproxy, cloudinary.
-- Providing components for various front-end frameworks.
-- Providing the image proxy as a service
+```tsx
+import Image from "@micro-image/next";
+
+<Image src="./towers.jpg" alt="Sandstone towers in a desert" />;
+```
+
+The component also works with [ipx and imgproxy](https://micro-image.sirois.xyz/providers).
 
 ## Usage
 
-Coming soon :)
+- [Install it](https://micro-image.sirois.xyz/install)
+- [How it works](https://micro-image.sirois.xyz/how-it-works)
+- [The proxy's parameters and settings](https://micro-image.sirois.xyz/proxy)
+- [Roadmap](https://micro-image.sirois.xyz/roadmap)
+
+## Development
 
 ### Apps and Packages
 
-- `cache`: image proxy powered by [Fastify](https://fastify.dev/)
-- `docs`: documentation site powered by [Next.js](https://nextjs.org/)
+- `apps/cache-rust`: the image proxy, in Rust. This is the one the container runs
+- `apps/cache`: the same proxy on [Fastify](https://fastify.dev/), which the tests compare with it
+- `apps/docs`: the documentation site, on [Next.js](https://nextjs.org/)
 - `@micro-image/image`: React image component
 - `@micro-image/astro`: the component and build plugin for Astro
 - `@micro-image/next`: the component and build plugin for Next.js
 - `@micro-image/react`: the component and build plugin for React on Vite, not published yet
+- `micro_image`: a Flutter widget for the proxy, not published yet
 - `@micro-image/tsconfig`: shared `tsconfig.json`s used throughout the monorepo
 
-Each package and app is 100% [TypeScript](https://www.typescriptlang.org/).
+The npm packages are written in [TypeScript](https://www.typescriptlang.org/).
 
 Linting and formatting are repo-wide rather than per-package, configured in
 `.oxlintrc.json` ([oxlint](https://oxc.rs/docs/guide/usage/linter)) and

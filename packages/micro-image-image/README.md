@@ -1,6 +1,8 @@
 # @micro-image/image
 
-This is an image component for React meant to consume an image proxy, such as our own, [@micro-image/proxy-image](https://github.com/veksen/micro-image), [ipx](https://github.com/unjs/ipx) or [imgproxy](https://imgproxy.net). Use a single, high-quality image, this component will only load the appropriate size.
+An image component for React that loads each image at the width it has on the page. The resized files come from an image proxy you run: [micro-image's own](https://micro-image.sirois.xyz/proxy), [ipx](https://github.com/unjs/ipx) or [imgproxy](https://imgproxy.net).
+
+For Next.js, use [`@micro-image/next`](https://www.npmjs.com/package/@micro-image/next). It includes the build plugin that reads the width and height for you.
 
 ## Install
 
@@ -22,11 +24,11 @@ function YourComponent() {
 }
 ```
 
-Note: The image will always take 100% of the width of the parent, that's intended. If you wish to change that, wrap it in an element with limited width, for example, `<div style={{ width: "400px }}>`.
+Note: The image will always take 100% of the width of the parent, that's intended. If you wish to change that, wrap it in an element with limited width, for example, `<div style={{ width: "400px" }}>`.
 
 ### Props
 
-`src`: For @micro-image/proxy-image, that's the full URL of the image. For ipx, that's the stored path to your image, within ipx.
+`src`: For the micro-image proxy, that's the full URL of the image. For ipx, that's the stored path to your image, within ipx.
 
 `width` and `height`: Used for aspect ratio. Must be provided, unless a build plugin reads them from a relative `src`.
 

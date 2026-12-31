@@ -227,10 +227,10 @@ transform is a pure optimization.
 
 ## Open decisions
 
-Eight design questions are unresolved and tracked as ADRs in `docs/adr/`. Resolve one before
+Six design questions are unresolved and tracked as ADRs in `docs/adr/`. Resolve one before
 writing code that assumes an answer.
 
-Seven are `proposed`. `0003` (srcset ladder) is `blocked`: its cost model was arithmetic rather
+Five are `proposed`. `0003` (srcset ladder) is `blocked`: its cost model was arithmetic rather
 than measurement, and checking it inverted the answer. It stays blocked until the benchmark
 supplies a bytes-vs-width curve over real content and codecs. Prefer a blocked ADR to a
 plausible one — a decision recorded on an assumption is harder to dislodge later than an

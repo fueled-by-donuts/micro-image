@@ -11,7 +11,7 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `apps/cache`                        | `micro-image-cache`         | Fastify + sharp image proxy. Downloads, resizes, caches.   | no          |
 | `apps/cache-rust`                   | `micro-image-cache-rust`    | `apps/cache` in Rust, as a container. The production one.  | no          |
 | `apps/docs`                         | `@micro-image/docs`         | Next.js docs site (pages router, Tailwind).                | no          |
-| `apps/imgproxy`                     | `imgproxy`                  | Dockerfile only — imgproxy deployed as a render service.   | no          |
+| `apps/imgproxy`                     | `imgproxy`                  | Dockerfile only. The imgproxy the docs showcase uses.      | no          |
 | `packages/micro-image-image`        | `@micro-image/image`        | The React `<Image>` + `ImageCacheProvider`.                | **yes**     |
 | `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | **yes**     |
 | `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | **yes**     |
@@ -217,6 +217,6 @@ From `VISION.md`. Each step is independently useful and does not strictly requir
 4. **Component `?meta` fallback** — dynamic `src` becomes one small JSON request.
 5. **`unplugin` scaffold + `?micro` loader** — framework-agnostic core, no JSX transform yet.
 6. **React JSX transform** — the transparent DX layer, lowered onto step 5.
-7. **Astro and Next.js** — done, unpublished. Then Vue and Svelte, one at a time, on the shared core.
+7. **Astro and Next.js** — done, on npm. Then Vue and Svelte, one at a time, on the shared core.
 
 By the end of step 4 the runtime story is complete. Steps 5–7 unlock the zero-config DX.
