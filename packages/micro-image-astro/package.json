@@ -1,6 +1,6 @@
 {
   "name": "@micro-image/astro",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "description": "Responsive images for Astro, sized to their container and served by your own proxy",
   "keywords": [
     "astro",
