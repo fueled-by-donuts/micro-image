@@ -204,16 +204,21 @@ export default defineConfig({
   <Outlet />
 </ImageCacheProvider>`}
     </CodeBlock>
-    <P>A route can now show an image. Its path is relative to the route's file:</P>
-    <CodeBlock title="app/routes/home.tsx" language="tsx">
+    <P>
+      You can now add an image to any route's component. Its path is relative to the file you write
+      it in:
+    </P>
+    <CodeBlock title="In a route" language="tsx">
       {`import Image from "@micro-image/react";
 
-export default function Home() {
+function Home() {
   return <Image src="../images/towers.jpg" alt="Sandstone towers in a desert" />;
 }`}
     </CodeBlock>
     <P>
-      It needs React 19, with TanStack Start 1.132 or React Router 7.18 in framework mode, or later.
+      It works with TanStack Start 1.132 or later, and with React Router 7.18 or later in framework
+      mode. It needs React 19 and Vite 7 or 8. The newest versions ask for more: TanStack Start
+      1.169 needs Vite 8, and React Router 8 needs React 19.2.7.
     </P>
 
     <H2 id="check">{sections.check}</H2>

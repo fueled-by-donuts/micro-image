@@ -92,4 +92,4 @@ import hero from "./hero.jpg?micro";
 ```
 
 Needs Vite 7 or 8, and React 19. Checked with TanStack Start 1.132 and later, and React Router 7.18 and
-later.
+later, which may ask for a newer Vite or React themselves.

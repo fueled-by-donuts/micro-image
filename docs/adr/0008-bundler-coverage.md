@@ -61,6 +61,6 @@ A framework that runs on Vite with its own route compiler is claimed the same wa
   instant the first time it blurs an image, and 1 photo in 100 failed. The loader retries once.
 - **A router that splits its routes compiles a page's file twice.** TanStack Start loads the component
   from `index.tsx?tsr-split=component`, and React Router from `page.tsx?route-chunk=main` when the
-  route has a client loader. The JSX rewrite matched only names ending in `.tsx`, so it skipped the
+  route has a client loader. React Router 7 splits only with `future.v8_splitRouteModules` on. The JSX rewrite matched only names ending in `.tsx`, so it skipped the
   second copy. In React Router the server's HTML was right and only the browser's script was wrong, so
   `run.mjs` also reads the browser's scripts.
