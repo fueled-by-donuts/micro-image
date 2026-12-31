@@ -16,6 +16,10 @@
     "@micro-image/plugin-react",
     "@micro-image/markup",
     "@micro-image/react",
+    "@micro-image/svelte",
+    "@micro-image/vue",
+    "@micro-image/solid",
+    "@micro-image/preact",
     "@micro-image/example-vite"
   ],
   "privatePackages": { "version": true, "tag": true }

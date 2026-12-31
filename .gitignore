@@ -3,6 +3,9 @@ node_modules
 .turbo
 *.log
 .next
+.nuxt
+.nitro
+.output
 dist
 dist-ssr
 *.local
