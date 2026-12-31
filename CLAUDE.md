@@ -50,7 +50,7 @@ state the plan and proceed.
 
 ## Architecture invariants
 
-Two things decay silently as the repo grows from 4 packages to ~8. Both are enforced by
+Two things decay silently as the repo gains packages. Both are enforced by
 judgment, not by tooling:
 
 - **`ImageMeta` is the single source of truth.** Build-time, runtime, and no-proxy paths all

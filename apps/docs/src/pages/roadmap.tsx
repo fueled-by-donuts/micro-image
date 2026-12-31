@@ -86,7 +86,10 @@ const Roadmap: PageWithLayout = () => (
 
     <H2 id="later">{sections.later}</H2>
     <List>
-      <li>The same in the other frameworks, wherever a server renders the page.</li>
+      <li>
+        Photos whose URL is only known at runtime, without a size, in the other frameworks that
+        render pages on a server.
+      </li>
       <li>A hosted proxy, with the same features as the one you run yourself.</li>
     </List>
 
