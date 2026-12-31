@@ -1,6 +1,6 @@
 {
   "name": "@micro-image/react",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "description": "Responsive images for React, sized to their container and served by your own proxy",
   "keywords": [
     "image",
@@ -54,7 +54,7 @@
   "dependencies": {
     "@babel/parser": "^8.1.3",
     "@babel/traverse": "^8.1.3",
-    "@micro-image/image": "^0.0.11",
+    "@micro-image/image": "^0.0.12",
     "magic-string": "^1.5.4",
     "sharp": "^0.35.6",
     "unplugin": "^3.7.0"
