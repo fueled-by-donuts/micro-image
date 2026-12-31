@@ -40,10 +40,10 @@ state the plan and proceed.
   hook enforces this.
 - **Never revert without asking.** Prefer a forward fix. If a revert genuinely looks right,
   propose it and wait for a yes.
-- **The published surface is an API.** `@micro-image/image`, `@micro-image/next`,
-  `@micro-image/astro` and `@micro-image/react` ship to npm. Changing their exported names, prop
-  shapes, `exports` map, or the URL a provider generates is a breaking change and needs a
-  changeset. Adding an optional prop is not.
+- **The published surface is an API.** `@micro-image/image`, `next`, `astro`, `react`, `vue`,
+  `svelte`, `solid` and `preact` ship to npm. Changing their exported names, prop shapes, `exports`
+  map, or the URL a provider generates is a breaking change and needs a changeset. Adding an
+  optional prop is not.
 - **Wait in the background.** Run the job, or a loop that ends when the job does, with
   `run_in_background: true`, and watch CI with T3 Code's `watch_pull_request`. Both wake you. A
   foreground `sleep` of 30 s or more is blocked by a hook.

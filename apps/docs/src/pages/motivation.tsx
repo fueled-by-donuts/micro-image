@@ -45,7 +45,8 @@ const Motivation: PageWithLayout = () => (
 
     <H2 id="framework">{sections.framework}</H2>
     <P>
-      micro-image has packages for <A href="/install">Next.js, Astro and React</A>, and they share
+      micro-image has packages for{" "}
+      <A href="/install">Next.js, Astro, React, Vue, Svelte, Solid and Preact</A>, and they share
       the same core. The proxy works with any framework, because it only needs a URL.
     </P>
 

@@ -1,7 +1,6 @@
 {
   "name": "@micro-image/svelte",
   "version": "0.0.0",
-  "private": true,
   "description": "Responsive images for Svelte, sized to their container and served by your own proxy",
   "keywords": [
     "image",
@@ -50,6 +49,7 @@
     "dev": "tsdown --watch",
     "typecheck": "svelte-check --fail-on-warnings",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "prepack": "npm run build",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"

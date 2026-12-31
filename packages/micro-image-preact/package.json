@@ -1,7 +1,6 @@
 {
   "name": "@micro-image/preact",
   "version": "0.0.0",
-  "private": true,
   "description": "Responsive images for Preact, sized to their container and served by your own proxy",
   "keywords": [
     "image",
@@ -45,6 +44,7 @@
     "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "prepack": "npm run build",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"

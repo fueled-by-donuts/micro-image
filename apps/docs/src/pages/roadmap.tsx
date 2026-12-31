@@ -32,8 +32,10 @@ const Roadmap: PageWithLayout = () => (
     <H2 id="today">{sections.today}</H2>
     <List>
       <li>
-        <A href="/install">Packages for Next.js, Astro and React</A>, each with{" "}
-        <A href="/build-plugin">the build plugin</A>. The React one also works in{" "}
+        <A href="/install">Packages for Next.js, Astro, React, Vue, Svelte, Solid and Preact</A>,
+        each with <A href="/build-plugin">the build plugin</A>. They also work in{" "}
+        <A href="/install#vue">Nuxt</A>, <A href="/install#svelte">SvelteKit</A>,{" "}
+        <A href="/install#solid">SolidStart</A>, and{" "}
         <A href="/install#vite">TanStack Start and React Router</A>.
       </li>
       <li>A proxy container that serves AVIF and WebP, with a memory cache and a disk cache.</li>
@@ -48,23 +50,6 @@ const Roadmap: PageWithLayout = () => (
 
     <H2 id="next">{sections.next}</H2>
     <List>
-      <li>
-        A package for Svelte and SvelteKit, including the build plugin.{" "}
-        <A href={`${repositoryUrl}/tree/main/examples/svelte`}>The example app</A> already uses it.
-      </li>
-      <li>
-        A package for Vue and Nuxt, including the build plugin. The{" "}
-        <A href={`${repositoryUrl}/tree/main/examples/vue`}>Vue</A> and{" "}
-        <A href={`${repositoryUrl}/tree/main/examples/nuxt`}>Nuxt</A> example apps already use it.
-      </li>
-      <li>
-        A package for Solid, including the build plugin.{" "}
-        <A href={`${repositoryUrl}/tree/main/examples/solid`}>The example app</A> already uses it.
-      </li>
-      <li>
-        A package for Preact with Vite.{" "}
-        <A href={`${repositoryUrl}/tree/main/examples/preact`}>The example app</A> already uses it.
-      </li>
       <li>
         <A href={`${repositoryUrl}/tree/main/packages/micro-image-flutter`}>A Flutter widget</A>.
         You can install it from Git today. It isn't on pub.dev yet.

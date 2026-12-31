@@ -18,23 +18,25 @@ const Usage: PageWithLayout = () => (
     <PageHeader title="Usage">
       <p>
         Every image needs a <Code>src</Code> and an <Code>alt</Code>. The other props are optional,
-        and are the same in Next.js, Astro and React.
+        and are the same in every framework. In a Vue template, write <Code>objectFit</Code> as{" "}
+        <Code>object-fit</Code>, and <Code>generatorOptions</Code> as <Code>generator-options</Code>
+        .
       </p>
     </PageHeader>
     <PropsFigure />
 
     <H2 id="src">{sections.src}</H2>
     <P>
-      In Next.js, Astro and React with Vite, <Code>src</Code> can be the path to a photo in your
-      project. The build plugin fills in its URL, width and height:
+      <Code>src</Code> can be the path to a photo in your project. The build plugin fills in its
+      URL, width and height:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image src="./towers.jpg" alt="Sandstone towers" />`}
     </CodeBlock>
     <P>
       A photo on another site needs its full URL, a <Code>width</Code> and a <Code>height</Code>. So
-      does every photo in <A href="/install#react">another React app</A>, because it has no build
-      plugin:
+      does every photo if you use{" "}
+      <A href="/install#react">the React package without the build plugin</A>:
     </P>
     <CodeBlock title="page.tsx" language="tsx">
       {`<Image src="https://example.com/towers.jpg" alt="Sandstone towers" width={3} height={2} />`}
@@ -138,7 +140,7 @@ const Usage: PageWithLayout = () => (
         [
           "`src`",
           "string",
-          "A full URL, or in Next.js and Astro a path such as `./towers.jpg`. Required.",
+          "A path such as `./towers.jpg`, or a full URL. A path needs the build plugin. Required.",
         ],
         [
           "`width`",

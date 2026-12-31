@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: micro-image
-description: An image component for Next.js, Astro and React, and a proxy you host, that download each photo at the width of the box it fills.
+description: An image component for Next.js, Astro, React, Vue, Svelte, Solid and Preact, and a proxy you host, that download each photo at the width of the box it fills.
 # The stylesheets and pages that hold the shipped values, as paths or globs. Before anything ships, write "code: none".
 code:
   - apps/docs/src/globals.css
