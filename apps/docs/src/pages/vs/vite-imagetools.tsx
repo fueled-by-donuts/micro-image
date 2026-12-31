@@ -94,8 +94,8 @@ const ViteImagetools: PageWithLayout = () => (
     <P>
       micro-image writes the <Code>srcset</Code> and, for a lazy photo, the <Code>sizes</Code>.
       vite-imagetools gives you the files, and you write the markup. micro-image&apos;s build plugin
-      reads the photo&apos;s proportions, in <A href="/install#react-vite">React with Vite</A>,{" "}
-      <A href="/install#next">Next.js</A> and <A href="/install#astro">Astro</A>.
+      reads the photo&apos;s proportions, in{" "}
+      <A href="/install">each framework it has a component for</A>.
     </P>
 
     <H2 id="choose">{sections.choose}</H2>
@@ -103,8 +103,8 @@ const ViteImagetools: PageWithLayout = () => (
       <li>All your photos are in your project, and you want no server for them.</li>
       <li>You want full control over the markup, the widths and the formats.</li>
       <li>
-        You use Vue, Svelte or no framework. vite-imagetools works with everything Vite builds, and{" "}
-        micro-image has components for React, Next.js and Astro.
+        You use no framework, or one that micro-image has <A href="/install">no component for</A>.
+        vite-imagetools works with everything Vite builds.
       </li>
     </List>
 

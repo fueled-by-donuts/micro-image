@@ -100,9 +100,7 @@ const Unpic: PageWithLayout = () => (
     <List>
       <li>Your photos are already on an image service or in a CMS that can resize them.</li>
       <li>
-        You use Vue, Svelte, Solid, Preact, Qwik, Angular or Lit. unpic has a component for each.
-        micro-image has one for React, Next.js and Astro, and{" "}
-        <A href="/roadmap#next">the next ones</A> aren&apos;t on npm yet.
+        You use Qwik, Angular or Lit. unpic has a component for each, and micro-image has none.
       </li>
       <li>You don&apos;t want to run an image server.</li>
     </List>
