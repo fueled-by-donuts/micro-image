@@ -1,5 +1,17 @@
 # @micro-image/next
 
+## 0.0.8
+
+### Patch Changes
+
+- 67c92d9: Build without `origin` when no image needs it, and say so when one does.
+
+  With Turbopack, `withMicroImage(nextConfig)` used to stop every build with "does not have
+  serializable options". A site whose images all have full URLs now builds. One with a relative `src`
+  gets the message that asks for `origin`, as it already did with webpack.
+
+  - @micro-image/image@0.0.8
+
 ## 0.0.7
 
 ### Patch Changes
