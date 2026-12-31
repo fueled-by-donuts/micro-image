@@ -40,7 +40,7 @@ while it loads.
 
 | Prop               | What it does                                                                                                                     |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `src`              | A quoted relative path to an avif, gif, jpg, png, tiff or webp file. A full URL also works, with `width` and `height`.           |
+| `src`              | A quoted relative path to an avif, gif, jpg, png, tiff or webp file. A full URL also works.                                      |
 | `alt`              | The alt text. Left out, it is empty, which marks the image as decorative.                                                        |
 | `loading`          | `lazy` by default. Pass `eager` for the image above the fold.                                                                    |
 | `sizes`            | Needed only for an eager image that is narrower than the window. Without it, the browser picks a file for the full window width. |
@@ -49,15 +49,31 @@ while it loads.
 
 The image fills the width of its parent. To make it narrower, put it in a narrower element.
 
+## When the URL is only known at runtime
+
+Pass it, without a size:
+
+```astro
+<Image src={user.photoUrl} alt="Ada" />
+```
+
+Astro asks the proxy for the photo's size before it sends the HTML, or during the build for a static
+page. Nothing moves while the photo loads.
+
+The proxy sizes JPEG, PNG, WebP and GIF. Any other photo, or one it can't fetch, gets a 4:3 box, and
+the server logs why. The page waits 2 seconds at most, and a build 15. The ipx and imgproxy providers
+can't look a size up, so they need `width` and `height`.
+
 ## Options
 
-| Option                    | Default                                      | What it does                                                        |
-| ------------------------- | -------------------------------------------- | ------------------------------------------------------------------- |
-| `cacheProxyUrl`           | `http://localhost:4000/cache` in `astro dev` | Where the proxy answers. A build needs it.                          |
-| `provider`                | `microImage`                                 | `ipx` and `imgproxy` also work. See below.                          |
-| `defaultGeneratorOptions` | none                                         | `quality`, `format` and `blur` for every image.                     |
-| `origin`                  | your `site`                                  | Where the proxy fetches the originals of a build from.              |
-| `devOrigin`               | `http://localhost` and the dev server's port | The same in `astro dev`. Set it when the proxy runs in a container. |
+| Option                    | Default                                      | What it does                                                             |
+| ------------------------- | -------------------------------------------- | ------------------------------------------------------------------------ |
+| `cacheProxyUrl`           | `http://localhost:4000/cache` in `astro dev` | Where the proxy answers. A build needs it.                               |
+| `provider`                | `microImage`                                 | `ipx` and `imgproxy` also work. See below.                               |
+| `defaultGeneratorOptions` | none                                         | `quality`, `format` and `blur` for every image.                          |
+| `origin`                  | your `site`                                  | Where the proxy fetches the originals of a build from.                   |
+| `devOrigin`               | `http://localhost` and the dev server's port | The same in `astro dev`. Set it when the proxy runs in a container.      |
+| `lookupTimeout`           | `2000`, and `15000` in a build               | Milliseconds a page waits for the size of a photo that has none written. |
 
 For ipx or imgproxy, import the provider and pass it:
 

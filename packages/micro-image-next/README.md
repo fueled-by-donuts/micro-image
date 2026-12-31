@@ -53,23 +53,52 @@ full `srcset`, `sizes`, and a box with the photo's own shape, so nothing moves w
 
 ## Props
 
-| Prop               | What it does                                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `src`              | A quoted relative path to an avif, gif, jpg, png or webp file. A full URL also works, with `width` and `height`.                 |
-| `alt`              | The alt text. Left out, it is empty, which marks the image as decorative.                                                        |
-| `loading`          | `lazy` by default. Pass `eager` for the image above the fold.                                                                    |
-| `sizes`            | Needed only for an eager image that is narrower than the window. Without it, the browser picks a file for the full window width. |
-| `objectFit`        | `cover`, `contain` or `none` (the default).                                                                                      |
-| `generatorOptions` | `quality`, `format` and `blur` for the proxy.                                                                                    |
+| Prop               | What it does                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`              | A quoted relative path to an avif, gif, jpg, png or webp file. A full URL also works, with `width` and `height`. Without them, see below. |
+| `alt`              | The alt text. Left out, it is empty, which marks the image as decorative.                                                                 |
+| `loading`          | `lazy` by default. Pass `eager` for the image above the fold.                                                                             |
+| `sizes`            | Needed only for an eager image that is narrower than the window. Without it, the browser picks a file for the full window width.          |
+| `objectFit`        | `cover`, `contain` or `none` (the default).                                                                                               |
+| `generatorOptions` | `quality`, `format` and `blur` for the proxy.                                                                                             |
 
 The image fills the width of its parent. To make it narrower, put it in a narrower element.
 
+## When the URL is only known at runtime
+
+In a server component, import `<Image>` from `@micro-image/next/server` and leave out the size:
+
+```tsx
+import Image from "@micro-image/next/server";
+
+<Image src={user.photoUrl} alt="Ada" />;
+```
+
+The server asks the proxy for the photo's size before it sends the HTML, so nothing moves while the
+photo loads. Tell the plugin where the proxy is:
+
+```ts
+export default withMicroImage(
+  {},
+  { origin: "https://example.com", cacheProxyUrl: "https://images.example.com/cache" }
+);
+```
+
+- **Client components and the pages router** need `width` and `height`, and the import from
+  `@micro-image/next`. So do the ipx and imgproxy providers, everywhere.
+- **The proxy sizes JPEG, PNG, WebP and GIF.** Any other photo, or one it can't fetch, gets a 4:3
+  box, and the server logs why. The page waits 2 seconds at most, and a build 15.
+- **Next.js keeps a size for a day.** A static page with such a photo is rendered again once a day.
+- **With `cacheComponents`**, put the image in `"use cache"` or `<Suspense>`, like any other fetch.
+
 ## Options
 
-| Option      | Default                                      | What it does                                                       |
-| ----------- | -------------------------------------------- | ------------------------------------------------------------------ |
-| `origin`    | none, and a build needs it                   | Where the proxy fetches the originals from: your site's URL.       |
-| `devOrigin` | `http://localhost` and the dev server's port | The same in `next dev`. Set it when the proxy runs in a container. |
+| Option          | Default                                      | What it does                                                                                                 |
+| --------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `origin`        | none, and a build needs it                   | Where the proxy fetches the originals from: your site's URL.                                                 |
+| `devOrigin`     | `http://localhost` and the dev server's port | The same in `next dev`. Set it when the proxy runs in a container.                                           |
+| `cacheProxyUrl` | `http://localhost:4000/cache` in `next dev`  | The proxy, as your server reaches it. To set it when the server starts, use `MICRO_IMAGE_PROXY_URL` instead. |
+| `lookupTimeout` | `2000`, and `15000` in a build               | Milliseconds a page waits for the size of a photo.                                                           |
 
 `basePath` is added to the URL, and `assetPrefix` replaces `origin`, the way Next.js does it for its
 own files.

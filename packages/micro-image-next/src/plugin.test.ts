@@ -100,6 +100,26 @@ describe("withMicroImage", () => {
     );
   });
 
+  it("tells server components where the proxy is, and leaves an unset one to the environment", () => {
+    const options = { cacheProxyUrl: "https://i.example/cache", lookupTimeout: 500 };
+
+    expect(withMicroImage({ env: { OWN: "1" } }, options).env).toEqual({
+      OWN: "1",
+      MICRO_IMAGE_PROXY_URL: "https://i.example/cache",
+      MICRO_IMAGE_LOOKUP_TIMEOUT: "500",
+    });
+    expect(withMicroImage({ env: { OWN: "1" } }).env).toEqual({ OWN: "1" });
+  });
+
+  it("sends files that import the server component to the JSX loader", () => {
+    const rule = withMicroImage().turbopack!.rules!["**/*.{js,jsx,tsx}"] as {
+      condition: { all: [unknown, { content: RegExp }] };
+    };
+
+    expect(rule.condition.all[1].content.test('from "@micro-image/next/server"')).toBe(true);
+    expect(rule.condition.all[1].content.test('from "@micro-image/next/plugin"')).toBe(false);
+  });
+
   it("names loaders that exist", () => {
     for (const name of ["jsx-loader", "meta-loader"]) {
       expect(existsSync(fileURLToPath(new URL(`./${name}.ts`, import.meta.url)))).toBe(true);

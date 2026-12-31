@@ -46,6 +46,8 @@ export interface SharedImageProps<GeneratorOptions extends IProviderOptions = IP
   loading?: "lazy" | "eager";
 }
 
+export const isRelativeSource = (src: string): src is RelativeSource => /^\.{1,2}\//.test(src);
+
 /**
  * Merges written props over `_micro`.
  *
@@ -63,7 +65,7 @@ export function resolveImage(props: SourceProps): { src: string; width: number; 
   if (micro === undefined) {
     // Only a relative path is allowed to have no size, because the build adds it.
     // Left to render, it would be an empty box over a URL that no proxy can fetch.
-    if (/^\.{1,2}\//.test(src)) throw new Error(notRewritten(src));
+    if (isRelativeSource(src)) throw new Error(notRewritten(src));
     return { src, width: props.width!, height: props.height! };
   }
   return { src, width: micro.width, height: micro.height };

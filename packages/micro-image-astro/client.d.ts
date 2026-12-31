@@ -4,6 +4,6 @@ declare module "*?micro" {
 }
 
 declare module "virtual:micro-image/config" {
-  const config: import("./dist/markup.mjs").ImageCacheConfig;
+  const config: import("./dist/markup.mjs").ComponentConfig;
   export default config;
 }

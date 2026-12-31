@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { imageMarkup, type ImageCacheConfig } from "./markup";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { imageMarkup, sizeProps, type ComponentConfig } from "./markup";
 import { ipx, microImage } from "./providers";
 
-const config: ImageCacheConfig = {
+const config: ComponentConfig = {
   provider: microImage,
+  providerName: "microImage",
   cacheProxyUrl: "https://images.example/cache",
   defaultGeneratorOptions: { quality: 60 },
 };
@@ -43,5 +44,32 @@ describe("imageMarkup", () => {
     const { image } = imageMarkup({ _micro }, { ...config, provider: ipx });
 
     expect(image.srcset).not.toContain("?image=");
+  });
+});
+
+describe("sizeProps", () => {
+  const src = "https://photos.example/a.jpg";
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("puts the size the proxy answers with in the markup", async () => {
+    const fetchStub = vi.fn(async (_url: string) => Response.json({ width: 1200, height: 600 }));
+    vi.stubGlobal("fetch", fetchStub);
+
+    const { frame, image } = imageMarkup(await sizeProps({ src }, config), config);
+
+    expect(fetchStub.mock.calls[0][0]).toMatch(/^https:\/\/images\.example\/cache\?meta=1&image=/);
+    expect(frame["--ratio"]).toBe(2);
+    expect(image.srcset).toMatch(/ 1200w$/);
+    expect(image.sizes).toBe("auto, (max-width: 1200px) 100vw, 1200px");
+  });
+
+  it("asks for a size with a provider that cannot look one up", async () => {
+    const withIpx = { ...config, provider: ipx, providerName: "ipx" };
+
+    await expect(sizeProps({ src }, withIpx)).rejects.toThrow(
+      /no width and height, and ipx cannot look them up\. Pass both/
+    );
+    const written = { src, width: 3, height: 2 };
+    expect(await sizeProps(written, withIpx)).toBe(written);
   });
 });
