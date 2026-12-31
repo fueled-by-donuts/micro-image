@@ -1,5 +1,12 @@
 # @micro-image/react
 
+## 0.0.12
+
+### Patch Changes
+
+- aac7adb: Update magic-string to version 1. The rewritten code is the same.
+  - @micro-image/image@0.0.12
+
 ## 0.0.11
 
 ### Patch Changes

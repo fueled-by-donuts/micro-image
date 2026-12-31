@@ -1,6 +1,6 @@
 {
   "name": "@micro-image/preact",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "description": "Responsive images for Preact, sized to their container and served by your own proxy",
   "keywords": [
     "image",
