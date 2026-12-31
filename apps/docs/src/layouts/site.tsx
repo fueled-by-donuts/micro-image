@@ -261,9 +261,7 @@ export default function SiteLayout({
         Skip to the content
       </a>
       <Header sections={sections} />
-      <ImageCacheProvider
-        cacheProxyUrl={process.env.NEXT_PUBLIC_IMAGE_PROXY_URL}
-      >
+      <ImageCacheProvider cacheProxyUrl={process.env.NEXT_PUBLIC_IMAGE_PROXY_URL}>
         <div className="grow">{children}</div>
       </ImageCacheProvider>
       <Footer />
