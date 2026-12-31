@@ -1,4 +1,4 @@
-export { defaultConfig, type ImageCacheConfig, type Provider } from "./config";
+export { defaultConfig, resolveProvider, type ImageCacheConfig, type Provider } from "./config";
 export {
   boxStyle,
   defaultSizes,

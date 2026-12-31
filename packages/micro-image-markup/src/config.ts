@@ -15,3 +15,16 @@ export const defaultConfig: ImageCacheConfig = {
   provider: microImage,
   cacheProxyUrl: "http://localhost:4000/cache",
 };
+
+/**
+ * The provider to use, or the default for an unset one. An untyped caller may still pass a
+ * name, and calling that would only say "provider is not a function".
+ */
+export function resolveProvider(provider: Provider | undefined, from: string): Provider {
+  const chosen: unknown = provider || defaultConfig.provider;
+  if (typeof chosen === "function") return chosen as Provider;
+  throw new Error(
+    `micro-image: provider is ${JSON.stringify(chosen)}, but it takes a function. Import ` +
+      `microImage, ipx or imgproxy from "${from}/providers" and pass that.`
+  );
+}
