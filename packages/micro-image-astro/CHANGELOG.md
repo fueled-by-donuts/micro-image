@@ -1,5 +1,71 @@
 # @micro-image/astro
 
+## 0.0.9
+
+### Patch Changes
+
+- 2a0c3fe: An image whose URL is only known at runtime no longer needs `width` and `height` when a server renders it. The server asks the proxy for them, so the HTML has the right box, `srcset` and `sizes`.
+
+  In Astro, leave them out:
+
+  ```astro
+  <Image src={user.photoUrl} alt="…" />
+  ```
+
+  In Next.js, use the new server component, and tell the plugin where the proxy is:
+
+  ```tsx
+  import Image from "@micro-image/next/server";
+
+  <Image src={user.photoUrl} alt="…" />;
+  ```
+
+  ```ts
+  export default withMicroImage(
+    {},
+    { origin, cacheProxyUrl: "https://images.example.com/cache" }
+  );
+  ```
+
+  This needs a micro-image proxy that answers `?meta`, so update the proxy first. It sizes JPEG, PNG, WebP and GIF, and any other photo gets a 4:3 box. With ipx or imgproxy, and in client components, `width` and `height` stay required.
+
+- 435d2e2: **Breaking:** `provider` takes a function you import, not a name. Providers you don't import stay out
+  of your bundle. The exception is Turbopack in Next.js 16.2 and 16.3, where importing one ships all three.
+
+  In React and Next.js, with `@micro-image/next/providers` if you use `@micro-image/next`:
+
+  ```tsx
+  // before
+  import { ImageCacheProvider } from "@micro-image/image";
+
+  <ImageCacheProvider provider="ipx" cacheProxyUrl="https://ipx.example.com">
+
+  // after
+  import { ImageCacheProvider } from "@micro-image/image";
+  import { ipx } from "@micro-image/image/providers";
+
+  <ImageCacheProvider provider={ipx} cacheProxyUrl="https://ipx.example.com">
+  ```
+
+  In Astro:
+
+  ```js
+  // before
+  microImage({ provider: "ipx", cacheProxyUrl: "https://ipx.example.com" });
+
+  // after
+  import { ipx } from "@micro-image/astro/providers";
+
+  microImage({ provider: ipx, cacheProxyUrl: "https://ipx.example.com" });
+  ```
+
+  `"ipx"` becomes `ipx`, `"imgproxy"` becomes `imgproxy`, and `"micro-image"` becomes `microImage`. If you
+  pass no `provider`, nothing changes: you still get micro-image. A name now throws an error that says
+  what to import.
+
+- 686bd11: Fix two build problems. With a relative `base` or `experimental.renderBuiltUrl` in Vite, an image rendered in the browser now names your `origin`, not the address the page was opened at. A `//` comment on the line before `src` no longer swallows the props after it.
+- 36c24dc: Require sharp 0.35.6, which fixes security bugs in how it reads HEIF and SVG files.
+
 ## 0.0.8
 
 ## 0.0.7
