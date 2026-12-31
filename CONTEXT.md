@@ -108,8 +108,9 @@ in `apps/cache/src/upstream-guard.ts`. Everything else that resolves to loopback
 or link-local space is refused, so local docs development needs its own origin listed there.
 
 `ALLOWED_IMAGE_ORIGINS`, in the same format, is the list of sites the proxy may be asked for
-images from. Unset, it transforms any public image for anyone. Redirects are not held to it.
-Set it on a host that also runs something else.
+images from. `*` transforms any public image for anyone. Redirects are not held to it.
+Unset, a proxy on `localhost` takes every site. One that listens on every interface (`RENDER`, set
+in the container) takes only `TRUSTED_ORIGINS`, and does not start when that is unset too.
 
 The proxy also reads two optional settings for keeping responses on disk, so that a restart does
 not encode everything again. `CACHE_DIR` is the directory, and without it nothing is written.

@@ -1,6 +1,7 @@
 import type { LookupAddress } from "dns";
 import { describe, it, expect } from "vitest";
 import {
+  allowedOnNetwork,
   guardedLookup,
   isBlockedAddress,
   parseAllowedOrigins,
@@ -88,5 +89,23 @@ describe("parseTrustedOrigins", () => {
   it.each(["127.0.0.1:4100", "ftp://files.lan", "not a url"])("throws on %j", (entry) => {
     expect(() => parseTrustedOrigins([entry])).toThrow(/trusted origin/);
     expect(() => parseAllowedOrigins([entry])).toThrow(/allowed image origin/);
+  });
+});
+
+describe("allowedOnNetwork", () => {
+  it("prefers the allowed list, then the trusted one", () => {
+    expect(allowedOnNetwork("https://a.example,https://b.example", "http://c.lan")).toEqual([
+      "https://a.example",
+      "https://b.example",
+    ]);
+    expect(allowedOnNetwork(undefined, "http://c.lan")).toEqual(["http://c.lan"]);
+  });
+
+  it.each([undefined, "", " , "])("refuses to start with neither (%j)", (blank) => {
+    expect(() => allowedOnNetwork(blank, blank)).toThrow(/ALLOWED_IMAGE_ORIGINS/);
+  });
+
+  it("opens the proxy to every site only for *", () => {
+    expect(parseAllowedOrigins(allowedOnNetwork(" * "))).toEqual(new Set());
   });
 });

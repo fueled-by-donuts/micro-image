@@ -57,6 +57,7 @@ function Commands() {
       </Command>
       <Command title="The proxy">
         {`docker run -p 4000:4000 \\
+  -e ALLOWED_IMAGE_ORIGINS=https://example.com \\
   ghcr.io/fueled-by-donuts/micro-image-cache`}
       </Command>
       <p className="-mt-1 text-[0.9375rem]">
