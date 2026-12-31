@@ -1,0 +1,20 @@
+{
+  "name": "micro-image-example-vue",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --ssr src/server.ts --outDir dist-server && node prerender.mjs",
+    "check": "vue-tsc",
+    "dev": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vue-tsc": "3.4.5"
+  }
+}

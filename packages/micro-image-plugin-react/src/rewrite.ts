@@ -23,6 +23,10 @@ export interface TransformResult {
 const rasterExtension = String.raw`\.(?:avif|gif|jpe?g|png|tiff?|webp)`;
 const rasterSource = new RegExp(`${rasterExtension}$`, "i");
 
+/** A relative path to an image file, the only `src` an adapter hands to the build core. */
+export const isLocalRaster = (source: string) =>
+  /^\.{1,2}\//.test(source) && rasterSource.test(source);
+
 /** A quoted relative raster path, written out in full. */
 const quotedSource = new RegExp(
   String.raw`(["'])\.{1,2}\/(?:(?!\1)[^&])*${rasterExtension}\1`,
@@ -86,9 +90,7 @@ export class Rewriter {
     // Babel says StringLiteral where ESTree says Literal
     if (value?.type !== "StringLiteral" && value?.type !== "Literal") return;
     const source = value.value;
-    if (typeof source !== "string") return;
-    if (!source.startsWith("./") && !source.startsWith("../")) return;
-    if (!rasterSource.test(source)) return;
+    if (typeof source !== "string" || !isLocalRaster(source)) return;
 
     let local = this.#importsBySource.get(source);
     if (!local) {

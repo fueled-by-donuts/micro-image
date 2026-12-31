@@ -38,7 +38,7 @@ import _micro0 from "./hero.jpg?micro";
 | `@micro-image/react`           | JSX, through `plugin-react`   | babel                  |
 | `@micro-image/solid`, planned  | JSX (same shape as React)     | babel                  |
 | `@micro-image/preact`, planned | JSX (same shape as React)     | babel                  |
-| `@micro-image/vue`, planned    | `<Image>` in SFC `<template>` | `@vue/compiler-sfc`    |
+| `@micro-image/vue`             | `<Image>` in SFC `<template>` | `vue/compiler-sfc`     |
 | `@micro-image/svelte`, planned | `<Image>` in `.svelte`        | `svelte/compiler`      |
 
 ADR `0013` holds the naming rule. `micro-image-plugin-react` is the private JSX rewrite that the
@@ -57,6 +57,10 @@ renames, shadowing, and reassignment for free, and safely skips anything indirec
 A parser with no scope API gets the narrow rule instead: rewrite only when the component's name
 is used for nothing else in the file, which leaves nothing to shadow it. Astro's parser is one,
 and `rewriteUnshadowed()` in `micro-image-plugin-react` is that rule.
+
+Vue's compiler looks a tag up among the names of `<script setup>`, never among the variables of a
+`v-for` or `v-slot`. But a production build inlines the template, and there such a variable does
+shadow the import. So `rewrite-vue.ts` leaves an element alone when one around it mentions the name.
 
 ## Precision, not recall
 
@@ -81,7 +85,7 @@ Not the DX the north star promises, but the pressure valve for the 1% the sugar 
 
 ## Scope guard
 
-**One framework at a time.** React, Astro and Next.js are built. Vue and Svelte come next, then
+**One framework at a time.** React, Astro, Next.js and Vue are built. Svelte comes next, then
 Solid and Preact. A framework is done when an app installed from its packed tarball builds and
 `examples/run.mjs` checks the HTML.
 

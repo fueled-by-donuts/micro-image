@@ -47,7 +47,12 @@ const Roadmap: PageWithLayout = () => (
         A package for React with Vite, including the build plugin.{" "}
         <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
       </li>
-      <li>Packages for Vue and Svelte.</li>
+      <li>
+        A package for Vue and Nuxt, including the build plugin. The{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/vue`}>Vue</A> and{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/nuxt`}>Nuxt</A> example apps already use it.
+      </li>
+      <li>A package for Svelte.</li>
       <li>
         <A href={issue(57)}>Animated GIFs</A> resized and converted to animated WebP.
       </li>

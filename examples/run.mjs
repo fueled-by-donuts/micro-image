@@ -5,8 +5,10 @@
 //   node examples/run.mjs next --webpack
 //   node examples/run.mjs astro
 //   node examples/run.mjs react
+//   node examples/run.mjs vue
+//   node examples/run.mjs nuxt
 //
-// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react
+// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react --filter=@micro-image/vue
 //
 // `--with next@16.2.0` replaces a version the example pins. `--dir <path>` keeps the app there.
 import { execFileSync } from "node:child_process";
@@ -51,6 +53,20 @@ const examples = {
     file: (path) => `dist${path}`,
     images: 3,
   },
+  vue: {
+    packages: ["vue"],
+    check: true,
+    html: "dist/index.html",
+    file: (path) => `dist${path}`,
+    images: 3,
+  },
+  nuxt: {
+    packages: ["vue"],
+    check: true,
+    html: ".output/public/index.html",
+    file: (path) => `.output/public${path}`,
+    images: 3,
+  },
 };
 const example = examples[name];
 if (!example) throw new Error(`Name an example: ${Object.keys(examples).join(" or ")}`);
@@ -63,7 +79,15 @@ const run = (command, args, cwd = app) =>
     env: { ...process.env, SITE_ORIGIN: origin, NEXT_TELEMETRY_DISABLED: "1" },
   });
 
-const generated = new Set(["node_modules", ".next", ".astro", "dist", "dist-server"]);
+const generated = new Set([
+  "node_modules",
+  ".next",
+  ".astro",
+  "dist",
+  "dist-server",
+  ".nuxt",
+  ".output",
+]);
 cpSync(join(root, "examples", name), app, {
   recursive: true,
   filter: (source) => !generated.has(basename(source)),

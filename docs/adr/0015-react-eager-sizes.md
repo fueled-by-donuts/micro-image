@@ -28,3 +28,4 @@ there, and the box can be measured before anything is requested, so the exact wi
   thumbnail at 1920px, DPR 1: 117 KB where measuring fetched 5 KB, for the same finish time.
   Passing `sizes` fixes it: 5 KB, and 191 ms sooner.
 - A page can fetch one width after a full load and another after a client-side navigation.
+- The Vue component does the same, for the same reasons.
