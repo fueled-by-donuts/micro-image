@@ -19,9 +19,16 @@ export interface TransformResult {
   map: ReturnType<MagicString["generateMap"]>;
 }
 
+/** Whether a module holds TypeScript. Its id may end in a query a framework added. */
+export const isTypeScript = (id: string) => /\.tsx(?:\?|$)/.test(id);
+
 /** Raster formats sharp reads and the proxy serves. SVG has no pixels to size. */
 const rasterExtension = String.raw`\.(?:avif|gif|jpe?g|png|tiff?|webp)`;
 const rasterSource = new RegExp(`${rasterExtension}$`, "i");
+
+/** A relative path to an image file, the only `src` an adapter hands to the build core. */
+export const isLocalRaster = (source: string) =>
+  /^\.{1,2}\//.test(source) && rasterSource.test(source);
 
 /** A quoted relative raster path, written out in full. */
 const quotedSource = new RegExp(
@@ -86,9 +93,7 @@ export class Rewriter {
     // Babel says StringLiteral where ESTree says Literal
     if (value?.type !== "StringLiteral" && value?.type !== "Literal") return;
     const source = value.value;
-    if (typeof source !== "string") return;
-    if (!source.startsWith("./") && !source.startsWith("../")) return;
-    if (!rasterSource.test(source)) return;
+    if (typeof source !== "string" || !isLocalRaster(source)) return;
 
     let local = this.#importsBySource.get(source);
     if (!local) {
@@ -98,7 +103,7 @@ export class Rewriter {
 
     // `src` goes, because a written `src` would win over `_micro.src`. The
     // relative path is the file on disk, not a URL the proxy can fetch.
-    this.#output.remove(whitespaceBefore(this.#code, srcAttribute.start!), srcAttribute.end!);
+    this.#output.remove(removalStart(this.#code, srcAttribute.start!), srcAttribute.end!);
     // After any type arguments, which sit between the name and the props.
     const afterName = element.typeArguments?.end ?? element.name.end!;
     this.#output.appendLeft(afterName, ` _micro={${local}}`);
@@ -114,7 +119,9 @@ export class Rewriter {
     const imports = [...this.#importsBySource]
       .map(([source, local]) => `import ${local} from ${JSON.stringify(`${source}?micro`)};\n`)
       .join("");
-    if (importsAfter === 0) this.#output.prepend(imports);
+    const pragma = pragmaEnd(this.#code, importsAfter);
+    if (pragma > 0) this.#output.appendRight(pragma, `\n${imports}`);
+    else if (importsAfter === 0) this.#output.prepend(imports);
     else this.#output.appendRight(importsAfter, `\n${imports}`);
 
     return {
@@ -124,9 +131,22 @@ export class Rewriter {
   }
 }
 
-/** Start of the whitespace that separates an attribute from what precedes it. */
-function whitespaceBefore(code: string, index: number): number {
+/**
+ * End of the comments at `start`, when one is a JSX pragma such as
+ * `@jsxImportSource preact`, or 0. Compilers ignore a pragma that follows an import.
+ */
+function pragmaEnd(code: string, start: number): number {
+  const [comments] = code.slice(start).match(/^(?:[\s;]|\/\/.*|\/\*[\s\S]*?\*\/)*/)!;
+  return comments.includes("@jsx") ? start + comments.trimEnd().length : 0;
+}
+
+/**
+ * Where to cut an attribute from: the whitespace before it goes too, unless the
+ * line above may end in a `//` comment, which would then swallow what follows.
+ */
+function removalStart(code: string, index: number): number {
   let start = index;
   while (start > 0 && /\s/.test(code[start - 1])) start--;
-  return start;
+  const lineStart = code.lastIndexOf("\n", start - 1) + 1;
+  return code.slice(lineStart, start).includes("//") ? index : start;
 }

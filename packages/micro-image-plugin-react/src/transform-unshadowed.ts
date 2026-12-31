@@ -1,4 +1,5 @@
 import {
+  isTypeScript,
   reactImages,
   Rewriter,
   type ImageExport,
@@ -28,14 +29,15 @@ const babelNames = 9;
 export function transformUnshadowed(
   code: string,
   id: string,
-  parse: Parse
+  parse: Parse,
+  images: ImageExport[] = reactImages
 ): TransformResult | null | undefined {
   // Babel would have to pick another name, or see through an escape in one.
   if (code.includes("_micro") || code.includes("\\u")) return undefined;
 
   let body: Node[];
   try {
-    const lang = id.endsWith(".tsx") ? "tsx" : "jsx";
+    const lang = isTypeScript(id) ? "tsx" : "jsx";
     body = (parse(code, { lang }) as { body: Node[] }).body;
   } catch {
     // Not this parser's syntax. Rollup's, under Vite 7, reads no TypeScript.
@@ -48,7 +50,7 @@ export function transformUnshadowed(
     importsAfter = node.end;
   }
   return rewriteUnshadowed(code, id, {
-    images: reactImages,
+    images,
     statements: body,
     template: [],
     importsAfter,
@@ -64,6 +66,8 @@ export interface UnshadowedFile {
   template: Node[];
   /** See `Rewriter.finish`. */
   importsAfter: number;
+  /** The parser gives `a&b.jpg` for `src="a&amp;b.jpg"`, as Babel does. */
+  entitiesDecoded?: boolean;
   maxNames?: number;
 }
 
@@ -151,7 +155,7 @@ export function rewriteUnshadowed(
     return name;
   };
   // ESTree parsers leave the entities in `src="a&amp;b.jpg"` undecoded.
-  if (elements.some(hasEntityInSrc)) return undefined;
+  if (!file.entitiesDecoded && elements.some(hasEntityInSrc)) return undefined;
   for (const element of elements.sort((a, b) => a.start - b.start)) {
     rewriter.rewrite(element as unknown as OpeningElement, generateUid);
   }
