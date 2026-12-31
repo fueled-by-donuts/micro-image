@@ -30,6 +30,7 @@ share one version (`fixed` in that config), so a changeset for one releases them
 for them.
 
 `examples/next`, `examples/astro` and `examples/react` are apps outside the workspaces.
+`examples/tanstack-start` and `examples/react-router` check `@micro-image/react` in those frameworks.
 `node examples/run.mjs next` installs one from packed tarballs, builds it and checks the HTML, the
 way a user would meet it.
 

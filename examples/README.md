@@ -11,6 +11,8 @@ node examples/run.mjs next              # Turbopack
 node examples/run.mjs next --webpack
 node examples/run.mjs next --with next@16.2.0
 node examples/run.mjs react             # Vite
+node examples/run.mjs tanstack-start
+node examples/run.mjs react-router
 ```
 
 Each run copies the app to a temporary directory, installs it, builds it, and checks the HTML: the
@@ -26,4 +28,5 @@ cd /tmp/astro-example && npx astro build && npx astro preview
 ```
 
 `SITE_ORIGIN` is the site's own address. The proxy's is `IMAGE_PROXY_URL` in the Astro app,
-`NEXT_PUBLIC_IMAGE_PROXY_URL` in the Next.js one and `VITE_IMAGE_PROXY_URL` in the React one.
+`NEXT_PUBLIC_IMAGE_PROXY_URL` in the Next.js one and `VITE_IMAGE_PROXY_URL` in the React, TanStack Start and
+React Router ones.

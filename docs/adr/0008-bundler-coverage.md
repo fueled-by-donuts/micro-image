@@ -31,6 +31,13 @@ that comes out. Untested bundlers are documented as untested, not as broken and 
 | webpack, in Next | the same two loaders  | `node examples/run.mjs next --webpack` |
 | The others       | `unplugin`, in theory | nothing yet                            |
 
+A framework that runs on Vite with its own route compiler is claimed the same way:
+
+| Framework                 | Package              | Checked by                             |
+| ------------------------- | -------------------- | -------------------------------------- |
+| TanStack Start            | `@micro-image/react` | `node examples/run.mjs tanstack-start` |
+| React Router as framework | `@micro-image/react` | `node examples/run.mjs react-router`   |
+
 ## Consequences
 
 - The support matrix in the README is evidence-backed, and each row is a test someone can run.
@@ -52,3 +59,8 @@ that comes out. Untested bundlers are documented as untested, not as broken and 
   counts as part of the module.
 - **Next and the loader share one sharp under webpack.** Next blocks all of sharp's readers for an
   instant the first time it blurs an image, and 1 photo in 100 failed. The loader retries once.
+- **A router that splits its routes compiles a page's file twice.** TanStack Start loads the component
+  from `index.tsx?tsr-split=component`, and React Router from `page.tsx?route-chunk=main` when the
+  route has a client loader. The JSX rewrite matched only names ending in `.tsx`, so it skipped the
+  second copy. In React Router the server's HTML was right and only the browser's script was wrong, so
+  `run.mjs` also reads the browser's scripts.

@@ -46,6 +46,7 @@ const Roadmap: PageWithLayout = () => (
       <li>
         A package for React with Vite, including the build plugin.{" "}
         <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
+        It also works in <A href="/install#vite">TanStack Start and React Router</A>.
       </li>
       <li>Packages for Vue and Svelte.</li>
       <li>

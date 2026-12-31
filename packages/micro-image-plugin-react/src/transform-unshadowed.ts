@@ -1,4 +1,5 @@
 import {
+  isTypeScript,
   reactImages,
   Rewriter,
   type ImageExport,
@@ -35,7 +36,7 @@ export function transformUnshadowed(
 
   let body: Node[];
   try {
-    const lang = id.endsWith(".tsx") ? "tsx" : "jsx";
+    const lang = isTypeScript(id) ? "tsx" : "jsx";
     body = (parse(code, { lang }) as { body: Node[] }).body;
   } catch {
     // Not this parser's syntax. Rollup's, under Vite 7, reads no TypeScript.

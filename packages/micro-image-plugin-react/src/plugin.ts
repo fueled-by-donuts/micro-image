@@ -14,7 +14,8 @@ export const unpluginFactory: UnpluginFactory<undefined> = () => ({
   transform: {
     // The bundler tests both natively, so other files cost no call into this plugin.
     filter: {
-      id: { include: /\.[jt]sx$/, exclude: /[\\/]node_modules[\\/]/ },
+      // A router that splits its routes loads `page.tsx` again as `page.tsx?tsr-split=component`.
+      id: { include: /\.[jt]sx(?:\?|$)/, exclude: /[\\/]node_modules[\\/]/ },
       code: reactImages.map((image) => image.module),
     },
     async handler(code, id) {

@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rolldown } from "rolldown";
@@ -46,6 +46,42 @@ export const other = (Image: any) => <Image src="./other.jpg" />;`);
     expect(code).toContain(`./hero.jpg?micro"`);
     expect(code).not.toContain("./other.jpg?micro");
   });
+
+  // A framework that splits a route loads its file again under a query, and compiles
+  // the page's component from that second copy.
+  it.each(["?tsr-split=component", "?route-chunk=main"])(
+    "rewrites the copy of a route loaded as page.tsx%s",
+    async (query) => {
+      const file = join(root, "page.tsx");
+      await writeFile(
+        file,
+        `import Image from "@micro-image/react";
+export const hero = (alt: string) => <Image src="./hero.jpg" alt={alt} />;
+export const other = (Image: any) => <Image src="./other.jpg" />;`
+      );
+      const build = await rolldown({
+        input: file + query,
+        external: (id) => !id.startsWith(file),
+        transform: { jsx: "preserve" },
+        plugins: [
+          {
+            name: "route-splitter",
+            resolveId: (id) => (id === file + query ? id : null),
+            load: async (id) =>
+              id === file + query
+                ? { code: await readFile(file, "utf8"), moduleType: "tsx" as const }
+                : null,
+          },
+          microImageReact() as never,
+        ],
+      });
+      const { output } = await build.generate({ format: "esm" });
+      await build.close();
+
+      expect(output[0].code).toContain(`./hero.jpg?micro"`);
+      expect(output[0].code).not.toContain("./other.jpg?micro");
+    }
+  );
 
   it("leaves a file that does not name the package as written", async () => {
     const code = await bundle(`import Image from "next/image";

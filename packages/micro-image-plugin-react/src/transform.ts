@@ -1,6 +1,6 @@
 import { parse } from "@babel/parser";
 import traverse, { type NodePath } from "@babel/traverse";
-import { mayRewrite, reactImages, Rewriter, type TransformResult } from "./rewrite";
+import { isTypeScript, mayRewrite, reactImages, Rewriter, type TransformResult } from "./rewrite";
 
 export type { TransformResult } from "./rewrite";
 
@@ -21,7 +21,7 @@ export function transformReact(code: string, id: string): TransformResult | null
   try {
     ast = parse(code, {
       sourceType: "module",
-      plugins: id.endsWith(".tsx") ? ["jsx", "typescript"] : ["jsx"],
+      plugins: isTypeScript(id) ? ["jsx", "typescript"] : ["jsx"],
     });
   } catch {
     // Not valid, or a syntax this does not enable. The bundler reports the first

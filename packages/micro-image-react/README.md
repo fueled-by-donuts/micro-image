@@ -23,6 +23,16 @@ export default defineConfig({
 });
 ```
 
+In TanStack Start and in React Router's framework mode, add it next to the framework's own plugin:
+
+```ts
+// TanStack Start
+plugins: [microImage({ origin: "https://example.com" }), tanstackStart(), react()];
+
+// React Router
+plugins: [microImage({ origin: "https://example.com" }), reactRouter()];
+```
+
 Then name the proxy once, around the app:
 
 ```tsx
@@ -81,4 +91,5 @@ import hero from "./hero.jpg?micro";
 <Image _micro={hero} alt="Sandstone towers at sunset" />;
 ```
 
-Needs Vite 7 or 8, and React 19.
+Needs Vite 7 or 8, and React 19. Checked with TanStack Start 1.132 and later, and React Router 7.18 and
+later.

@@ -13,6 +13,7 @@ const sections = {
   next: "Next.js",
   astro: "Astro",
   react: "Another React App",
+  vite: "TanStack Start and React Router",
   check: "Check That It Works",
   local: "Images on Your Own Machine",
 } satisfies Sections;
@@ -158,6 +159,61 @@ export const Page = () => (
     <P>
       A package for React with Vite, including the build plugin, isn't on npm yet.{" "}
       <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
+    </P>
+
+    <H2 id="vite">{sections.vite}</H2>
+    <P>
+      Both use the package for React with Vite, <Code>@micro-image/react</Code>. It isn't on npm
+      yet, so you can't install it today. The example apps for{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/tanstack-start`}>TanStack Start</A> and{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/react-router`}>React Router</A> build it from
+      the repository. This is the setup they use.
+    </P>
+    <P>
+      In TanStack Start, add the build plugin to your Vite config, with your site's address as{" "}
+      <Code>origin</Code>:
+    </P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/react/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), tanstackStart(), react()],
+});`}
+    </CodeBlock>
+    <P>In React Router, the plugin goes next to React Router's own:</P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/react/vite";
+import { reactRouter } from "@react-router/dev/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), reactRouter()],
+});`}
+    </CodeBlock>
+    <P>
+      Then set the proxy's address in your root route, <Code>src/routes/__root.tsx</Code> or{" "}
+      <Code>app/root.tsx</Code>:
+    </P>
+    <CodeBlock title="In the root route" language="tsx">
+      {`import { ImageCacheProvider } from "@micro-image/react";
+
+<ImageCacheProvider cacheProxyUrl="https://images.example.com/cache">
+  <Outlet />
+</ImageCacheProvider>`}
+    </CodeBlock>
+    <P>A route can now show an image. Its path is relative to the route's file:</P>
+    <CodeBlock title="app/routes/home.tsx" language="tsx">
+      {`import Image from "@micro-image/react";
+
+export default function Home() {
+  return <Image src="../images/towers.jpg" alt="Sandstone towers in a desert" />;
+}`}
+    </CodeBlock>
+    <P>
+      It needs React 19, with TanStack Start 1.132 or React Router 7.18 in framework mode, or later.
     </P>
 
     <H2 id="check">{sections.check}</H2>
