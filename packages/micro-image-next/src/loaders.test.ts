@@ -116,17 +116,19 @@ function runJsx(code: string, file = "page.tsx", map?: string) {
 }
 
 describe("the JSX loader", () => {
-  it.each(["@micro-image/next", "@micro-image/next/server", "@micro-image/image"])(
-    "rewrites an Image from %s",
-    (name) => {
-      const { code, map } = runJsx(`import Image from "${name}";\n<Image src="./hero.jpg" />;`);
+  it.each([
+    "@micro-image/next",
+    "@micro-image/next/server",
+    "@micro-image/image",
+    "@micro-image/react",
+  ])("rewrites an Image from %s", (name) => {
+    const { code, map } = runJsx(`import Image from "${name}";\n<Image src="./hero.jpg" />;`);
 
-      expect(code).toContain(`import _micro from "./hero.jpg?micro";`);
-      expect(code).toContain(`<Image _micro={_micro} />`);
-      // webpack's compiler rejects the map as a string
-      expect(map).toMatchObject({ version: 3, mappings: expect.stringMatching(/./) });
-    }
-  );
+    expect(code).toContain(`import _micro from "./hero.jpg?micro";`);
+    expect(code).toContain(`<Image _micro={_micro} />`);
+    // webpack's compiler rejects the map as a string
+    expect(map).toMatchObject({ version: 3, mappings: expect.stringMatching(/./) });
+  });
 
   it("reads JSX in a .js file, which Next allows", () => {
     const { code } = runJsx(

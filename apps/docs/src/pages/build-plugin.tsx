@@ -3,14 +3,13 @@ import CodeBlock from "../components/code-block.component";
 import { A, Code, H2, List, P, PageHeader, Table } from "../components/prose.component";
 import PluginFigure from "../figures/plugin-figure";
 import docsLayout from "../layouts/docs";
-import { repositoryUrl } from "../layouts/nav";
 
 const BuildPlugin: PageWithLayout = () => (
   <>
     <PageHeader title="Build Plugin">
       <p>
-        The Next.js and Astro packages include a build plugin. It reads each photo at build time and
-        fills in the URL, the width and the height, so you only write{" "}
+        The Next.js, Astro and Vite packages include a build plugin. It reads each photo at build
+        time and fills in the URL, the width and the height, so you only write{" "}
         <Code>{`<Image src="./towers.jpg" />`}</Code>. <A href="/install#next">Installation</A> has
         the setup.
       </p>
@@ -76,13 +75,13 @@ export const Hero = () => <Image _micro={towers} alt="Sandstone towers" />;`}
       rows={[
         [
           "`origin`",
-          "Next.js",
-          "Your site's address, required to build. If you set `assetPrefix`, the plugin uses that instead.",
+          "Next.js, Vite",
+          "Your site's address, required to build. If you set `assetPrefix` in Next.js, the plugin uses that instead.",
         ],
         ["`site`", "Astro", "Your site's address. This is Astro's own setting."],
         [
           "`devOrigin`",
-          "Both",
+          "All",
           "The address where the proxy reaches your dev server. The default is `http://localhost` with the server's port.",
         ],
       ]}
@@ -94,8 +93,8 @@ export const Hero = () => <Image _micro={towers} alt="Sandstone towers" />;`}
 
     <H2 id="vite">React with Vite</H2>
     <P>
-      The plugin also works in React apps built with Vite, but that package isn't on npm yet.{" "}
-      <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> shows the setup.
+      <Code>@micro-image/react</Code> includes the plugin for React apps built with Vite.{" "}
+      <A href="/install#react-vite">Installation</A> has the setup.
     </P>
   </>
 );
@@ -103,7 +102,7 @@ export const Hero = () => <Image _micro={towers} alt="Sandstone towers" />;`}
 BuildPlugin.getLayout = docsLayout({
   title: "Build Plugin",
   description:
-    "The build plugin for Next.js and Astro reads your photos, so an Image needs only a relative src.",
+    "The build plugin for Next.js, Astro and Vite reads your photos, so an Image needs only a relative src.",
   wide: true,
 });
 

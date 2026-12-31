@@ -4,7 +4,9 @@ Responsive images for React on Vite, sized to the container they sit in and serv
 proxy. You write a relative path. The build reads the file, so there is no width or height to type,
 and no import to add.
 
-For Next.js, use `@micro-image/next`.
+For Next.js, use `@micro-image/next`. If this package runs in a Next.js app without `withMicroImage()`,
+`next dev` logs a warning in the browser console. A component that a Vite app and a Next.js app share
+can import `<Image>` from here, and `withMicroImage()` reads its images too.
 
 ## Install
 

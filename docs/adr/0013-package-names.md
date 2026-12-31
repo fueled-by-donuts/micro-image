@@ -4,7 +4,8 @@ status: accepted
 
 # A package is named after the framework you write `<Image>` in
 
-The maintainer confirmed `@micro-image/astro` and `@micro-image/next` on 2026-12-26. Names are
+The maintainer confirmed `@micro-image/astro` and `@micro-image/next` on 2026-12-26, and
+`@micro-image/react` by merging the pull request that made it publishable. Names are
 permanent once they are on npm, so each later package is `private` until its own name is confirmed.
 
 ## Context

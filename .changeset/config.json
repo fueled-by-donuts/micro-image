@@ -2,7 +2,9 @@
   "$schema": "https://unpkg.com/@changesets/config@2.0.0/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "fixed": [["@micro-image/image", "@micro-image/next", "@micro-image/astro"]],
+  "fixed": [
+    ["@micro-image/image", "@micro-image/next", "@micro-image/astro", "@micro-image/react"]
+  ],
   "linked": [],
   "access": "public",
   "updateInternalDependencies": "patch",
@@ -15,7 +17,6 @@
     "@micro-image/unplugin",
     "@micro-image/plugin-react",
     "@micro-image/markup",
-    "@micro-image/react",
     "@micro-image/svelte",
     "@micro-image/vue",
     "@micro-image/solid",

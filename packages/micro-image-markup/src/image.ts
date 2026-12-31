@@ -73,9 +73,10 @@ export function resolveImage(props: SourceProps): { src: string; width: number; 
 
 const notRewritten = (src: string) =>
   `micro-image: the build did not read ${JSON.stringify(src)}, so <Image> has no size for it. ` +
-  `Check that the micro-image plugin is in your config, that src is a quoted path to an avif, ` +
-  `gif, jpg, png, tiff or webp file, that the element has no {...spread}, and that nothing ` +
-  `else in the file shares the component's name. ` +
+  `Check that the micro-image plugin is in your config (in Next.js, withMicroImage() from ` +
+  `"@micro-image/next/plugin"), that src is a quoted path to an avif, gif, jpg, png, tiff or ` +
+  `webp file, that the element has no {...spread}, and that nothing else in the file shares the ` +
+  `component's name. ` +
   `Where the plugin cannot reach, import the file with "?micro" and pass it as _micro.`;
 
 /** The viewport, capped at the intrinsic width when the build supplied one. */
