@@ -128,9 +128,10 @@ const Home: PageWithLayout = () => (
           Images Sized to the Box They Fill
         </h1>
         <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-pretty text-muted">
-          micro-image is an image component for Next.js, Astro and React (
-          <A href="/roadmap#next">more coming soon</A>), with a proxy you host. It downloads each
-          image at the width it takes up on the page, as AVIF or WebP.
+          micro-image is an image component for Next.js, Astro, React,{" "}
+          <A href="/install#vue">Vue</A>, <A href="/install#svelte">Svelte</A>,{" "}
+          <A href="/install#solid">Solid</A> and <A href="/install#preact">Preact</A>, with a proxy
+          you host. It downloads each image at the width it takes up on the page, as AVIF or WebP.
         </p>
       </div>
       <Commands />
@@ -149,8 +150,8 @@ const Home: PageWithLayout = () => (
       </div>
       <div className="mt-6">
         <Text>
-          In Next.js and Astro, the build plugin fills in the photo's URL, width and height. In
-          other React apps, you write them yourself.
+          The build plugin fills in the photo's URL, width and height. It works in Next.js, Astro
+          and Vite.
         </Text>
       </div>
       <p className="mt-3 flex flex-wrap gap-x-8 text-[0.9375rem]">
@@ -199,7 +200,7 @@ const Home: PageWithLayout = () => (
       <div className="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
         <Text>
           micro-image is at version {process.env.MICRO_IMAGE_VERSION}, so breaking changes can still
-          happen. It needs Next.js 16.2, Astro 7 or React 19.
+          happen. <A href="/install">Installation</A> lists the versions it needs of each framework.
         </Text>
         <Text>
           micro-image doesn't resize animated GIFs yet. Set <Code>sizes</Code> on the first photo of
@@ -213,7 +214,7 @@ const Home: PageWithLayout = () => (
 Home.getLayout = (page) => (
   <SiteLayout
     title="micro-image: images sized to the box they fill"
-    description="An image component for Next.js, Astro and React, and a self-hosted proxy. Each image downloads at the width of the box it renders into, as AVIF or WebP."
+    description="An image component for Next.js, Astro, React, Vue, Svelte, Solid and Preact, and a self-hosted proxy. Each image downloads at the width of the box it renders into, as AVIF or WebP."
   >
     {page}
   </SiteLayout>

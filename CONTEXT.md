@@ -16,10 +16,10 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | **yes**     |
 | `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | **yes**     |
 | `packages/micro-image-react`        | `@micro-image/react`        | React on Vite: `<Image>`, and the Vite plugin.             | **yes**     |
-| `packages/micro-image-svelte`       | `@micro-image/svelte`       | Svelte on Vite and SvelteKit: `<Image>`, and the plugin.   | when named  |
-| `packages/micro-image-vue`          | `@micro-image/vue`          | Vue on Vite, and Nuxt: `<Image>`, and the Vite plugin.     | when named  |
-| `packages/micro-image-solid`        | `@micro-image/solid`        | Solid 2, and SolidStart: `<Image>`, and the Vite plugin.   | when named  |
-| `packages/micro-image-preact`       | `@micro-image/preact`       | Preact on Vite: `<Image>`, and the Vite plugin.            | when named  |
+| `packages/micro-image-svelte`       | `@micro-image/svelte`       | Svelte on Vite and SvelteKit: `<Image>`, and the plugin.   | **yes**     |
+| `packages/micro-image-vue`          | `@micro-image/vue`          | Vue on Vite, and Nuxt: `<Image>`, and the Vite plugin.     | **yes**     |
+| `packages/micro-image-solid`        | `@micro-image/solid`        | Solid 2, and SolidStart: `<Image>`, and the Vite plugin.   | **yes**     |
+| `packages/micro-image-preact`       | `@micro-image/preact`       | Preact on Vite: `<Image>`, and the Vite plugin.            | **yes**     |
 | `packages/micro-image-markup`       | `@micro-image/markup`       | `srcset`, `sizes`, the box, the providers. No framework.   | no, bundled |
 | `packages/micro-image-unplugin`     | `@micro-image/unplugin`     | The build core: reads a file, writes its `?micro` module.  | no, bundled |
 | `packages/micro-image-plugin-react` | `@micro-image/plugin-react` | Finds `<Image>` in JSX and points it at `?micro`.          | no, bundled |
@@ -35,9 +35,9 @@ pins its URL grammar and width ladder to theirs (ADR `0017`).
 needs a changeset; `CHANGELOG.md` files are generated, never hand-edited. The published packages
 share one version (`fixed` in that config), so a changeset for one releases them all.
 
-"When named" means the package is ready and `private` until the maintainer confirms its name (ADR
-`0013`). "Bundled" means its code ships inside the published ones, so a change to it needs a changeset
-for them.
+A new framework package stays `private` until the maintainer confirms its name (ADR `0013`).
+"Bundled" means its code ships inside the published ones, so a change to it needs a changeset for
+them.
 
 The folders in `examples/` are apps outside the workspaces, one for each framework a package is claimed
 to work in. `examples/README.md` lists them.
@@ -239,7 +239,7 @@ From `VISION.md`. Each step is independently useful and does not strictly requir
    `packages/micro-image-markup`, used by Astro's `<Image>` and `@micro-image/next/server`.
 5. **`unplugin` scaffold + `?micro` loader** — framework-agnostic core, no JSX transform yet.
 6. **React JSX transform** — the transparent DX layer, lowered onto step 5.
-7. **The framework packages** — built. Next.js, Astro and React are on npm. Vue, Svelte, Solid and
-   Preact stay private until the maintainer confirms their names.
+7. **The framework packages** — built. Next.js, Astro, React, Vue, Svelte, Solid and Preact
+   are published.
 
 By the end of step 4 the runtime story is complete. Steps 5–7 unlock the zero-config DX.

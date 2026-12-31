@@ -8,8 +8,8 @@ const BuildPlugin: PageWithLayout = () => (
   <>
     <PageHeader title="Build Plugin">
       <p>
-        The Next.js, Astro and Vite packages include a build plugin. It reads each photo at build
-        time and fills in the URL, the width and the height, so you only write{" "}
+        The package for each framework includes a build plugin. It reads each photo at build time
+        and fills in the URL, the width and the height, so you only write{" "}
         <Code>{`<Image src="./towers.jpg" />`}</Code>. <A href="/install#next">Installation</A> has
         the setup.
       </p>
@@ -82,7 +82,7 @@ export const Hero = () => <Image _micro={towers} alt="Sandstone towers" />;`}
         [
           "`devOrigin`",
           "All",
-          "The address where the proxy reaches your dev server. The default is `http://localhost` with the server's port.",
+          "The address where the proxy reaches your dev server. The default is `http://localhost` with the server's port. Nuxt always needs it.",
         ],
       ]}
     />
@@ -91,10 +91,11 @@ export const Hero = () => <Image _micro={towers} alt="Sandstone towers" />;`}
       <A href="/install#local">Installation</A> has the settings for each framework.
     </P>
 
-    <H2 id="vite">React with Vite</H2>
+    <H2 id="vite">Vite</H2>
     <P>
-      <Code>@micro-image/react</Code> includes the plugin for React apps built with Vite.{" "}
-      <A href="/install#react-vite">Installation</A> has the setup.
+      The packages for <A href="/install#react-vite">React</A>, <A href="/install#vue">Vue</A>,{" "}
+      <A href="/install#svelte">Svelte</A>, <A href="/install#solid">Solid</A> and{" "}
+      <A href="/install#preact">Preact</A> each include a Vite plugin, with the same two options.
     </P>
   </>
 );

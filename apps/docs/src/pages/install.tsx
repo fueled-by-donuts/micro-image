@@ -13,6 +13,10 @@ const sections = {
   next: "Next.js",
   astro: "Astro",
   "react-vite": "React with Vite",
+  vue: "Vue and Nuxt",
+  svelte: "Svelte and SvelteKit",
+  solid: "Solid and SolidStart",
+  preact: "Preact",
   react: "Another React App",
   vite: "TanStack Start and React Router",
   check: "Check That It Works",
@@ -25,8 +29,9 @@ const Install: PageWithLayout = () => (
       <p>
         micro-image has two parts: a proxy you run in a container, and a package for your app. There
         are packages for <A href="#next">Next.js</A>, <A href="#astro">Astro</A>,{" "}
-        <A href="#react-vite">React with Vite</A> and <A href="#react">other React apps</A>. Vue,
-        Svelte, Solid and Preact <A href="/roadmap#next">are next</A>.
+        <A href="#react-vite">React with Vite</A>, <A href="#vue">Vue</A>,{" "}
+        <A href="#svelte">Svelte</A>, <A href="#solid">Solid</A>, <A href="#preact">Preact</A> and{" "}
+        <A href="#react">other React apps</A>.
       </p>
     </PageHeader>
 
@@ -160,6 +165,186 @@ export const App = () => (
       its page.
     </P>
 
+    <H2 id="vue">{sections.vue}</H2>
+    <CodeBlock title="Terminal" language="sh">
+      npm install @micro-image/vue
+    </CodeBlock>
+    <P>
+      Add the build plugin to your Vite config, with your site's address as <Code>origin</Code>:
+    </P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/vue/vite";
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), vue()],
+});`}
+    </CodeBlock>
+    <P>
+      In Nuxt, the plugin goes under <Code>vite</Code>. It also needs <Code>devOrigin</Code>, the
+      address of your dev server, because Nuxt doesn't tell Vite what it is:
+    </P>
+    <CodeBlock title="nuxt.config.ts" language="tsx">
+      {`import microImage from "@micro-image/vue/vite";
+
+export default defineNuxtConfig({
+  vite: {
+    plugins: [microImage({ origin: "https://example.com", devOrigin: "http://localhost:3000" })],
+  },
+});`}
+    </CodeBlock>
+    <P>
+      Then wrap your app in <Code>ImageCacheProvider</Code> to set the proxy's address, and add an
+      image. Its path is relative to the file you write it in:
+    </P>
+    <CodeBlock title="App.vue" language="tsx">
+      {`<script setup>
+import Image, { ImageCacheProvider } from "@micro-image/vue";
+</script>
+
+<template>
+  <ImageCacheProvider cache-proxy-url="https://images.example.com/cache">
+    <Image src="./towers.jpg" alt="Sandstone towers in a desert" />
+  </ImageCacheProvider>
+</template>`}
+    </CodeBlock>
+    <P>
+      The build plugin only reads components with <Code>{"<script setup>"}</Code>. This package
+      needs Vue 3.5, and Vite 7 or 8. It is tested with Nuxt 4.7. There are example apps for{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/vue`}>Vue</A> and{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/nuxt`}>Nuxt</A>.
+    </P>
+
+    <H2 id="svelte">{sections.svelte}</H2>
+    <CodeBlock title="Terminal" language="sh">
+      npm install @micro-image/svelte
+    </CodeBlock>
+    <P>
+      Add the build plugin to your Vite config, with your site's address as <Code>origin</Code>:
+    </P>
+    <CodeBlock title="vite.config.js" language="tsx">
+      {`import microImage from "@micro-image/svelte/vite";
+import adapter from "@sveltejs/adapter-auto";
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), sveltekit({ adapter: adapter() })],
+});`}
+    </CodeBlock>
+    <P>
+      Without SvelteKit, replace <Code>sveltekit()</Code> with <Code>svelte()</Code> from{" "}
+      <Code>@sveltejs/vite-plugin-svelte</Code>. Then set the proxy's address in your root layout:
+    </P>
+    <CodeBlock title="src/routes/+layout.svelte" language="tsx">
+      {`<script>
+  import { ImageCacheProvider } from "@micro-image/svelte";
+
+  const { children } = $props();
+</script>
+
+<ImageCacheProvider cacheProxyUrl="https://images.example.com/cache">
+  {@render children()}
+</ImageCacheProvider>`}
+    </CodeBlock>
+    <P>You can now add an image. Its path is relative to the file you write it in:</P>
+    <CodeBlock title="src/routes/+page.svelte" language="tsx">
+      {`<script>
+  import Image from "@micro-image/svelte";
+</script>
+
+<Image src="./towers.jpg" alt="Sandstone towers in a desert" />`}
+    </CodeBlock>
+    <P>
+      This package needs Svelte 5.20, and Vite 7 or 8. There are example apps for{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/svelte`}>SvelteKit</A> and{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/svelte-vite`}>Svelte with Vite</A>.
+    </P>
+
+    <H2 id="solid">{sections.solid}</H2>
+    <CodeBlock title="Terminal" language="sh">
+      npm install @micro-image/solid
+    </CodeBlock>
+    <P>
+      Add the build plugin to your Vite config, with your site's address as <Code>origin</Code>:
+    </P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/solid/vite";
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), solid()],
+});`}
+    </CodeBlock>
+    <P>In SolidStart, the plugin goes before SolidStart's own:</P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/solid/vite";
+import { solidStart } from "@solidjs/start/config";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), solidStart(), nitro()],
+});`}
+    </CodeBlock>
+    <P>
+      Then wrap your app in <Code>ImageCacheProvider</Code> to set the proxy's address, and add an
+      image. Its path is relative to the file you write it in:
+    </P>
+    <CodeBlock title="src/app.tsx" language="tsx">
+      {`import Image, { ImageCacheProvider } from "@micro-image/solid";
+
+export const App = () => (
+  <ImageCacheProvider cacheProxyUrl="https://images.example.com/cache">
+    <Image src="./towers.jpg" alt="Sandstone towers in a desert" />
+  </ImageCacheProvider>
+);`}
+    </CodeBlock>
+    <P>
+      This package needs Vite 8. It works with Solid 2, and with SolidStart 2 on Solid 1.9.15 or
+      later. There are example apps for{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/solid`}>Solid</A> and{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/solid-start`}>SolidStart</A>.
+    </P>
+
+    <H2 id="preact">{sections.preact}</H2>
+    <CodeBlock title="Terminal" language="sh">
+      npm install @micro-image/preact
+    </CodeBlock>
+    <P>
+      Add the build plugin to your Vite config, with your site's address as <Code>origin</Code>:
+    </P>
+    <CodeBlock title="vite.config.ts" language="tsx">
+      {`import microImage from "@micro-image/preact/vite";
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [microImage({ origin: "https://example.com" }), preact()],
+});`}
+    </CodeBlock>
+    <P>
+      Then wrap your app in <Code>ImageCacheProvider</Code> to set the proxy's address, and add an
+      image. Its path is relative to the file you write it in:
+    </P>
+    <CodeBlock title="src/app.tsx" language="tsx">
+      {`import Image, { ImageCacheProvider } from "@micro-image/preact";
+
+export const App = () => (
+  <ImageCacheProvider cacheProxyUrl="https://images.example.com/cache">
+    <Image src="./towers.jpg" alt="Sandstone towers in a desert" />
+  </ImageCacheProvider>
+);`}
+    </CodeBlock>
+    <P>
+      This package needs Preact 11, or 10.19 and later, and Vite 7 or 8. It doesn't need{" "}
+      <Code>preact/compat</Code>.{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/preact`}>The example app</A> also prerenders its
+      page.
+    </P>
+
     <H2 id="react">{sections.react}</H2>
     <CodeBlock title="Terminal" language="sh">
       npm install @micro-image/image
@@ -195,10 +380,6 @@ export const Page = () => (
       <Code>width</Code> and <Code>height</Code> only set the image's proportions, so <Code>3</Code>{" "}
       and <Code>2</Code> give the same result as <Code>1200</Code> and <Code>800</Code>. The image
       is as wide as the element around it.
-    </P>
-    <P>
-      The package for Preact with Vite isn't on npm yet. It has{" "}
-      <A href={`${repositoryUrl}/tree/main/examples/preact`}>an example app</A>.
     </P>
 
     <H2 id="vite">{sections.vite}</H2>
@@ -324,7 +505,10 @@ function Home() {
   ],
 });`}
     </CodeBlock>
-    <P>The Vite package needs the same two settings:</P>
+    <P>
+      The packages for Vite need the same two settings. This is the config for React. For another
+      framework, replace <Code>react()</Code> with that framework's plugin:
+    </P>
     <CodeBlock title="vite.config.ts" language="tsx">
       {`export default defineConfig({
   server: { host: "127.0.0.1", allowedHosts: ["host.docker.internal"] },
@@ -347,7 +531,7 @@ function Home() {
 Install.getLayout = docsLayout({
   title: "Installation",
   description:
-    "Run the micro-image proxy in a container, and add the package for Next.js, Astro, Vite or React to your app.",
+    "Run the micro-image proxy in a container, and add the package for your framework: Next.js, Astro, React, Vue, Svelte, Solid or Preact.",
   sections,
 });
 

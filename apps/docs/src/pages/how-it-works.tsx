@@ -73,17 +73,16 @@ const HowItWorks: PageWithLayout = () => (
       write <Code>sizes</Code> for a narrower image, keep the default <Code>loading</Code>.
     </P>
     <P>
-      This needs a server that sends the page's HTML, as Next.js and Astro do. If your React app
-      builds the page in the browser, the photo waits for JavaScript. In this example, it appears
-      364 ms later.
+      This needs a server that sends the page's HTML, as Next.js and Astro do. If your app builds
+      the page in the browser, the photo waits for JavaScript. In this example, it appears 364 ms
+      later.
     </P>
 
     <H2 id="shift">{sections.shift}</H2>
     <P>
       micro-image reserves a box with the photo's proportions, so the text below doesn't move when
-      the photo arrives. In Next.js and Astro, <A href="/build-plugin">the build plugin</A> reads
-      the proportions from the file. For other photos, you set <Code>width</Code> and{" "}
-      <Code>height</Code>.
+      the photo arrives. <A href="/build-plugin">The build plugin</A> reads the proportions from the
+      file. For other photos, you set <Code>width</Code> and <Code>height</Code>.
     </P>
     <ShiftFigure />
 
