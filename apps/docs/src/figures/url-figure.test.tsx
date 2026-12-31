@@ -62,6 +62,14 @@ describe("a proxy URL put together by hand", () => {
     expect(photo.src).toBe(address("width=1200"));
   });
 
+  it("asks the proxy at once when the reader picks an option", () => {
+    stubFileSizes(3_580_492, 7534);
+    const { photo } = renderFigure();
+
+    pick("format", "webp");
+    expect(photo.src).toBe(address("width=400&format=webp"));
+  });
+
   it("shows the size and the type of the file, until the URL changes", async () => {
     stubFileSizes(3_580_492, 7534);
     const { photo, status } = renderFigure();

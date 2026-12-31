@@ -49,16 +49,23 @@ export default function UrlFigure() {
   const [format, setFormat] = React.useState("");
   const [blur, setBlur] = React.useState("");
 
-  const parameters = [
-    image,
-    { name: "width", value: String(width) },
-    { name: "quality", value: quality },
-    { name: "format", value: format },
-    { name: "blur", value: blur },
-  ].filter(({ value }) => value);
+  const parametersAt = (atWidth: number) =>
+    [
+      image,
+      { name: "width", value: String(atWidth) },
+      { name: "quality", value: quality },
+      { name: "format", value: format },
+      { name: "blur", value: blur },
+    ].filter(({ value }) => value);
+  const urlAt = (atWidth: number) =>
+    `${proxyUrl}?${parametersAt(atWidth)
+      .map(({ name, value }) => `${name}=${value}`)
+      .join("&")}`;
 
-  const url = `${proxyUrl}?${parameters.map(({ name, value }) => `${name}=${value}`).join("&")}`;
-  const settledUrl = useDebounced(url);
+  const parameters = parametersAt(width);
+  const url = urlAt(width);
+  // only the slider passes through values nobody asked for, so the buttons don't wait
+  const settledUrl = urlAt(useDebounced(width));
   const canvas = React.useRef<HTMLDivElement>(null);
   /** The last answer. Its photo is null if it did not load. */
   const [answer, setAnswer] = React.useState<{
