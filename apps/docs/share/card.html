@@ -10,6 +10,12 @@
     font-weight: 400 800;
     font-stretch: 100% 115%;
   }
+  @font-face {
+    font-family: "Martian Mono";
+    src: url("../src/fonts/martian-mono.woff2");
+    font-weight: 300 600;
+    font-stretch: 75% 100%;
+  }
   * {
     box-sizing: border-box;
     margin: 0;
@@ -18,9 +24,9 @@
     width: 1200px;
     height: 630px;
     display: grid;
-    grid-template-columns: 1fr 440px;
-    gap: 56px;
-    padding: 64px;
+    grid-template: 1fr auto / 1fr 400px;
+    gap: 36px 64px;
+    padding: 52px 64px;
     background: #f9f9f8;
     color: #21201c;
     font-family: Archivo;
@@ -46,9 +52,17 @@
     letter-spacing: -0.028em;
     line-height: 1.04;
   }
-  .words p {
-    font-size: 28px;
-    line-height: 1.4;
+  .code {
+    grid-column: 1 / -1;
+    padding: 22px 28px;
+    border: 1px solid #dad9d6;
+    border-radius: 12px;
+    background: #fdfdfc;
+    font: 400 25px / 1.4 "Martian Mono";
+    font-stretch: 75%;
+    white-space: nowrap;
+  }
+  .code span {
     color: #63635e;
   }
   .drawing {
@@ -74,8 +88,8 @@
   }
   img {
     display: block;
-    width: 440px;
-    height: 330px;
+    width: 400px;
+    height: 300px;
   }
   .bytes {
     display: flex;
@@ -101,10 +115,12 @@
     micro-image
   </div>
   <h1>Images Sized to the Box They Fill</h1>
-  <p>For Next.js, Astro, React, Vue, Svelte, Solid and Preact, with a proxy you host</p>
 </div>
 <div class="drawing">
   <div class="length">300px on a 2× screen</div>
   <img src="../public/neom-bA32w6lebJg-unsplash.jpg" alt="" />
-  <div class="bytes"><strong>15 KB</strong> original: 3,580 KB</div>
+  <div class="bytes"><strong>15 KB</strong> as AVIF</div>
+</div>
+<div class="code">
+  &lt;Image src="./desert.jpg" /&gt; <span>&lt;!-- full size! 5272px, 3,580 KB --&gt;</span>
 </div>
