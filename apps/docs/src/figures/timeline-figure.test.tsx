@@ -31,7 +31,7 @@ describe("the page loaded three ways", () => {
     expect(button("Load the Page").disabled).toBe(true);
 
     play(100);
-    expect(clock()).toBe(940);
+    expect(clock()).toBe(1084);
     expect(button("Load the Page").disabled).toBe(false);
   });
 
@@ -55,13 +55,13 @@ describe("the page loaded three ways", () => {
         .filter((line) => !line.classList.contains("opacity-0"))
         .map((line) => line.textContent);
 
-    slide(handle, 585);
-    expect(arrived()).toEqual(["On screen at 576 ms"]);
-    slide(handle, 940);
+    slide(handle, 645);
+    expect(arrived()).toEqual(["On screen at 640 ms"]);
+    slide(handle, 1084);
     expect(arrived()).toEqual([
-      "On screen at 576 ms",
-      "On screen at 592 ms",
-      "On screen at 940 ms",
+      "On screen at 640 ms",
+      "On screen at 656 ms",
+      "On screen at 1,084 ms",
     ]);
   });
 });

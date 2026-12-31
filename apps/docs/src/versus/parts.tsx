@@ -19,47 +19,55 @@ export function EveryNumber({ tools }: { tools: readonly Tool[] }) {
     tools.map(({ recording }) => read(recording));
   const hasScripts = tools.some(({ recording }) => resultOf(recording).jsKb > 0);
   return (
-    <Fold title="See Every Number as a Table">
-      <TableTitle>Until the large photo has arrived: the median, and the range</TableTitle>
-      <Table
-        head={["Browser and screen", ...names]}
-        rows={browserNames.flatMap((browser) =>
-          screenNames.map((screen) => [
-            `${browser}, ${screen.toLowerCase()}`,
+    <>
+      <P>
+        micro-image&apos;s photos here are AVIF at quality 50, its default when they were recorded.
+        The default is now 56, so its files are about a quarter larger than these, and they score
+        about 5 points higher on SSIMULACRA2. The load times will change too, and they haven&apos;t
+        been measured again yet.
+      </P>
+      <Fold title="See Every Number as a Table">
+        <TableTitle>Until the large photo has arrived: the median, and the range</TableTitle>
+        <Table
+          head={["Browser and screen", ...names]}
+          rows={browserNames.flatMap((browser) =>
+            screenNames.map((screen) => [
+              `${browser}, ${screen.toLowerCase()}`,
+              ...cells((recording) => {
+                const { ms, min, max } = resultOf(recording, screen, browser);
+                return `${ms} ms (${min}–${max})`;
+              }),
+            ])
+          )}
+        />
+        <TableTitle>The large photo: its size, its width, and its SSIMULACRA2 score</TableTitle>
+        <Table
+          head={["Screen", ...names]}
+          rows={screenNames.map((screen) => [
+            screen,
             ...cells((recording) => {
-              const { ms, min, max } = resultOf(recording, screen, browser);
-              return `${ms} ms (${min}–${max})`;
+              const { width, score } = qualityOf(recording, screen);
+              return `${resultOf(recording, screen).heroKb} KB, ${width}px, ${score.toFixed(1)}`;
             }),
-          ])
-        )}
-      />
-      <TableTitle>The large photo: its size, its width, and its SSIMULACRA2 score</TableTitle>
-      <Table
-        head={["Screen", ...names]}
-        rows={screenNames.map((screen) => [
-          screen,
-          ...cells((recording) => {
-            const { width, score } = qualityOf(recording, screen);
-            return `${resultOf(recording, screen).heroKb} KB, ${width}px, ${score.toFixed(1)}`;
-          }),
-        ])}
-      />
-      <TableTitle>
-        {hasScripts ? "All four photos, and all JavaScript after gzip" : "All four photos"}
-      </TableTitle>
-      <Table
-        head={["Download", ...names]}
-        rows={[
-          ...screenNames.map((screen) => [
-            `Photos, ${screen.toLowerCase()}`,
-            ...cells((recording) => `${resultOf(recording, screen).photosKb} KB`),
-          ]),
-          ...(hasScripts
-            ? [["JavaScript", ...cells((recording) => `${resultOf(recording).jsKb} KB`)]]
-            : []),
-        ]}
-      />
-    </Fold>
+          ])}
+        />
+        <TableTitle>
+          {hasScripts ? "All four photos, and all JavaScript after gzip" : "All four photos"}
+        </TableTitle>
+        <Table
+          head={["Download", ...names]}
+          rows={[
+            ...screenNames.map((screen) => [
+              `Photos, ${screen.toLowerCase()}`,
+              ...cells((recording) => `${resultOf(recording, screen).photosKb} KB`),
+            ]),
+            ...(hasScripts
+              ? [["JavaScript", ...cells((recording) => `${resultOf(recording).jsKb} KB`)]]
+              : []),
+          ]}
+        />
+      </Fold>
+    </>
   );
 }
 

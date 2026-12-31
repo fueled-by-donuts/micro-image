@@ -38,7 +38,7 @@ import { imgproxy } from "@micro-image/image/providers";
     <CodeBlock title="imgproxy's environment" language="sh">
       {`IMGPROXY_AUTO_AVIF=true
 IMGPROXY_AUTO_WEBP=true
-IMGPROXY_FORMAT_QUALITY=avif=50`}
+IMGPROXY_FORMAT_QUALITY=avif=56`}
     </CodeBlock>
     <P>
       micro-image doesn't sign its URLs, because the signing key would be public. Leave{" "}

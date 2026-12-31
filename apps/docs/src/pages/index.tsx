@@ -170,7 +170,7 @@ const Home: PageWithLayout = () => (
         <div>
           <Lead>
             This is a 768px photo in an article, on a laptop with a 2× screen. Every tool is told
-            how wide the photo is. micro-image downloads 84 KB and next/image downloads 175 KB, so
+            how wide the photo is. micro-image downloads 107 KB and next/image downloads 175 KB, so
             the photo is there sooner.
           </Lead>
           <p className="mt-3 text-[0.9375rem]">

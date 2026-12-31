@@ -18,15 +18,15 @@ describe("load time, photo size and JavaScript", () => {
   it("shows all three for the screen and layout the reader picks", () => {
     render(<ThreeNumbersFigure />);
     expect(lists()).toEqual([
-      ["280 ms", "353 ms", "332 ms", "352 ms", "353 ms"],
-      ["84 KB", "175 KB", "150 KB", "175 KB", "175 KB"],
+      ["306 ms", "363 ms", "339 ms", "363 ms", "361 ms"],
+      ["107 KB", "175 KB", "150 KB", "175 KB", "175 KB"],
       ["2.2 KB", "6.5 KB", "6.5 KB", "0 KB", "9.1 KB"],
     ]);
 
     pick("Screen", "Phone");
     pick("Layout", "Grid cell");
-    expect(lists()[0]).toEqual(["131 ms", "172 ms", "161 ms", "172 ms", "275 ms"]);
-    expect(lists()[1][0]).toBe("11 KB");
+    expect(lists()[0]).toEqual(["142 ms", "168 ms", "160 ms", "177 ms", "281 ms"]);
+    expect(lists()[1][0]).toBe("14 KB");
   });
 
   it("draws the largest number across the whole line", () => {
@@ -36,6 +36,6 @@ describe("load time, photo size and JavaScript", () => {
       parseFloat(bar.style.width)
     );
     expect(Math.max(...widths)).toBe(100);
-    expect(widths[0]).toBeCloseTo((280 / 353) * 100, 1);
+    expect(widths[0]).toBeCloseTo((306 / 363) * 100, 1);
   });
 });

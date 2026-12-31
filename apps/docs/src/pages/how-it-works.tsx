@@ -74,7 +74,7 @@ const HowItWorks: PageWithLayout = () => (
     </P>
     <P>
       This needs a server that sends the page's HTML, as Next.js and Astro do. If your app builds
-      the page in the browser, the photo waits for JavaScript. In this example, it appears 364 ms
+      the page in the browser, the photo waits for JavaScript. In this example, it appears 444 ms
       later.
     </P>
 

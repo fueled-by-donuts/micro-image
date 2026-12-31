@@ -32,7 +32,7 @@ export default function SplitFigure() {
   return (
     <Figure
       title="Drag the line to compare the JPEG and the AVIF"
-      caption="Both files come from the live proxy at its default quality, 75 for JPEG and 50 for AVIF. The sizes shown are for 800px files, and a high-density screen loads wider ones."
+      caption="Both files come from the live proxy at its default quality, 75 for JPEG and 56 for AVIF. The sizes shown are for 800px files, and a high-density screen loads wider ones."
     >
       <div ref={canvas} className="relative">
         {variant("avif")}

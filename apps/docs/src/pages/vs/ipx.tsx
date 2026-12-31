@@ -109,7 +109,9 @@ import { ipx } from "@micro-image/image/providers";
     </List>
 
     <Method id="method" title={sections.method}>
-      <li>micro-image: the proxy&apos;s container with its defaults, AVIF at quality 50.</li>
+      <li>
+        micro-image: the proxy&apos;s container with its defaults at the time, AVIF at quality 50.
+      </li>
       <li>
         ipx: 4.1.0, run with <Code>ipx serve</Code> and its defaults. The URLs ask for{" "}
         <Code>f_auto</Code>, which sends AVIF to a browser that supports it.

@@ -27,10 +27,10 @@ describe("the photo on the home page", () => {
     expect(readout("The box")).toEqual(["460 px", "in a 1440 px window"]);
     expect(readout("Your screen")).toEqual(["2×", "so the box shows 920 pixels across"]);
     expect(readout(downloads)).toEqual([
-      "35.1 KB",
-      "the 1000px file, 100× smaller than the original",
+      "44.3 KB",
+      "the 1000px file, 79× smaller than the original",
     ]);
-    expect(readout(fullWidth)).toEqual(["117 KB", "the 1900px file, 81.9 KB this box can't show"]);
+    expect(readout(fullWidth)).toEqual(["151 KB", "the 1900px file, 107 KB this box can't show"]);
   });
 
   it("says when the two files are the same", () => {
@@ -50,7 +50,7 @@ describe("the photo on the home page", () => {
     expect(screen.getByText(/^Your browser/).textContent).toBe(
       "Your browser already has the 1700px file, so it shows that one instead."
     );
-    expect(screen.getByText(/, on screen$/).textContent).toBe("1700w, 94.2 KB, on screen");
+    expect(screen.getByText(/, on screen$/).textContent).toBe("1700w, 120 KB, on screen");
   });
 
   it("follows the photo as a wider file loads and arrives", () => {
@@ -71,9 +71,9 @@ describe("the photo on the home page", () => {
     const marked = () => screen.getAllByText(/, for this box$/).map((bar) => bar.textContent);
 
     slide(boxWidth, 850);
-    expect(marked()).toEqual(["1700w, 94.2 KB, for this box"]);
+    expect(marked()).toEqual(["1700w, 120 KB, for this box"]);
     slide(boxWidth, 250);
-    expect(marked()).toEqual(["500w, 10.6 KB, for this box"]);
+    expect(marked()).toEqual(["500w, 13.1 KB, for this box"]);
   });
 
   it("counts in WebP for a browser that can't decode AVIF", () => {

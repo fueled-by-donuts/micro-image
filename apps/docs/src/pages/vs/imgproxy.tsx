@@ -119,7 +119,9 @@ import { imgproxy } from "@micro-image/image/providers";
     </List>
 
     <Method id="method" title={sections.method}>
-      <li>micro-image: the proxy&apos;s container with its defaults, AVIF at quality 50.</li>
+      <li>
+        micro-image: the proxy&apos;s container with its defaults at the time, AVIF at quality 50.
+      </li>
       <li>
         imgproxy: 4.0.28 with its defaults, plus <Code>IMGPROXY_AUTO_AVIF</Code> and{" "}
         <Code>IMGPROXY_AUTO_WEBP</Code>. Its default AVIF quality is 63.

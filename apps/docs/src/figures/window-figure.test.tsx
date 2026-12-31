@@ -27,9 +27,9 @@ describe("the window on How It Works", () => {
     render(<WindowFigure />);
 
     pick("Screen density", "1×");
-    expect(readout("Sized to the box")).toEqual(["4.6 KB", "the 300px file"]);
+    expect(readout("Sized to the box")).toEqual(["5.7 KB", "the 300px file"]);
     pick("Screen density", "3×");
-    expect(readout("Sized to the box")).toEqual(["23.5 KB", "the 800px file"]);
+    expect(readout("Sized to the box")).toEqual(["29.8 KB", "the 800px file"]);
   });
 
   it("marks the part of a hand-written sizes that applies", () => {

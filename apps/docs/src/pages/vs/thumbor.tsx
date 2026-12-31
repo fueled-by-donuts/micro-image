@@ -55,7 +55,7 @@ const Thumbor: PageWithLayout = () => (
 
     <H2 id="size">{sections.size}</H2>
     <P>
-      micro-image sends AVIF or WebP to every browser that supports it, at quality 50 and 75.
+      micro-image sends AVIF or WebP to every browser that supports it, at quality 56 and 75.
       thumbor keeps the original&apos;s format until you turn on <Code>AUTO_WEBP</Code> or{" "}
       <Code>AUTO_AVIF</Code>. With both on, it sent WebP. Its quality is 80 for every format, and
       with <Code>AUTO_AVIF</Code> alone its AVIF files were larger than its WebP ones.
@@ -104,7 +104,9 @@ const Thumbor: PageWithLayout = () => (
     </List>
 
     <Method id="method" title={sections.method}>
-      <li>micro-image: the proxy&apos;s container with its defaults, AVIF at quality 50.</li>
+      <li>
+        micro-image: the proxy&apos;s container with its defaults at the time, AVIF at quality 50.
+      </li>
       <li>
         thumbor: 7.8.0 on Python 3.13 with its defaults, plus <Code>AUTO_AVIF</Code>,{" "}
         <Code>AUTO_WEBP</Code> and the package <Code>pillow-avif-plugin</Code> 1.6.0.
