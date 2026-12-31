@@ -178,6 +178,8 @@ transform is a pure optimization.
 - **Not importing non-local URLs at build.** That would make CI depend on the external network.
 - **Not shipping every framework at once.** React, Astro and Next.js run on the shared core today.
   Vue and Svelte come next, then Solid and Preact, one at a time.
+- **Not making Flutter an adapter.** It is a separate client, admitted on a benchmark. Dart cannot
+  share the core, so shared test vectors keep its URLs and widths identical (ADR `0017`).
 
 ## Success criteria
 
@@ -207,6 +209,8 @@ transform is a pure optimization.
 - The proxy negotiates AVIF/WebP on `Accept`, coalesces concurrent requests, and stays
   memory-bounded under load.
 - All framework packages share one core; adding a framework is hundreds of lines, not thousands.
+  Flutter is the exception: it reimplements the URL grammar and width ladder, pinned to the core
+  by shared test vectors.
 
 ## Open decisions
 
