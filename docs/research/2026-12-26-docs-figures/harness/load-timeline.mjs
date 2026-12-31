@@ -1,5 +1,5 @@
-// Measures when an above-the-fold <Image> starts and finishes loading, for the
-// three ways to write it. One page, one photo, server-rendered and hydrated with
+// Measures when an above-the-fold <Image> starts and finishes loading: eager, lazy,
+// and eager on a page that React builds in the browser. One page, one photo, with
 // the real component, in Chromium at Lighthouse's phone settings.
 //
 //   npm run build
@@ -36,10 +36,11 @@ const network = {
   uploadThroughput: 96000,
 };
 
+/** The server renders the first two. The last one's HTML is an empty element. */
 const modes = {
   "eager-sizes": `loading="eager" sizes="100vw"`,
   lazy: ``,
-  eager: `loading="eager"`,
+  "in-browser": `loading="eager" sizes="100vw"`,
 };
 
 /** The page, once for the server and once for the browser. */
@@ -90,12 +91,14 @@ for (const [mode, props] of Object.entries(modes)) {
      export const html = renderToString(<App />);`,
     { platform: "node" }
   );
+  const inBrowser = mode === "in-browser";
   const client = await bundle(
     directory,
     `${mode}-client`,
     `${app(props)}
-     import { hydrateRoot } from "react-dom/client";
-     hydrateRoot(document.getElementById("root"), <App />);`,
+     import { createRoot, hydrateRoot } from "react-dom/client";
+     const root = document.getElementById("root");
+     ${inBrowser ? "createRoot(root).render(<App />)" : "hydrateRoot(root, <App />)"};`,
     { platform: "browser" }
   );
   const { html } = await import(pathToFileURL(join(directory, server.fileName)).href);
@@ -104,7 +107,7 @@ for (const [mode, props] of Object.entries(modes)) {
     html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Timeline</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{margin:0;font:18px/1.5 sans-serif}h1,p{margin:16px}</style>
-<script type="module" src="/${mode}.js"></script></head><body><div id="root">${html}</div></body></html>`,
+<script type="module" src="/${mode}.js"></script></head><body><div id="root">${inBrowser ? "" : html}</div></body></html>`,
   };
 }
 

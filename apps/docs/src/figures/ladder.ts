@@ -37,11 +37,8 @@ export function pickWidth(pixels: number, widths: readonly number[] = ladder): n
   return widths.find((width) => width >= pixels) ?? widths.at(-1)!;
 }
 
-/**
- * The `sizes` an eager `<Image>` writes once it has measured its box: rounded up
- * to the next 100 CSS px, so a small resize does not change it.
- */
-export function measuredSize(boxWidth: number): number {
+/** To the next 100 CSS px, so a small resize does not change a written `sizes`. */
+export function roundUp(boxWidth: number): number {
   return Math.ceil(boxWidth / 100) * 100;
 }
 

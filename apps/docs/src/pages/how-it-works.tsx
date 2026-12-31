@@ -68,9 +68,14 @@ const HowItWorks: PageWithLayout = () => (
     <TimelineFigure />
     <P>
       For the photo at the top of the page, set <Code>loading="eager"</Code> and <Code>sizes</Code>,
-      so the browser requests it while it reads the HTML. If you can't write <Code>sizes</Code>,
-      keep the default <Code>loading</Code>. In React, an eager image without <Code>sizes</Code>{" "}
-      waits for JavaScript, and in this example it appears half a second later.
+      so the browser requests it while it reads the HTML. Without <Code>sizes</Code>, an eager image
+      loads just as early, but the browser downloads a file as wide as the window. If you can't
+      write <Code>sizes</Code> for a narrower image, keep the default <Code>loading</Code>.
+    </P>
+    <P>
+      This needs a server that sends the page's HTML, as Next.js and Astro do. If your React app
+      builds the page in the browser, the photo waits for JavaScript. In this example, it appears
+      364 ms later.
     </P>
 
     <H2 id="shift">{sections.shift}</H2>

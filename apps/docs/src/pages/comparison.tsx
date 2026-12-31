@@ -17,10 +17,12 @@ const sections = {
   time: "Time: micro-image Loads First in Every Test",
   bytes: "Bytes: micro-image Downloads the Least in Every Layout",
   javascript: "JavaScript: micro-image Adds 2.2 KB gzip",
-  cpu: "Proxy CPU: micro-image Makes a Whole srcset with Less than Half of imgproxy's",
+  cpu: "Proxy CPU: micro-image Makes a Whole srcset with 31–42% of imgproxy's",
   method: "How This Was Measured",
   missing: "Not Measured",
 } satisfies Sections;
+
+const ms = (...values: number[]) => values.map((value) => `${value.toLocaleString("en-US")} ms`);
 
 /** One of the browser benchmark's tables, with micro-image's own row in bold. */
 function ScreenTable({ screen, measure }: { screen: Screen; measure: "kb" | "ms" }) {
@@ -51,7 +53,7 @@ const Comparison: PageWithLayout = () => (
       <p>
         micro-image is faster because its files are smaller. It adds 2.2 KB of JavaScript to the
         page, and next/image adds 6.5 KB. micro-image also compresses harder, so it scores lower
-        than next/image&apos;s AVIF in 40 of 46 quality tests. Its proxy uses 1.5× the memory of
+        than next/image&apos;s AVIF in 40 of 46 quality tests. Its proxy uses 1.7× the memory of
         imgproxy.
       </p>
     </PageHeader>
@@ -238,7 +240,7 @@ const Comparison: PageWithLayout = () => (
     <Table
       head={["Package", "Minified", "gzip", "brotli"]}
       rows={[
-        ["@micro-image/image 0.0.6", "4.5 KB", "2.2 KB", "1.9 KB"],
+        ["@micro-image/image 0.0.7", "4.7 KB", "2.2 KB", "2.0 KB"],
         ["next/image (Next.js 16.2.12)", "17.9 KB", "6.5 KB", "5.8 KB"],
         ["@unpic/react 1.0.2", "24.0 KB", "7.8 KB", "7.1 KB"],
       ]}
@@ -253,7 +255,7 @@ const Comparison: PageWithLayout = () => (
     <P>
       To make a whole <Code>srcset</Code>, micro-image's proxy decodes a photo about three times,
       and imgproxy 4.0.26 decodes it again for every width. For 19 widths of the 5272px photo, from
-      100px to 1900px, micro-image uses 42% of imgproxy's CPU for AVIF, 47% for WebP and 49% for
+      100px to 1900px, micro-image uses 39% of imgproxy's CPU for AVIF, 42% for WebP and 31% for
       JPEG.
     </P>
     <TableTitle>All 19 widths of one 5272px photo, CPU per image (lower is better)</TableTitle>
@@ -266,45 +268,114 @@ const Comparison: PageWithLayout = () => (
         "imgproxy, all 19",
       ]}
       rows={[
-        ["AVIF", "162 ms", "382 ms", "842 KB", "836 KB"],
-        ["WebP", "101 ms", "214 ms", "1,244 KB", "1,227 KB"],
-        ["JPEG", "77 ms", "155 ms", "1,512 KB", "1,920 KB"],
+        ["AVIF", "150 ms", "384 ms", "842 KB", "836 KB"],
+        ["WebP", "89 ms", "211 ms", "1,244 KB", "1,227 KB"],
+        ["JPEG", "48 ms", "154 ms", "1,512 KB", "1,920 KB"],
       ]}
     />
     <P>
       When every request is for a new photo, micro-image has no decoded photo to reuse. micro-image
-      then uses 28% less CPU than imgproxy for AVIF and 6% less for PNG, and more for JPEG and WebP.
-      The difference is largest for JPEG thumbnails, where micro-image uses 2.1× imgproxy's CPU.
+      still uses less CPU than imgproxy in four of the six rows below: 28% less for the AVIF, 24%
+      less for the PNG, and 16% and 20% less for the two made from the 5272px photo. micro-image
+      uses more for thumbnails of a 1600px JPEG: 1.8× for JPEG and 1.13× for WebP.
     </P>
     <TableTitle>A new source for every request, CPU per image (lower is better)</TableTitle>
     <Table
       head={["Transform", "micro-image CPU", "imgproxy CPU", "micro-image size", "imgproxy size"]}
       rows={[
-        ["1600px JPEG → 400w JPEG", "10.5 ms", "5.0 ms", "9,032 B", "9,666 B"],
-        ["1600px JPEG → 400w WebP", "13.9 ms", "12.0 ms", "5,774 B", "5,956 B"],
-        ["1600px JPEG → 400w AVIF", "19.4 ms", "26.8 ms", "4,145 B", "4,358 B"],
-        ["800px PNG → 400w PNG", "18.4 ms", "19.5 ms", "178,440 B", "178,632 B"],
-        ["5272px photo → 1200w JPEG", "202 ms", "158 ms", "92,711 B", "114,687 B"],
-        ["5272px photo → 1200w WebP", "230 ms", "220 ms", "76,760 B", "72,910 B"],
+        ["1600px JPEG → 400w JPEG", "8.8 ms", "5.0 ms", "9,032 B", "9,666 B"],
+        ["1600px JPEG → 400w WebP", "13.5 ms", "11.9 ms", "5,774 B", "5,956 B"],
+        ["1600px JPEG → 400w AVIF", "18.9 ms", "26.4 ms", "4,145 B", "4,358 B"],
+        ["800px PNG → 400w PNG", "15.0 ms", "19.7 ms", "178,440 B", "178,632 B"],
+        ["5272px photo → 1200w JPEG", "131 ms", "156 ms", "92,711 B", "114,687 B"],
+        ["5272px photo → 1200w WebP", "176 ms", "220 ms", "76,760 B", "72,910 B"],
       ]}
     />
     <P>
-      Both servers ran on the same three cores, with 3 requests at a time. The first table is the
-      median of 5 rounds, and the second is the median of 3. imgproxy used micro-image's quality for
-      each format and the same AVIF effort. micro-image ran as its container ships, with one libvips
-      thread per image.
+      Across 12 kinds of source image, micro-image's proxy uses less CPU than next/image in all 34
+      conversions measured, and the least of the four servers in 29. imgproxy uses less in the other
+      five: an ordinary or P3 photo from JPEG to JPEG or WebP, and a GIF screenshot that stays a
+      GIF. ipx also uses less for the ordinary photo from JPEG to JPEG. @unpic/react only writes
+      URLs, so its CPU is that of the server behind it.
+    </P>
+    <Fold title="See All 34 Conversions as Tables">
+      <P>Every source is 1600px wide, except the camera photo. Every result is 800px wide.</P>
+      <TableTitle>To AVIF, CPU per image (lower is better)</TableTitle>
+      <Table
+        head={["Source", "micro-image", "next/image", "ipx", "imgproxy"]}
+        rows={[
+          ["Camera photo, 5272px JPEG", ...ms(168, 417, 1328, 286)],
+          ["Photo, JPEG", ...ms(83, 251, 1183, 146)],
+          ["iPhone colors (P3), JPEG", ...ms(89, 272, 1222, 150)],
+          ["Print colors (CMYK), JPEG", ...ms(120, 521, 1331, 246)],
+          ["Photo, PNG", ...ms(106, 280, 1210, 166)],
+          ["Screenshot, PNG", ...ms(89, 234, 787, 157)],
+          ["Transparent photo, PNG", ...ms(129, 324, 1330, 200)],
+          ["16-bit photo, PNG", ...ms(117, 311, 1334, 177)],
+          ["Photo, WebP", ...ms(102, 283, 1259, 168)],
+          ["Transparent photo, WebP", ...ms(117, 293, 1258, 183)],
+          ["Photo, still GIF", ...ms(99, 263, 1202, 160)],
+          ["Screenshot, still GIF", ...ms(89, 239, 789, 163)],
+        ]}
+      />
+      <TableTitle>To WebP, CPU per image (lower is better)</TableTitle>
+      <Table
+        head={["Source", "micro-image", "next/image", "ipx", "imgproxy"]}
+        rows={[
+          ["Camera photo, 5272px JPEG", ...ms(129, 216, 207, 178)],
+          ["Photo, JPEG", ...ms(40, 44, 42, 37)],
+          ["iPhone colors (P3), JPEG", ...ms(45, 61, 61, 41)],
+          ["Print colors (CMYK), JPEG", ...ms(68, 162, 154, 78)],
+          ["Photo, PNG", ...ms(51, 66, 62, 56)],
+          ["Screenshot, PNG", ...ms(28, 32, 30, 30)],
+          ["Transparent photo, PNG", ...ms(107, 133, 124, 121)],
+          ["16-bit photo, PNG", ...ms(62, 102, 90, 70)],
+          ["Photo, WebP", ...ms(44, 53, 51, 52)],
+          ["Transparent photo, WebP", ...ms(89, 99, 97, 99)],
+          ["Photo, still GIF", ...ms(45, 53, 51, 49)],
+          ["Screenshot, still GIF", ...ms(30, 33, 33, 32)],
+        ]}
+      />
+      <TableTitle>In the source&apos;s own format, CPU per image (lower is better)</TableTitle>
+      <Table
+        head={["Source", "micro-image", "next/image", "ipx", "imgproxy"]}
+        rows={[
+          ["Camera photo, 5272px JPEG", ...ms(106, 212, 183, 148)],
+          ["Photo, JPEG", ...ms(19, 40, 18, 8)],
+          ["iPhone colors (P3), JPEG", ...ms(25, 57, 36, 12)],
+          ["Print colors (CMYK), JPEG", ...ms(48, 159, 130, 50)],
+          ["Photo, PNG", ...ms(55, 459, 472, 73)],
+          ["Screenshot, PNG", ...ms(14, 45, 33, 17)],
+          ["Transparent photo, PNG", ...ms(62, 938, 1055, 88)],
+          ["16-bit photo, PNG", ...ms(68, 515, 545, 86)],
+          ["Photo, still GIF", ...ms(50, 105, 108, 59)],
+          ["Screenshot, still GIF", ...ms(28, 53, 45, 26)],
+        ]}
+      />
+    </Fold>
+    <P>
+      The files differ in size too. next/image encodes AVIF at quality 55 with full-resolution
+      color, and its files are 16–47% larger than micro-image's. next/image and ipx reduce a PNG to
+      256 colors, which takes more CPU and makes files 3.3–5.5× smaller. micro-image and imgproxy
+      keep every color.
+    </P>
+    <P>
+      All servers ran on the same three cores, with 3 requests at a time, and each number is the
+      median of 5 rounds. imgproxy used micro-image's quality for each format and the same AVIF
+      effort. micro-image ran as its container ships, with one libvips thread per image.
     </P>
     <P>
       micro-image encodes JPEG with mozjpeg, which makes smaller files and uses more CPU. Compared
-      with imgproxy, the thumbnail is 7% smaller for 2.1× the CPU, and the large photo is 19%
-      smaller for 1.3× the CPU.
+      with imgproxy, the thumbnail is 7% smaller for 1.8× the CPU. The large photo is 19% smaller,
+      and micro-image still uses less CPU there, because its proxy reads the large original with
+      less CPU.
     </P>
     <P>
-      micro-image uses less CPU for AVIF because its container has its own build of libvips, with a
-      newer AVIF encoder (libaom) than sharp's. With sharp's build, the Node proxy took 42.3 ms for
-      the same AVIF thumbnail.
+      micro-image's container has its own build of libvips, with a newer AVIF encoder (libaom) than
+      sharp's and faster versions of seven image libraries. Only the amd64 container has this build.
+      The arm64 one uses sharp's.
     </P>
-    <P>At its peak, micro-image's proxy used about 590 MB of memory, and imgproxy used 390 MB.</P>
+    <P>At its peak, micro-image's proxy used about 710 MB of memory, and imgproxy used 410 MB.</P>
     <P>
       micro-image's proxy caches its results, so it answers a repeated request without making the
       file again. It also makes a file only once when the same photo comes from different URLs. The
@@ -314,11 +385,15 @@ const Comparison: PageWithLayout = () => (
     <H2 id="method">{sections.method}</H2>
     <List>
       <li>
-        Machine: one Intel i9-13900KS, running Docker on WSL2 (Linux 6.18) and Node 24. The browser
-        numbers are from 2026-12-28, with the published container of micro-image's proxy. The proxy
-        and quality numbers are from 2026-12-24, at commit <Code>e09a91a</Code> on main, with the
-        container built from <Code>apps/cache-rust/Dockerfile</Code>. The component is the same in
-        version 0.0.6.
+        Machine: one Intel i9-13900KS, running Docker on WSL2 (Linux 6.18) and Node 24.
+        micro-image's proxy is its container, built from <Code>apps/cache-rust/Dockerfile</Code>.
+        The load times are for version 0.0.6 of the component, and the JavaScript sizes for 0.0.7.
+      </li>
+      <li>
+        Dates: the load times and photo sizes are from 2026-12-28. The proxy numbers are from
+        2026-12-27, at commit <Code>6d40af1</Code>, and the quality numbers are from 2026-12-24, at
+        commit <Code>e09a91a</Code>. The containers of those two dates made identical files in all
+        95 conversions compared, so the quality scores still hold.
       </li>
       <li>
         Browser numbers: Chromium 141 (Playwright 1.56.1), in a container limited to 16 hardware
@@ -329,9 +404,10 @@ const Comparison: PageWithLayout = () => (
       </li>
       <li>
         Proxy numbers: each server ran on three physical cores with their second hardware threads
-        idle. The source photos and the load generator, written in Go, ran on a fourth core. Every
-        source photo gets a unique comment, so no server can answer from its cache. In the{" "}
-        <Code>srcset</Code> table, each round of 19 widths uses one new source.
+        idle. The source photos and the load generator ran on a fourth core. Every source photo gets
+        unique bytes, so no server can answer from its cache. In the <Code>srcset</Code> table, each
+        round of 19 widths uses one new source. The other servers are imgproxy 4.0.26, next/image
+        from Next.js 16.2.12 and ipx 4.1.0.
       </li>
       <li>
         Quality numbers: 10 images at widths from 256px to 1920px, made by micro-image's container
@@ -344,7 +420,8 @@ const Comparison: PageWithLayout = () => (
         <Code>npm run benchmark -w @micro-image/docs</Code>. This starts the Node proxy. Set{" "}
         <Code>BENCH_PROXY_RUNNING=1</Code> to measure a container instead. For the imgproxy row,
         start an imgproxy, set <Code>BENCH_IMGPROXY_URL</Code> to its address and add{" "}
-        <Code>shipped-imgproxy+sizes</Code> to <Code>BENCH_STRATEGIES</Code>. The proxy and quality
+        <Code>shipped-imgproxy+sizes</Code> to <Code>BENCH_STRATEGIES</Code>. The proxy scripts are
+        in <Code>docs/research/2026-12-27-comparison-faster-libraries</Code>, and the quality
         scripts are in <Code>docs/research/2026-12-24-comparison-rust-proxy</Code>.
       </li>
     </List>
@@ -355,10 +432,6 @@ const Comparison: PageWithLayout = () => (
       <li>
         A proxy on its own domain. The browser then opens a second connection before the first photo
         arrives, and these numbers don't include it.
-      </li>
-      <li>
-        An eager image without <Code>sizes</Code>. <A href="/usage#first">Usage</A> says what
-        happens then.
       </li>
       <li>The build plugin and its placeholder.</li>
       <li>

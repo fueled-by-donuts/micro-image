@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import measured from "./data/photo-bytes.json";
-import { decodeScale, formatBytes, ladder, measuredSize, pickWidth, variantBytes } from "./ladder";
+import { decodeScale, formatBytes, ladder, roundUp, pickWidth, variantBytes } from "./ladder";
 
 describe("the measured bytes", () => {
   it("has every width of the component's ladder in every format", () => {
@@ -31,13 +31,13 @@ describe("pickWidth", () => {
   });
 });
 
-describe("measuredSize", () => {
+describe("roundUp", () => {
   it.each([
     [300, 300],
     [300.5, 400],
     [412, 500],
   ])("writes %dpx as %dpx", (box, size) => {
-    expect(measuredSize(box)).toBe(size);
+    expect(roundUp(box)).toBe(size);
   });
 });
 

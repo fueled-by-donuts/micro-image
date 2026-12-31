@@ -32,8 +32,8 @@ const Motivation: PageWithLayout = () => (
     </P>
     <P>
       micro-image gets the width from the page. For lazy images, it sets <Code>sizes="auto"</Code>,
-      and the browser uses the image's real width. For eager images without <Code>sizes</Code>, the
-      React component measures the box.
+      and the browser uses the image's real width. An eager image starts loading before the browser
+      knows its width, so you write <Code>sizes</Code> for that one.
     </P>
 
     <H2 id="server">{sections.server}</H2>

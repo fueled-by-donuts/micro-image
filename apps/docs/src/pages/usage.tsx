@@ -72,9 +72,8 @@ const Usage: PageWithLayout = () => (
       <A href="/how-it-works#html">How It Works</A> compares the load times.
     </P>
     <P>
-      Without <Code>sizes</Code>, an eager image loads later in React, because micro-image has to
-      measure it in JavaScript first. In Astro, micro-image has no JavaScript to measure it with, so
-      the browser downloads a file as wide as the window.
+      Without <Code>sizes</Code>, an eager image loads just as early, but the browser downloads a
+      file as wide as the window. That is too large for an image that is narrower than the window.
     </P>
 
     <H2 id="crop">{sections.crop}</H2>

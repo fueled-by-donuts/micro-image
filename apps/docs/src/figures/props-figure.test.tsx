@@ -44,6 +44,7 @@ describe("the component with its props on switches", () => {
       "  width={21}",
       "  height={9}",
       `  loading="eager"`,
+      `  sizes="700px"`,
       `  generatorOptions={{ quality: 30, format: "webp", blur: 10 }}`,
       "/>",
     ]);
