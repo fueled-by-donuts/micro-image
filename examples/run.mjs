@@ -5,9 +5,18 @@
 //   node examples/run.mjs next --webpack
 //   node examples/run.mjs astro
 //   node examples/run.mjs react
+//   node examples/run.mjs tanstack-start
+//   node examples/run.mjs react-router
+//   node examples/run.mjs svelte          SvelteKit
+//   node examples/run.mjs svelte-vite     Svelte on Vite alone
+//   node examples/run.mjs vue
+//   node examples/run.mjs nuxt
+//   node examples/run.mjs solid           Solid 2
+//   node examples/run.mjs solid-start     Solid 1
+//   node examples/run.mjs preact
 //   node examples/run.mjs next --provider ipx
 //
-// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react
+// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react --filter=@micro-image/svelte --filter=@micro-image/vue --filter=@micro-image/solid --filter=@micro-image/preact
 //
 // `--with next@16.2.0` replaces a version the example pins. `--dir <path>` keeps the app there.
 // `--provider ipx` or `--provider imgproxy` passes that provider, imported from `/providers`.
@@ -89,6 +98,88 @@ const examples = {
     scripts: ["dist", "dist-server"],
     providerIn: "src/app.tsx",
   },
+  "tanstack-start": {
+    packages: ["image", "react"],
+    check: true,
+    html: "dist/client/index.html",
+    file: (path) => `dist/client${path}`,
+    images: 3,
+    scripts: ["dist/client/assets"],
+    providerIn: "src/routes/__root.tsx",
+  },
+  "react-router": {
+    packages: ["image", "react"],
+    check: true,
+    html: "build/client/index.html",
+    file: (path) => `build/client${path}`,
+    images: 3,
+    scripts: ["build/client/assets"],
+    providerIn: "app/root.tsx",
+  },
+  svelte: {
+    packages: ["svelte"],
+    // SvelteKit 2 puts the tsconfig that this app extends somewhere else.
+    check: !values.with.some((version) => version.startsWith("@sveltejs/kit@2")),
+    html: "build/index.html",
+    file: (path) => `build${path}`,
+    images: 3,
+    scripts: ["build/_app"],
+    providerIn: "src/routes/+layout.svelte",
+  },
+  "svelte-vite": {
+    packages: ["svelte"],
+    check: true,
+    html: "dist/index.html",
+    file: (path) => `dist${path}`,
+    images: 3,
+    scripts: ["dist/assets"],
+    providerIn: "src/app.svelte",
+  },
+  vue: {
+    packages: ["vue"],
+    check: true,
+    html: "dist/index.html",
+    file: (path) => `dist${path}`,
+    images: 3,
+    scripts: ["dist/assets"],
+    providerIn: "src/app.vue",
+  },
+  nuxt: {
+    packages: ["vue"],
+    check: true,
+    html: ".output/public/index.html",
+    file: (path) => `.output/public${path}`,
+    images: 3,
+    scripts: [".output/public/_nuxt"],
+    providerIn: "app/app.vue",
+  },
+  solid: {
+    packages: ["solid"],
+    check: true,
+    html: "dist/index.html",
+    file: (path) => `dist${path}`,
+    images: 3,
+    scripts: ["dist/assets"],
+    providerIn: "src/app.tsx",
+  },
+  "solid-start": {
+    packages: ["solid"],
+    check: true,
+    html: ".output/public/index.html",
+    file: (path) => `.output/public${path}`,
+    images: 3,
+    scripts: [".output/public"],
+    providerIn: "src/app.tsx",
+  },
+  preact: {
+    packages: ["preact"],
+    check: true,
+    html: "dist/index.html",
+    file: (path) => `dist${path}`,
+    images: 3,
+    scripts: ["dist/assets"],
+    providerIn: "src/app.tsx",
+  },
 };
 const example = examples[name];
 if (!example) throw new Error(`Name an example: ${Object.keys(examples).join(" or ")}`);
@@ -101,7 +192,19 @@ const run = (command, args, cwd = app) =>
     env: { ...process.env, SITE_ORIGIN: origin, NEXT_TELEMETRY_DISABLED: "1" },
   });
 
-const generated = new Set(["node_modules", ".next", ".astro", "dist", "dist-server"]);
+const generated = new Set([
+  "node_modules",
+  ".next",
+  ".astro",
+  ".react-router",
+  ".svelte-kit",
+  "build",
+  "dist",
+  "dist-server",
+  ".nuxt",
+  ".nitro",
+  ".output",
+]);
 cpSync(join(root, "examples", name), app, {
   recursive: true,
   filter: (source) => !generated.has(basename(source)),
@@ -110,12 +213,19 @@ cpSync(join(root, "examples", name), app, {
 if (values.provider !== "microImage") {
   const file = join(app, example.providerIn);
   const code = readFileSync(file, "utf8");
+  // Vue binds an attribute with a colon. The others are JSX, or read it the same way.
+  const attribute = file.endsWith(".vue")
+    ? `:provider="${values.provider}"`
+    : `provider={${values.provider}}`;
   const selected = code
-    .replace("<ImageCacheProvider ", `<ImageCacheProvider provider={${values.provider}} `)
+    .replace("<ImageCacheProvider ", `<ImageCacheProvider ${attribute} `)
     .replace("microImage({ ", `microImage({ provider: ${values.provider}, `);
   if (selected === code) throw new Error(`Found nowhere to pass a provider in ${file}`);
-  const line = `import { ${values.provider} } from "@micro-image/${name}/providers";\n`;
-  writeFileSync(file, line + selected);
+  const line = `import { ${values.provider} } from "@micro-image/${example.packages.at(-1)}/providers";\n`;
+  // A component file holds its imports in its script.
+  const script = /\.(?:vue|svelte)$/.test(file) ? selected.match(/<script[^>]*>\n/) : null;
+  const at = script ? script.index + script[0].length : 0;
+  writeFileSync(file, selected.slice(0, at) + line + selected.slice(at));
 }
 
 if (name === "astro") {
@@ -207,6 +317,9 @@ const installed = example.packages
   .map((pkg) => scriptsIn(join(app, "node_modules/@micro-image", pkg, "dist")))
   .join("\n");
 const built = example.scripts.map((directory) => scriptsIn(join(app, directory))).join("\n");
+// The browser gets a separate compile of each page, which the HTML does not show.
+const unread = built.match(/\.\/images\/[\w-]+\.jpg/);
+expect(!unread, `the built JavaScript still names ${unread}, so the build did not read it`);
 const shipped = Object.keys(providers).filter((key) => built.includes(providers[key].mark));
 for (const [key, { mark }] of Object.entries(providers)) {
   expect(installed.includes(mark), `${key}: ${mark} no longer finds it, so update its mark`);
