@@ -260,6 +260,17 @@ export default function SiteLayout({
         {page && <meta property="og:url" content={siteUrl(page.href)} />}
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="micro-image" />
+        {/* made from apps/docs/share/card.html */}
+        <meta property="og:image" content={siteUrl("/share.png")} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+          property="og:image:alt"
+          content="Images sized to the box they fill. A photo 300px wide on a 2× screen is 15 KB. Its original is 3,580 KB."
+        />
+        <meta name="twitter:card" content="summary_large_image" />
       </Head>
       <a
         href="#content"

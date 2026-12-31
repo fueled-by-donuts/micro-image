@@ -119,7 +119,7 @@ const Thumbor: PageWithLayout = () => (
 Thumbor.getLayout = docsLayout({
   title: "thumbor Alternative, Benchmarked",
   description:
-    "micro-image vs thumbor: load time, file size, CPU and memory of two self-hosted image servers, with photos from both loading live, and when thumbor is the better choice.",
+    "micro-image vs thumbor: load time, file size, CPU and memory of two self-hosted image servers, and when thumbor is the better choice.",
   sections,
   wide: true,
 });

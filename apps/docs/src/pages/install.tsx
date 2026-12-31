@@ -543,7 +543,7 @@ function Home() {
 );
 
 Install.getLayout = docsLayout({
-  title: "Installation",
+  title: "Install in Next.js, Astro, React, Vue, Svelte",
   description:
     "Run the micro-image proxy in a container, and add the package for your framework: Next.js, Astro, React, Vue, Svelte, Solid or Preact.",
   sections,

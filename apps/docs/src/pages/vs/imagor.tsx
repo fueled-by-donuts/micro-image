@@ -118,7 +118,7 @@ const Imagor: PageWithLayout = () => (
 Imagor.getLayout = docsLayout({
   title: "imagor Alternative, Benchmarked",
   description:
-    "micro-image vs imagor: load time, file size, CPU and memory of two self-hosted image servers, with photos from both loading live, and when imagor is the better choice.",
+    "micro-image vs imagor: load time, file size, CPU and memory of two self-hosted image servers, and when imagor is the better choice.",
   sections,
   wide: true,
 });

@@ -133,7 +133,7 @@ import towers from "./towers.jpg";
 AstroAssets.getLayout = docsLayout({
   title: "Astro Image Alternative, Benchmarked",
   description:
-    "micro-image vs astro:assets: load time and photo size of Astro's Image and Picture components and micro-image in three browsers, with every page running live.",
+    "micro-image vs astro:assets: load time and photo size of Astro's Image and Picture components in three browsers, with every page running live.",
   sections,
   wide: true,
 });

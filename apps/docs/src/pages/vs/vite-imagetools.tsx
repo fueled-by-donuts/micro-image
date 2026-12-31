@@ -126,7 +126,7 @@ const ViteImagetools: PageWithLayout = () => (
 ViteImagetools.getLayout = docsLayout({
   title: "vite-imagetools Alternative, Benchmarked",
   description:
-    "micro-image vs vite-imagetools: photos made on request or during the build, compared on load time, size and quality in three browsers, with both pages running live.",
+    "micro-image vs vite-imagetools: load time, size and quality of photos made on request or during the build, in three browsers.",
   sections,
   wide: true,
 });

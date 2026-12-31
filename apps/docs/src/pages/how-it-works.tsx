@@ -126,7 +126,7 @@ const HowItWorks: PageWithLayout = () => (
 );
 
 HowItWorks.getLayout = docsLayout({
-  title: "How It Works",
+  title: "How srcset and sizes Pick an Image",
   description:
     "How micro-image picks a file for the box an image sits in, and how the proxy makes it: seven figures you can drag, play and resize.",
   sections,
