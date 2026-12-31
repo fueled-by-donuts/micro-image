@@ -114,8 +114,8 @@ export class Rewriter {
     const imports = [...this.#importsBySource]
       .map(([source, local]) => `import ${local} from ${JSON.stringify(`${source}?micro`)};\n`)
       .join("");
-    const pragma = importsAfter === 0 ? leadingPragma(this.#code) : 0;
-    if (pragma > 0) this.#output.appendRight(pragma, imports);
+    const pragma = pragmaEnd(this.#code, importsAfter);
+    if (pragma > 0) this.#output.appendRight(pragma, `\n${imports}`);
     else if (importsAfter === 0) this.#output.prepend(imports);
     else this.#output.appendRight(importsAfter, `\n${imports}`);
 
@@ -127,12 +127,12 @@ export class Rewriter {
 }
 
 /**
- * End of the comments that open a file, when one is a JSX pragma such as
+ * End of the comments at `start`, when one is a JSX pragma such as
  * `@jsxImportSource preact`, or 0. Compilers ignore a pragma that follows an import.
  */
-function leadingPragma(code: string): number {
-  const [comments] = code.match(/^(?:\s|\/\/.*|\/\*[\s\S]*?\*\/)*/)!;
-  return comments.includes("@jsx") ? comments.length : 0;
+function pragmaEnd(code: string, start: number): number {
+  const [comments] = code.slice(start).match(/^(?:[\s;]|\/\/.*|\/\*[\s\S]*?\*\/)*/)!;
+  return comments.includes("@jsx") ? start + comments.trimEnd().length : 0;
 }
 
 /** Start of the whitespace that separates an attribute from what precedes it. */

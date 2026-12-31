@@ -74,6 +74,15 @@ import Image from "@micro-image/image";
     ).toMatch(/^\/\/ a page\n\/\*\* @jsxImportSource preact \*\/\nimport _micro from/);
   });
 
+  it("keeps a JSX pragma that follows a directive above the import", () => {
+    expect(
+      run(`"use client";
+/** @jsxImportSource preact */
+import Image from "@micro-image/image";
+<Image src="./a.jpg" />;`)
+    ).toMatch(/^"use client";\n\/\*\* @jsxImportSource preact \*\/\nimport _micro from/);
+  });
+
   it("parses plain JSX in a .jsx file", () => {
     expect(
       run(

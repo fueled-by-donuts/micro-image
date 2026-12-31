@@ -43,6 +43,10 @@ describe("transformUnshadowed", () => {
     ["one image", `${importImage} <Image src="./a.jpg" alt="a" />;`],
     ["a directive", `"use client";\n${importImage}\n<Image src="./a.jpg" />;`],
     ["a JSX pragma", `/** @jsxImportSource preact */\n${importImage} <Image src="./a.jpg" />;`],
+    [
+      "a JSX pragma after a directive",
+      `"use client"\n/** @jsxImportSource preact */\n${importImage} <Image src="./a.jpg" />;`,
+    ],
     ["type arguments", `${importImage} <Image<Opts> src="./a.jpg" />;`],
     ["a rename", `import { default as Pic } from "@micro-image/image"; <Pic src="./a.jpg" />;`],
     ["characters outside the BMP", `${importImage} const a = "😀é"; <Image src="./😀.jpg" />;`],
