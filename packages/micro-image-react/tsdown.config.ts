@@ -1,7 +1,7 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: ["src/index.ts", "src/vite.ts"],
+  entry: ["src/index.ts", "src/providers.ts", "src/vite.ts"],
   format: ["esm"],
   dts: true,
   // Types `import hero from "./hero.jpg?micro"` for any app that imports this package.

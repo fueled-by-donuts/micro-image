@@ -1,6 +1,6 @@
 # @micro-image/image
 
-This is an image component for React meant to consume an image proxy, currently supporting two: our own, [@micro-image/proxy-image](https://github.com/veksen/micro-image), and [ipx](https://github.com/unjs/ipx), for the time being. Use a single, high-quality image, this component will only load the appropriate size.
+This is an image component for React meant to consume an image proxy, such as our own, [@micro-image/proxy-image](https://github.com/veksen/micro-image), [ipx](https://github.com/unjs/ipx) or [imgproxy](https://imgproxy.net). Use a single, high-quality image, this component will only load the appropriate size.
 
 ## Install
 
@@ -61,7 +61,7 @@ Note: The image will always take 100% of the width of the parent, that's intende
 
 ## Provider
 
-A provider component is available. Must be used to set your provider (micro-image or ipx), and the URL to your image proxy.
+Wrap your app in `ImageCacheProvider` to set the URL of your image proxy.
 
 ```js
 import Image, { ImageCacheProvider } from "@micro-image/image";
@@ -76,12 +76,28 @@ function YourComponent() {
 
 function App() {
   return (
-    <ImageCacheProvider provider="micro-image" cacheProxyUrl="http://localhost:4000/cache">
+    <ImageCacheProvider cacheProxyUrl="http://localhost:4000/cache">
       <YourComponent />
     </ImageCacheProvider>
   );
 }
 ```
+
+That is all the micro-image proxy needs. For ipx or imgproxy, import the provider and pass it:
+
+```js
+import { ImageCacheProvider } from "@micro-image/image";
+import { ipx } from "@micro-image/image/providers";
+
+<ImageCacheProvider provider={ipx} cacheProxyUrl="https://ipx.example.com">
+  <YourComponent />
+</ImageCacheProvider>;
+```
+
+`@micro-image/image/providers` exports `ipx`, `imgproxy` and `microImage`, the default. Your bundle
+leaves out `ipx` and `imgproxy` unless you import them.
+
+A server component can pass a provider to `ImageCacheProvider`, but it can't call one.
 
 ### imgproxy
 
@@ -116,4 +132,4 @@ animated GIF or an SVG at a URL without that extension, pass `format: "original"
 
 You must know the image width, or at least the aspect ratio you're trying to use. This is intended to avoid [CLS](https://web.dev/cls/), by avoiding the page from jumping when the image loads.
 
-Also, as referenced previously, this component cannot be used without an image proxy, and currently only 2 are supported.
+Also, as referenced previously, this component cannot be used without an image proxy, and only the micro-image proxy, ipx and imgproxy are supported.

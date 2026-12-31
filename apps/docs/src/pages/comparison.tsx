@@ -111,7 +111,7 @@ const Comparison: PageWithLayout = () => (
         the source JPEG stores its color that way. Its <Code>sizes</Code> matches the box.
       </li>
       <li>
-        micro-image on imgproxy: the same component with <Code>provider="imgproxy"</Code>, on
+        micro-image on imgproxy: the same component with <Code>{`provider={imgproxy}`}</Code>, on
         imgproxy 4.0.26. imgproxy uses the same quality for each format and the same AVIF effort,
         with <Code>IMGPROXY_AUTO_AVIF</Code> and <Code>IMGPROXY_AUTO_WEBP</Code> on.
       </li>

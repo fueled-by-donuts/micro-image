@@ -1,7 +1,6 @@
 import React from "react";
 import {
   defaultConfig,
-  getUrlBuilder,
   type ImageCacheConfig as IImageCacheProviderConfig,
 } from "@micro-image/markup";
 
@@ -15,6 +14,9 @@ type ImageCacheProviderProps = Partial<IImageCacheProviderConfig> & {
 
 export function ImageCacheProvider(config: ImageCacheProviderProps) {
   const provider = config.provider || defaultConfig.provider;
+  // Untyped callers still pass a name, as this package once took. Calling it would only say
+  // "provider is not a function".
+  if (typeof provider !== "function") throw new Error(notAFunction(provider));
   const cacheProxyUrl = config.cacheProxyUrl || defaultConfig.cacheProxyUrl;
   const { format, quality, blur } = config.defaultGeneratorOptions ?? {};
 
@@ -31,5 +33,10 @@ export function ImageCacheProvider(config: ImageCacheProviderProps) {
 export function useImageCacheConfig() {
   const config = React.useContext(ImageCacheContext) ?? defaultConfig;
 
-  return { ...config, urlBuilder: getUrlBuilder(config.provider) };
+  return { ...config, urlBuilder: config.provider };
 }
+
+const notAFunction = (provider: unknown) =>
+  `micro-image: provider is ${JSON.stringify(provider)}, but it takes a function. Import ` +
+  `microImage, ipx or imgproxy from "@micro-image/image/providers" (or from "/providers" of the ` +
+  `micro-image package you installed) and pass it, like provider={ipx}.`;

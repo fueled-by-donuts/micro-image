@@ -8,6 +8,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import Image from "./image.component";
 import { ImageCacheProvider } from "./image-cache-provider";
+import { imgproxy, ipx } from "./providers";
 import { FakeImage, FakeResizeObserver, installDomStubs } from "./test-helpers";
 
 const SRC = "https://example.com/cat.jpg";
@@ -158,7 +159,7 @@ describe("Image — first paint", () => {
 
   it("leaves quality out of ipx urls so sharp picks it per format", () => {
     const { container } = render(
-      <ImageCacheProvider provider="ipx" cacheProxyUrl={PROXY}>
+      <ImageCacheProvider provider={ipx} cacheProxyUrl={PROXY}>
         <Image src={SRC} width={800} height={600} alt="a cat" />
       </ImageCacheProvider>
     );
@@ -168,7 +169,7 @@ describe("Image — first paint", () => {
 
   it("sends a quality the caller sets to ipx", () => {
     const { container } = render(
-      <ImageCacheProvider provider="ipx" cacheProxyUrl={PROXY}>
+      <ImageCacheProvider provider={ipx} cacheProxyUrl={PROXY}>
         <Image src={SRC} width={800} height={600} alt="a cat" generatorOptions={{ quality: 60 }} />
       </ImageCacheProvider>
     );
@@ -178,7 +179,7 @@ describe("Image — first paint", () => {
 
   it("leaves quality out of imgproxy urls so the server picks it per format", () => {
     const { container } = render(
-      <ImageCacheProvider provider="imgproxy" cacheProxyUrl={PROXY}>
+      <ImageCacheProvider provider={imgproxy} cacheProxyUrl={PROXY}>
         <Image src={SRC} width={800} height={600} alt="a cat" />
       </ImageCacheProvider>
     );
@@ -188,7 +189,7 @@ describe("Image — first paint", () => {
 
   it("sends a quality the caller sets to imgproxy", () => {
     const { container } = render(
-      <ImageCacheProvider provider="imgproxy" cacheProxyUrl={PROXY}>
+      <ImageCacheProvider provider={imgproxy} cacheProxyUrl={PROXY}>
         <Image src={SRC} width={800} height={600} alt="a cat" generatorOptions={{ quality: 60 }} />
       </ImageCacheProvider>
     );

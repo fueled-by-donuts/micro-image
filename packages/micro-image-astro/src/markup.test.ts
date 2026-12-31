@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { imageMarkup, type ImageCacheConfig } from "./markup";
+import { ipx, microImage } from "./providers";
 
 const config: ImageCacheConfig = {
-  provider: "micro-image",
+  provider: microImage,
   cacheProxyUrl: "https://images.example/cache",
   defaultGeneratorOptions: { quality: 60 },
 };
@@ -39,7 +40,7 @@ describe("imageMarkup", () => {
   });
 
   it("builds URLs with the provider the integration was given", () => {
-    const { image } = imageMarkup({ _micro }, { ...config, provider: "ipx" });
+    const { image } = imageMarkup({ _micro }, { ...config, provider: ipx });
 
     expect(image.srcset).not.toContain("?image=");
   });

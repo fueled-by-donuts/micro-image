@@ -1,4 +1,5 @@
 import Image, { ImageCacheProvider } from "@micro-image/image";
+import { imgproxy } from "@micro-image/image/providers";
 import type { PageWithLayout } from "./_app";
 import Compare from "../components/compare.component";
 import { A, Code, H2, P, PageHeader } from "../components/prose.component";
@@ -64,7 +65,7 @@ const Showcase: PageWithLayout = () => (
           <A href="/providers">ipx and imgproxy</A>.
         </P>
         <div className="max-w-xl">
-          <ImageCacheProvider provider="imgproxy" cacheProxyUrl={imgproxyUrl}>
+          <ImageCacheProvider provider={imgproxy} cacheProxyUrl={imgproxyUrl}>
             <Compare originalSrc="https://picsum.photos/id/66/1500/900">
               <Image
                 src="https://picsum.photos/id/66/1500/900"

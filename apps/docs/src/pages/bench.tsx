@@ -2,6 +2,7 @@ import React, { useEffect, useRef, type ReactElement } from "react";
 import type { GetServerSideProps } from "next";
 import NextImage from "next/image";
 import MicroImage, { ImageCacheProvider } from "@micro-image/image";
+import { imgproxy as imgproxyProvider } from "@micro-image/image/providers";
 import { Image as UnpicImage } from "@unpic/react/nextjs";
 import {
   type Fixture,
@@ -131,7 +132,7 @@ function StrategyImage({
   }
   if (strategy === "shipped-imgproxy" || strategy === "shipped-imgproxy+sizes") {
     return (
-      <ImageCacheProvider provider="imgproxy" cacheProxyUrl={imgproxy ?? ""}>
+      <ImageCacheProvider provider={imgproxyProvider} cacheProxyUrl={imgproxy ?? ""}>
         <MicroImage
           src={`${origin}${path}`}
           width={fixture.width}
@@ -204,7 +205,7 @@ const gridStyle = `
 export default function Bench(props: BenchProps) {
   // only the shipped component reads the provider; every other row ignores it
   return (
-    <ImageCacheProvider provider="micro-image" cacheProxyUrl={props.proxy}>
+    <ImageCacheProvider cacheProxyUrl={props.proxy}>
       <main>
         <style>{gridStyle}</style>
         <div data-bench-index={0} style={props.layout.eagerBox}>

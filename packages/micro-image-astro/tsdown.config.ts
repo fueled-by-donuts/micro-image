@@ -1,7 +1,7 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: ["src/index.ts", "src/markup.ts"],
+  entry: ["src/index.ts", "src/providers.ts", "src/markup.ts"],
   format: ["esm"],
   dts: true,
   // The workspace packages it is built from are private, so they are bundled in.

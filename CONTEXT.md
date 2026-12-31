@@ -36,7 +36,9 @@ way a user would meet it.
 ## Providers
 
 `packages/micro-image-markup/src/providers/` is the extension point: `base.ts` declares
-`IProviderOptions`, and `micro-image.ts`, `ipx.ts`, `imgproxy.ts` each export a `generateUrl`.
+`IProviderOptions`, and `micro-image.ts`, `ipx.ts`, `imgproxy.ts` each export a `urlBuilder`. The
+published packages export those from `/providers`, and a caller picks one by importing it
+([ADR 0011](docs/adr/0011-provider-selection.md)).
 Adding a provider is the archetypal change in this repo — see
 `.claude/skills/image-meta-contract/` before making one.
 

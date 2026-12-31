@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import microImage, { type MicroImageOptions } from "./index";
+import * as providers from "./providers";
 
 interface ConfigPlugin {
   name: string;
@@ -17,23 +18,43 @@ function loadConfig(options: MicroImageOptions, command: "build" | "dev") {
     },
   });
   const plugin = plugins.find(({ name }) => name === "@micro-image/astro:config")!;
-  return JSON.parse(
-    plugin.load("\0virtual:micro-image/config")!.replace(/^export default |;$/g, "")
-  );
+  // The module imports the provider from the built package, so the test hands it the source.
+  const [, name, value] = plugin
+    .load("\0virtual:micro-image/config")!
+    .match(
+      /^import \{ (\w+) as provider \} from "@micro-image\/astro\/providers";\nexport default (.*);$/
+    )!;
+  return new Function("provider", `return ${value}`)(providers[name as keyof typeof providers]);
 }
 
 describe("the options Image.astro reads", () => {
   it("uses the proxy it is given", () => {
-    const options = { cacheProxyUrl: "https://i.example/cache", provider: "ipx" } as const;
+    const options = { cacheProxyUrl: "https://i.example/cache", provider: providers.ipx };
 
     expect(loadConfig(options, "build")).toEqual(options);
   });
 
   it("falls back to the local proxy in dev, even for an unset environment variable", () => {
     expect(loadConfig({ cacheProxyUrl: undefined }, "dev")).toEqual({
-      provider: "micro-image",
+      provider: providers.microImage,
       cacheProxyUrl: "http://localhost:4000/cache",
     });
+  });
+
+  it("imports the provider by name, because a function cannot be written into the site", () => {
+    for (const provider of Object.values(providers)) {
+      expect(loadConfig({ provider }, "dev").provider).toBe(provider);
+    }
+  });
+
+  it.each([
+    ["a name", "ipx", 'provider is "ipx"'],
+    ["a function it cannot import", () => () => "", "provider is another function"],
+  ])("refuses %s, and says what to import", (_, provider, message) => {
+    const options = { provider } as unknown as MicroImageOptions;
+
+    expect(() => microImage(options)).toThrow(message);
+    expect(() => microImage(options)).toThrow('from "@micro-image/astro/providers"');
   });
 
   it("stops a build that names no proxy", () => {

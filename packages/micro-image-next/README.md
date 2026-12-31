@@ -77,6 +77,27 @@ own files.
 The proxy fetches originals over HTTP, so it has to be allowed to reach them. For a local site, start
 it with `TRUSTED_ORIGINS=http://localhost:3000`.
 
+## With ipx or imgproxy
+
+Without a `provider`, the images come from the micro-image proxy. For ipx or imgproxy, import the
+provider and pass it:
+
+```tsx
+// app/layout.tsx
+import { ImageCacheProvider } from "@micro-image/next";
+import { ipx } from "@micro-image/next/providers";
+
+<ImageCacheProvider provider={ipx} cacheProxyUrl="https://ipx.example.com">
+  {children}
+</ImageCacheProvider>;
+```
+
+This works in a server component, such as the root layout. A server component can pass a provider,
+but it can't call one.
+
+`@micro-image/next/providers` also exports `imgproxy`, and `microImage`, the default. Your bundle leaves
+out `ipx` and `imgproxy` unless you import them.
+
 ## When `src` is not a quoted path
 
 The build rewrites `<Image src="./file.jpg">` when it can read the path in the source. For anything

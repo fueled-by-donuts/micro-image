@@ -11,10 +11,12 @@ node examples/run.mjs next              # Turbopack
 node examples/run.mjs next --webpack
 node examples/run.mjs next --with next@16.2.0
 node examples/run.mjs react             # Vite
+node examples/run.mjs next --provider ipx
 ```
 
 Each run copies the app to a temporary directory, installs it, builds it, and checks the HTML: the
 `srcset`, the `sizes`, the shape of the box, and that every original the proxy would fetch exists.
+It also checks that the built JavaScript holds no provider the app didn't import.
 
 To look at one in a browser, keep the directory and point it at a proxy:
 

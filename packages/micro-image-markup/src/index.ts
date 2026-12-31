@@ -1,4 +1,4 @@
-export { defaultConfig, getUrlBuilder, type ImageCacheConfig, type ProviderName } from "./config";
+export { defaultConfig, type ImageCacheConfig, type Provider } from "./config";
 export {
   boxStyle,
   defaultSizes,
@@ -14,3 +14,6 @@ export {
   type SourceProps,
 } from "./image";
 export type { IProviderOptions, UrlForWidth } from "./providers/base";
+export { urlBuilder as imgproxy } from "./providers/imgproxy";
+export { urlBuilder as ipx } from "./providers/ipx";
+export { urlBuilder as microImage } from "./providers/micro-image";

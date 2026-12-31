@@ -262,7 +262,6 @@ export default function SiteLayout({
       </a>
       <Header sections={sections} />
       <ImageCacheProvider
-        provider="micro-image"
         cacheProxyUrl={process.env.NEXT_PUBLIC_IMAGE_PROXY_URL}
       >
         <div className="grow">{children}</div>
