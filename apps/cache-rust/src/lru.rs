@@ -9,6 +9,10 @@ pub trait Held: Clone {
     /// Identifies the allocation, so two entries sharing one are charged once.
     fn address(&self) -> usize;
     fn byte_len(&self) -> usize;
+    /// An expired entry is dropped when it is next asked for.
+    fn expired(&self) -> bool {
+        false
+    }
 }
 
 pub struct ByteLru<V> {
@@ -43,6 +47,10 @@ impl<V: Held> ByteLru<V> {
     }
 
     pub fn get(&mut self, key: &str) -> Option<V> {
+        if self.entries.get(key)?.1.expired() {
+            self.remove(key);
+            return None;
+        }
         let (used, value) = self.entries.get_mut(key)?;
         self.clock += 1;
         let key = self.order.remove(used).unwrap();
@@ -120,6 +128,23 @@ mod tests {
         lru.set("c", bytes(400));
         assert!(lru.get("a").is_some() && lru.get("b").is_none() && lru.get("c").is_some());
         assert_eq!(lru.held(), 800);
+    }
+
+    #[test]
+    fn drops_an_expired_entry_and_gives_its_bytes_back() {
+        let record = |expires| crate::record::Record {
+            expires,
+            ..crate::record::Record::new("image/png", vec![0; 400].into())
+        };
+        let now = std::time::Instant::now();
+        let mut lru = ByteLru::new(1000);
+        lru.set("past", record(Some(now)));
+        lru.set(
+            "later",
+            record(Some(now + std::time::Duration::from_secs(60))),
+        );
+        assert!(lru.get("past").is_none() && lru.get("later").is_some());
+        assert_eq!(lru.held(), 400);
     }
 
     #[test]

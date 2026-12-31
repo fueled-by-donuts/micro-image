@@ -164,6 +164,8 @@ files["turned-q1.jpg"] = [
   "image/jpeg",
   await pixels(700, 500, 3).withMetadata({ orientation: 6 }).jpeg({ quality: 1 }).toBuffer(),
 ];
+// smaller than its own output too, and only the height cap rules it out
+files["tall-q1.jpg"] = ["image/jpeg", await pixels(40, 4200, 3).jpeg({ quality: 1 }).toBuffer()];
 const photo = new URL("../docs/public/neom-bA32w6lebJg-unsplash.jpg", import.meta.url);
 if (existsSync(photo)) files["photo.jpg"] = ["image/jpeg", readFileSync(photo)];
 
@@ -235,6 +237,10 @@ for (const name of Object.keys(files)) {
 }
 for (const name of ["mislabelled.webp", "labelled.jpg"]) {
   cases.push([`${source(name)}&format=webp&quality=100`]);
+}
+// smaller than their outputs: right for the first, but not blurred, and 1 px too wide
+for (const query of ["width=300", "width=300&blur=1", "width=299"]) {
+  cases.push([`${source("labelled.jpg")}&quality=100&${query}`]);
 }
 // every width near the points where the JPEG shrink-on-load factor changes
 if (files["photo.jpg"]) {
@@ -314,6 +320,10 @@ async function compare(ports, chroma, cases, allowed = "") {
     start(binary, [], ports[1], chroma, allowed),
   ]);
   for (const [query, headers] of cases) {
+    if (typeof query === "function") {
+      await query();
+      continue;
+    }
     const path = `/cache?${query}`;
     const answers = await Promise.all(ports.map((port) => answer(port, path, headers)));
     compares++;
@@ -343,6 +353,22 @@ const allowlist = [
 // also half of the work.
 const ofPhoto = ([query]) => query.startsWith(source("photo.jpg"));
 
+// An origin that sends a broken file once. Both servers keep the failure for a minute, then
+// download and convert again. Another width asked for in between must not prolong it.
+files["late.png"] = files["garbage.jpg"];
+const late = (width) => [`${source("late.png")}&width=${width}`];
+const wait = (seconds) => [() => new Promise((resolve) => setTimeout(resolve, seconds * 1000))];
+const recovery = [
+  late(100),
+  [() => void (files["late.png"] = files["rgb.png"])],
+  late(100),
+  wait(30),
+  late(200),
+  wait(31),
+  late(100),
+  late(300),
+];
+
 // each round has servers of its own, so none can change what another one tests
 const rounds = [
   ["4:2:0", cases.filter(ofPhoto)],
@@ -350,6 +376,7 @@ const rounds = [
   ["", avif],
   ["4:4:4", avif],
   ["", allowlist, `${at}, https://a.example`],
+  ["", recovery],
 ];
 const ports = await freePorts(rounds.length * 2);
 await Promise.all(rounds.map((round, i) => compare(ports.slice(i * 2, i * 2 + 2), ...round)));

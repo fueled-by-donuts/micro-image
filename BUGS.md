@@ -256,6 +256,8 @@ Five defects not in the original report, numbered from 28 to avoid collision.
 | 35  | every consumer ships every provider                                 | `tree-shaking.test.ts`                                      | **fixed** ([#40](https://github.com/veksen/micro-image/issues/40)) |
 | 36  | apng is flattened to one frame, 97.9% of the bytes discarded        | `is-animated.test.ts`, `server.test.ts`                     | **fixed** ([#53](https://github.com/veksen/micro-image/issues/53)) |
 | 37  | a photo with an EXIF rotation tag comes out sideways, bar avif      | `server.test.ts`, `meta.test.ts`                            | **fixed**                                                          |
+| 38  | a smaller original is sent though it doesn't answer the request     | `server.test.ts`                                            | **fixed** ([#54](https://github.com/veksen/micro-image/issues/54)) |
+| 39  | a failed conversion is cached for 30 days, `immutable`              | `server.test.ts`                                            | **fixed**                                                          |
 
 ### Deliberately untested
 

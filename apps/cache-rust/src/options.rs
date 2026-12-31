@@ -146,7 +146,6 @@ impl Options {
         source_etag: &str,
         probe: &Probe,
         mime: &str,
-        converted: bool,
         chroma: Chroma,
     ) -> String {
         let (width, height) = (probe.width as i64, probe.height as i64);
@@ -166,11 +165,7 @@ impl Options {
             quality,
             Some(self.target_width().min(widest)),
         );
-        // a kept format may answer with the source itself, a converted one never does
-        format!(
-            "output:{}:{id}",
-            if converted { "converted" } else { "kept" }
-        )
+        format!("output:{id}")
     }
 
     pub fn target_width(&self) -> i64 {

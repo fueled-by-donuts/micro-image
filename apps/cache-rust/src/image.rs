@@ -75,6 +75,17 @@ pub const MAX_HEIGHT: i64 = 4096;
 const FORMAT_JPEG: c_int = 1;
 const FORMAT_PNG: c_int = 2;
 
+/// shim.c's number for a format, the same one `shim_probe` reports.
+fn format_of(mime: &str) -> c_int {
+    match mime {
+        "image/png" => FORMAT_PNG,
+        "image/webp" => 3,
+        "image/gif" => 4,
+        "image/avif" => 5,
+        _ => FORMAT_JPEG,
+    }
+}
+
 /// Profiles whose conversion to sRGB changes no pixel. See apps/cache's srgb-profile.ts for
 /// the measurement each digest needs behind it.
 const NO_OP_PROFILES: [&str; 2] = [
@@ -250,6 +261,17 @@ impl Decoded {
 }
 
 impl Probe {
+    /// Whether the original is itself a right answer, so it may be sent when it is smaller
+    /// than the encoded output. The format is what the decoder found: the upstream's label
+    /// can be wrong. See `originalAnswers` in apps/cache.
+    pub fn original_answers(&self, mime: &str, width: i64, blur: Option<i64>) -> bool {
+        self.format == format_of(mime)
+            && !self.needs_turning
+            && i64::from(self.width) <= width
+            && i64::from(self.height) <= MAX_HEIGHT
+            && blur.is_none()
+    }
+
     /// How far the loader can shrink while decoding, for an output bounded by `width`.
     pub fn load_shrink(&self, width: i64) -> f64 {
         unsafe {
@@ -321,13 +343,6 @@ pub fn render(
     quality: i64,
     chroma: Chroma,
 ) -> Result<Vec<u8>, String> {
-    let format = match mime {
-        "image/png" => 2,
-        "image/webp" => 3,
-        "image/gif" => 4,
-        "image/avif" => 5,
-        _ => 1,
-    };
     let mut out: *mut c_void = std::ptr::null_mut();
     let mut out_len = 0;
     let failed = unsafe {
@@ -335,7 +350,7 @@ pub fn render(
             source.0,
             width as c_int,
             MAX_HEIGHT as c_int,
-            format,
+            format_of(mime),
             quality as c_int,
             (chroma == Chroma::Full) as c_int,
             blur.unwrap_or(0) as c_double,

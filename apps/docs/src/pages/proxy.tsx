@@ -70,7 +70,11 @@ Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-erro
     <P>
       The proxy resizes JPEG, PNG, WebP and still GIF images. It sends animated images unchanged,
       because it would only keep their first frame. It also sends every other format unchanged,
-      including SVG.
+      including SVG and any file whose site sends no <Code>Content-Type</Code>.
+    </P>
+    <P>
+      If the proxy can’t convert an image, it sends the original and lets browsers and CDNs keep it
+      for one minute. After that it downloads the image and tries again.
     </P>
 
     <H2 id="settings">{sections.settings}</H2>
