@@ -25,7 +25,7 @@
     "dotenv-cli": "11.1.0",
     "jsdom": "^30.0.1",
     "oxfmt": "^0.73.0",
-    "oxlint": "^1.88.0",
+    "oxlint": "^1.100.0",
     "turbo": "^2.11.18",
     "typescript": "^7.0.2",
     "vite-node": "^6.0.0",
