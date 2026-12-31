@@ -11,9 +11,17 @@ mod record;
 mod scans;
 mod server;
 
-use futures::FutureExt;
+use axum::{extract::ConnectInfo, Extension, Router};
+use futures::{future::Shared, FutureExt};
+use hyper::server::conn::http1;
+use hyper_util::{
+    rt::{TokioIo, TokioTimer},
+    server::graceful::GracefulShutdown,
+    service::TowerToHyperService,
+};
 use server::{App, Config};
-use std::{env, future::IntoFuture, net::SocketAddr, path::PathBuf, time::Duration};
+use std::{env, future::Future, path::PathBuf, time::Duration};
+use tokio::net::TcpListener;
 
 const MB: f64 = (1 << 20) as f64;
 
@@ -38,6 +46,45 @@ fn not_negative(value: f64) -> bool {
 
 fn positive_integer(value: f64) -> bool {
     value > 0.0 && value.fract() == 0.0
+}
+
+/// How long a connection may take to send the headers of its next request. It also closes an
+/// idle connection, so it is longer than the 60 s that proxies commonly keep one.
+const HEADER_TIMEOUT: Duration = Duration::from_secs(75);
+
+/// `axum::serve` with a limit on the headers. Without one, a client that never finishes them
+/// holds its connection for good.
+async fn serve(
+    listener: TcpListener,
+    router: Router,
+    header_timeout: Duration,
+    stop: Shared<impl Future<Output = ()>>,
+) {
+    let mut builder = http1::Builder::new();
+    builder
+        .timer(TokioTimer::new())
+        .header_read_timeout(header_timeout);
+    let open = GracefulShutdown::new();
+    loop {
+        let accepted = tokio::select! {
+            accepted = listener.accept() => accepted,
+            _ = stop.clone() => break,
+        };
+        let Ok((stream, peer)) = accepted else {
+            // out of file descriptors, usually: wait for some to close, as axum does
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            continue;
+        };
+        let service = TowerToHyperService::new(router.clone().layer(Extension(ConnectInfo(peer))));
+        let connection = builder.serve_connection(TokioIo::new(stream), service);
+        let connection = open.watch(connection);
+        tokio::spawn(async move {
+            // a client that hangs up is no error of the server
+            let _ = connection.await;
+        });
+    }
+    drop(listener);
+    open.shutdown().await;
 }
 
 /// Resolves on the first SIGTERM or SIGINT.
@@ -98,7 +145,7 @@ async fn run(cores: f64) -> Result<(), String> {
         .map_err(|error| error.to_string())?;
     let mut listeners = Vec::new();
     for address in addresses {
-        match tokio::net::TcpListener::bind(address).await {
+        match TcpListener::bind(address).await {
             Ok(listener) => listeners.push(listener),
             Err(error) if listeners.is_empty() => return Err(format!("{address}: {error}")),
             // a host can name an IPv6 loopback it does not have
@@ -116,15 +163,10 @@ async fn run(cores: f64) -> Result<(), String> {
                 &format!("Server listening at http://{address}"),
             );
         }
-        let service = server::router(app).into_make_service_with_connect_info::<SocketAddr>();
-        axum::serve(listener, service)
-            .with_graceful_shutdown(stop.clone())
-            .into_future()
+        serve(listener, server::router(app), HEADER_TIMEOUT, stop.clone())
     });
-    futures::future::try_join_all(servers)
-        .await
-        .map(drop)
-        .map_err(|error| error.to_string())
+    futures::future::join_all(servers).await;
+    Ok(())
 }
 
 fn main() {
@@ -140,5 +182,67 @@ fn main() {
     if let Err(error) = started {
         eprintln!("{error}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::routing::get;
+    use tokio::{
+        io::{AsyncReadExt, AsyncWriteExt},
+        net::TcpStream,
+        sync::oneshot,
+        time::timeout,
+    };
+
+    #[tokio::test]
+    async fn closes_a_connection_whose_headers_never_finish() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let never = futures::future::pending::<()>().shared();
+        let router = Router::new().route("/", get(|| async { "ok" }));
+        tokio::spawn(serve(listener, router, Duration::from_millis(100), never));
+
+        let mut half = TcpStream::connect(address).await.unwrap();
+        half.write_all(b"GET / HTTP/1.1\r\nHost: x\r\n")
+            .await
+            .unwrap();
+        let mut answer = Vec::new();
+        let closed = timeout(Duration::from_secs(5), half.read_to_end(&mut answer)).await;
+        assert!(closed.is_ok(), "still open");
+    }
+
+    #[tokio::test]
+    async fn finishes_an_open_request_before_it_stops() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let (stop, stopped) = oneshot::channel::<()>();
+        let slow = || async {
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            "done"
+        };
+        let router = Router::new().route("/", get(slow));
+        let server = tokio::spawn(serve(
+            listener,
+            router,
+            HEADER_TIMEOUT,
+            stopped.map(drop).shared(),
+        ));
+
+        let mut client = TcpStream::connect(address).await.unwrap();
+        client
+            .write_all(b"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+            .await
+            .unwrap();
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        stop.send(()).unwrap();
+        let mut answer = String::new();
+        client.read_to_string(&mut answer).await.unwrap();
+        assert!(answer.ends_with("done"), "{answer}");
+        timeout(Duration::from_secs(5), server)
+            .await
+            .unwrap()
+            .unwrap();
     }
 }

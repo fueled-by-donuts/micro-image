@@ -708,6 +708,8 @@ dependencies = [
  "cc",
  "form_urlencoded",
  "futures",
+ "hyper",
+ "hyper-util",
  "ipnet",
  "libc",
  "memchr",
