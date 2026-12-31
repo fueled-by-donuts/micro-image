@@ -1,6 +1,6 @@
 {
   "name": "@micro-image/next",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Responsive images for Next.js, sized to their container and served by your own proxy",
   "keywords": [
     "image",
@@ -48,7 +48,7 @@
   "dependencies": {
     "@babel/parser": "^8.1.3",
     "@babel/traverse": "^8.1.3",
-    "@micro-image/image": "^0.0.7",
+    "@micro-image/image": "^0.0.8",
     "magic-string": "^0.30.21",
     "sharp": "^0.35.3"
   },
