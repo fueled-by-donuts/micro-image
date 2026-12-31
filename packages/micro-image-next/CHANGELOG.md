@@ -1,5 +1,11 @@
 # @micro-image/next
 
+## 0.0.11
+
+### Patch Changes
+
+- @micro-image/image@0.0.11
+
 ## 0.0.10
 
 ### Patch Changes
