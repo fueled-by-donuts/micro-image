@@ -190,7 +190,12 @@ export default defineConfig({
 
 export default defineNuxtConfig({
   vite: {
-    plugins: [microImage({ origin: "https://example.com", devOrigin: "http://localhost:3000" })],
+    plugins: [
+      microImage({
+        origin: "https://example.com",
+        devOrigin: "http://localhost:3000",
+      }),
+    ],
   },
 });`}
     </CodeBlock>
@@ -230,7 +235,10 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [microImage({ origin: "https://example.com" }), sveltekit({ adapter: adapter() })],
+  plugins: [
+    microImage({ origin: "https://example.com" }),
+    sveltekit({ adapter: adapter() }),
+  ],
 });`}
     </CodeBlock>
     <P>
@@ -286,7 +294,11 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [microImage({ origin: "https://example.com" }), solidStart(), nitro()],
+  plugins: [
+    microImage({ origin: "https://example.com" }),
+    solidStart(),
+    nitro(),
+  ],
 });`}
     </CodeBlock>
     <P>
