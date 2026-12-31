@@ -19,7 +19,7 @@
     "@unpic/react": "1.0.2",
     "classnames": "^2.5.1",
     "micro-image-cache": "*",
-    "next": "^16.2.12",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss-radix-colors": "^2.1.0"
