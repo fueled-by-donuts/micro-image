@@ -26,12 +26,15 @@ import Image from "@micro-image/next";
 
 The component also works with [ipx and imgproxy](https://micro-image.sirois.xyz/providers).
 
+micro-image is free, under the MIT license.
+
 ## Usage
 
 - [Install it](https://micro-image.sirois.xyz/install)
 - [How it works](https://micro-image.sirois.xyz/how-it-works)
 - [The proxy's parameters and settings](https://micro-image.sirois.xyz/proxy)
 - [Roadmap](https://micro-image.sirois.xyz/roadmap)
+- [All the docs, for a coding agent](https://micro-image.sirois.xyz/llms.txt)
 
 ## Development
 

@@ -10,6 +10,7 @@ import { CopyButton, Highlighted, wrapOneLine } from "../components/code-block.c
 import { Segmented } from "../components/controls.component";
 import { A, Code, keepName } from "../components/prose.component";
 import Scroll from "../components/scroll.component";
+import { price } from "../price";
 
 function Command({ title, children }: { title: React.ReactNode; children: string }) {
   return (
@@ -199,8 +200,9 @@ const Home: PageWithLayout = () => (
     <Section title="Before You Use It">
       <div className="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
         <Text>
-          micro-image is at version {process.env.MICRO_IMAGE_VERSION}, so breaking changes can still
-          happen. <A href="/install">Installation</A> lists the versions it needs of each framework.
+          {price} micro-image is at version {process.env.MICRO_IMAGE_VERSION}, so breaking changes
+          can still happen. <A href="/install">Installation</A> lists the versions it needs of each
+          framework.
         </Text>
         <Text>
           micro-image doesn't resize animated GIFs yet. Set <Code>sizes</Code> on the first photo of

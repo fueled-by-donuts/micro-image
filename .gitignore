@@ -32,6 +32,10 @@ coverage-comment.md
 apps/docs/bench/results/
 apps/docs/public/bench/
 
+# made from the built pages by apps/docs/src/markdown/build.ts
+apps/docs/public/**/*.md
+apps/docs/public/llms.txt
+
 # research scratch: large or temporary files next to a research folder
 docs/research/*/scratch/
 docs/research/**/target/

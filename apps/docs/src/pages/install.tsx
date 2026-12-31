@@ -4,6 +4,7 @@ import CodeBlock from "../components/code-block.component";
 import { A, Code, H2, List, P, PageHeader } from "../components/prose.component";
 import docsLayout, { type Sections } from "../layouts/docs";
 import { repositoryUrl } from "../layouts/nav";
+import { price } from "../price";
 
 // static markup and plain links: nothing to hydrate, so ship no JavaScript
 export const config: PageConfig = { unstable_runtimeJS: false };
@@ -33,6 +34,7 @@ const Install: PageWithLayout = () => (
         <A href="#svelte">Svelte</A>, <A href="#solid">Solid</A>, <A href="#preact">Preact</A> and{" "}
         <A href="#react">other React apps</A>.
       </p>
+      <p>{price}</p>
     </PageHeader>
 
     <H2 id="proxy">{sections.proxy}</H2>
