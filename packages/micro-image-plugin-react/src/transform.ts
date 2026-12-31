@@ -1,21 +1,31 @@
 import { parse } from "@babel/parser";
 import traverse, { type NodePath } from "@babel/traverse";
-import { mayRewrite, reactImages, Rewriter, type TransformResult } from "./rewrite";
+import {
+  mayRewrite,
+  reactImages,
+  Rewriter,
+  type ImageExport,
+  type TransformResult,
+} from "./rewrite";
 
 export type { TransformResult } from "./rewrite";
 
 /**
  * Rewrites `<Image src="./hero.jpg" />` into `<Image _micro={meta} />` with
  * `import meta from "./hero.jpg?micro"` hoisted, where `Image` provably is the
- * default export of one of `reactImages`. Returns null when nothing was rewritten.
+ * default export of one of `images`. Returns null when nothing was rewritten.
  * The component merges any written prop over `_micro` (ADR 0006).
  *
  * Precision over recall: every check that fails leaves the element as written. It
  * still renders if its size was written too. If not, the component throws and says
  * what to change.
  */
-export function transformReact(code: string, id: string): TransformResult | null {
-  if (!mayRewrite(code, reactImages)) return null;
+export function transformReact(
+  code: string,
+  id: string,
+  images: ImageExport[] = reactImages
+): TransformResult | null {
+  if (!mayRewrite(code, images)) return null;
 
   let ast: ReturnType<typeof parse>;
   try {
@@ -34,7 +44,7 @@ export function transformReact(code: string, id: string): TransformResult | null
     JSXOpeningElement(path) {
       const name = path.node.name;
       if (name.type !== "JSXIdentifier") return;
-      if (!isImageBinding(path, name.name)) return;
+      if (!isImageBinding(path, name.name, images)) return;
       rewriter.rewrite(path.node, () => path.scope.getProgramParent().generateUid("micro"));
     },
   });
@@ -44,10 +54,10 @@ export function transformReact(code: string, id: string): TransformResult | null
 
 /**
  * True when `name` at this element resolves, through the parser's own scope
- * analysis, to an import of one of `reactImages` and is never reassigned. A local
+ * analysis, to an import of one of `images` and is never reassigned. A local
  * shadow, a re-export through a barrel, or a wrapper all fail this, by design.
  */
-function isImageBinding(path: NodePath, name: string): boolean {
+function isImageBinding(path: NodePath, name: string, images: ImageExport[]): boolean {
   const binding = path.scope.getBinding(name);
   // Not `binding.constant`: since Babel 8.1.7 that is false for every import, because
   // the module that exports a binding can change it.
@@ -64,5 +74,5 @@ function isImageBinding(path: NodePath, name: string): boolean {
   const declaration = specifier.parentPath;
   if (!declaration?.isImportDeclaration()) return false;
   const { value } = declaration.node.source;
-  return reactImages.some((image) => image.module === value);
+  return images.some((image) => image.module === value);
 }

@@ -15,14 +15,14 @@ afterAll(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-async function bundle(code: string) {
+async function bundle(code: string, options?: Parameters<typeof microImageReact>[0]) {
   const input = join(root, "page.tsx");
   await writeFile(input, code);
   const build = await rolldown({
     input,
     external: () => true,
     transform: { jsx: "preserve" },
-    plugins: [microImageReact() as never],
+    plugins: [microImageReact(options) as never],
   });
   const { output } = await build.generate({ format: "esm" });
   await build.close();
@@ -52,5 +52,22 @@ export const other = (Image: any) => <Image src="./other.jpg" />;`);
 export const hero = <Image src="./hero.jpg" />;`);
 
     expect(code).not.toContain("?micro");
+  });
+
+  describe("told which import is the component", () => {
+    const images = [{ module: "@micro-image/preact", name: "default" }];
+
+    it.each([
+      ["the bundler's parser", ""],
+      ["Babel", "export const other = (Image: any) => <Image />;"],
+    ])("rewrites that import and no other, through %s", async (_, rest) => {
+      const page = (module: string) => `import Image from "${module}";
+export const hero = <Image src="./hero.jpg" />;
+${rest}`;
+
+      expect(await bundle(page("@micro-image/preact"), { images })).toContain(`./hero.jpg?micro"`);
+      expect(await bundle(page("@micro-image/image"), { images })).not.toContain("?micro");
+      expect(await bundle(page("@micro-image/preact"))).not.toContain("?micro");
+    });
   });
 });

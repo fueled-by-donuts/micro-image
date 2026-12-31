@@ -28,7 +28,8 @@ const babelNames = 9;
 export function transformUnshadowed(
   code: string,
   id: string,
-  parse: Parse
+  parse: Parse,
+  images: ImageExport[] = reactImages
 ): TransformResult | null | undefined {
   // Babel would have to pick another name, or see through an escape in one.
   if (code.includes("_micro") || code.includes("\\u")) return undefined;
@@ -48,7 +49,7 @@ export function transformUnshadowed(
     importsAfter = node.end;
   }
   return rewriteUnshadowed(code, id, {
-    images: reactImages,
+    images,
     statements: body,
     template: [],
     importsAfter,

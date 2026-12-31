@@ -114,7 +114,9 @@ export class Rewriter {
     const imports = [...this.#importsBySource]
       .map(([source, local]) => `import ${local} from ${JSON.stringify(`${source}?micro`)};\n`)
       .join("");
-    if (importsAfter === 0) this.#output.prepend(imports);
+    const pragma = importsAfter === 0 ? leadingPragma(this.#code) : 0;
+    if (pragma > 0) this.#output.appendRight(pragma, imports);
+    else if (importsAfter === 0) this.#output.prepend(imports);
     else this.#output.appendRight(importsAfter, `\n${imports}`);
 
     return {
@@ -122,6 +124,15 @@ export class Rewriter {
       map: this.#output.generateMap({ source: id, hires: true }),
     };
   }
+}
+
+/**
+ * End of the comments that open a file, when one is a JSX pragma such as
+ * `@jsxImportSource preact`, or 0. Compilers ignore a pragma that follows an import.
+ */
+function leadingPragma(code: string): number {
+  const [comments] = code.match(/^(?:\s|\/\/.*|\/\*[\s\S]*?\*\/)*/)!;
+  return comments.includes("@jsx") ? comments.length : 0;
 }
 
 /** Start of the whitespace that separates an attribute from what precedes it. */
