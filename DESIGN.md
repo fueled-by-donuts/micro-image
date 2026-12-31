@@ -357,7 +357,6 @@ None: no logo is picked yet. Until there is one, the name is set in `wordmark` a
 - **Pictures:** one photo in every figure that shows a file arriving (the format and ruler figures draw only bytes and widths), the sandstone towers of `@apps/docs/public/neom-bA32w6lebJg-unsplash.jpg`, so two file sizes can be compared. Drawings are lines of 1px and flat fills on dots of `line-strong`, 16px apart.
 - **Icons:** drawn for the site with lines of 1.5px, in `muted`, 18px; the menu button's is 20px, and the GitHub mark is a filled shape.
 - **Charts:** `signal` is micro-image, `line-strong` is everything it is compared with, `hatch` is waste. A bar of `Bars` has its number at its end; the other charts give it in a row, on an axis or on hover.
-- **The photo as a chart:** on `@apps/docs/src/pages/comparison.tsx` the photo itself stands for a download: in color it is micro-image's, in gray it is somebody else's.
 
 ## Voice & Content Strategy
 

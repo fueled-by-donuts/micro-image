@@ -26,10 +26,8 @@ WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/docs/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/docs/.next/static apps/docs/.next/static
 COPY --from=build --chown=node:node /repo/apps/docs/public apps/docs/public
-COPY --chown=node:node apps/docs/scripts/warm-images.mjs apps/docs/scripts/
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 USER node
-RUN node apps/docs/scripts/warm-images.mjs
 EXPOSE 3000
 # Dokploy keeps the old container until this passes, so a broken build never takes over.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s \

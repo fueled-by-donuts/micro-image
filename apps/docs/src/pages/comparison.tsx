@@ -10,21 +10,7 @@ import {
   TableTitle,
 } from "../components/prose.component";
 import { layouts, screens, strategies, type Screen } from "../figures/benchmark";
-import AllTimesFigure from "../figures/all-times-figure";
-import BudgetFigure from "../figures/budget-figure";
-import ConnectionFigure from "../figures/connection-figure";
-import ContactSheetFigure from "../figures/contact-sheet-figure";
-import DownloadFigure from "../figures/download-figure";
-import EndToEndFigure from "../figures/end-to-end-figure";
-import FilmFigure from "../figures/film-figure";
-import LiveFigure from "../figures/live-figure";
-import RaceFigure from "../figures/race-figure";
-import ReceiptsFigure from "../figures/receipts-figure";
-import ScorecardFigure from "../figures/scorecard-figure";
-import ScrollFigure from "../figures/scroll-figure";
-import SentenceFigure from "../figures/sentence-figure";
 import ThreeNumbersFigure from "../figures/three-numbers-figure";
-import TrafficFigure from "../figures/traffic-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
 
 const sections = {
@@ -69,21 +55,7 @@ const Comparison: PageWithLayout = () => (
         imgproxy.
       </p>
     </PageHeader>
-    <LiveFigure />
-    <BudgetFigure />
-    <EndToEndFigure />
-    <ScrollFigure />
     <ThreeNumbersFigure />
-    <ReceiptsFigure />
-    <ConnectionFigure />
-    <RaceFigure />
-    <SentenceFigure />
-    <AllTimesFigure />
-    <ContactSheetFigure />
-    <FilmFigure />
-    <DownloadFigure />
-    <TrafficFigure />
-    <ScorecardFigure />
 
     <H2 id="time">{sections.time}</H2>
     <P>
@@ -408,7 +380,13 @@ Comparison.getLayout = docsLayout({
   title: "Comparison",
   description:
     "What micro-image downloads, how long it takes and what its proxy costs, measured against next/image, @unpic/react, imgproxy and a plain img.",
-  sections: { javascript: "JavaScript", cpu: "Proxy CPU", method: sections.method },
+  sections: {
+    time: "Load Time",
+    bytes: "Download Size",
+    javascript: "JavaScript",
+    cpu: "Proxy CPU",
+    method: sections.method,
+  },
   wide: true,
 });
 

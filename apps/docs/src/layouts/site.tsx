@@ -76,7 +76,7 @@ export function NavList({
           <ul className="-mx-3">
             {group.links.map((link) => {
               const current = isCurrent(link.href);
-              const parts = [...(link.parts ?? []), ...(current ? ownSections : [])];
+              const parts = current ? ownSections : [];
               return (
                 <li key={link.href}>
                   <a
