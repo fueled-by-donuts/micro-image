@@ -13,6 +13,8 @@
   "ignorePatterns": [
     "**/dist/**",
     "**/.next/**",
+    "**/*.astro",
+    "**/*.svelte",
     "package-lock.json",
     "packages/*/CHANGELOG.md",
     "examples/tanstack-start/src/routeTree.gen.ts",
