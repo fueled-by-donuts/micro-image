@@ -1,0 +1,9 @@
+{
+  "name": "versus-openimg",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "openimg": "1.1.1",
+    "sharp": "0.34.5"
+  }
+}

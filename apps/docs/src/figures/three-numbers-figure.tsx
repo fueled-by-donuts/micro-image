@@ -39,23 +39,31 @@ export default function ThreeNumbersFigure() {
           onChange={setLayout}
         />
       </div>
-      <Measure name="Load time" unit="ms" values={read("ms")} large />
+      <Measure name="Load time" unit="ms" tools={tools} values={read("ms")} large />
       <div className="grid border-t border-line sm:grid-cols-2 sm:[&>*+*]:border-l max-sm:[&>*+*]:border-t [&>*+*]:border-line">
-        <Measure name="Photo" unit="KB" values={read("kb")} />
-        <Measure name="JavaScript" unit="KB" values={tools.map((name) => javascript[name])} />
+        <Measure name="Photo" unit="KB" tools={tools} values={read("kb")} />
+        <Measure
+          name="JavaScript"
+          unit="KB"
+          tools={tools}
+          values={tools.map((name) => javascript[name])}
+        />
       </div>
     </Figure>
   );
 }
 
-function Measure({
+/** One bar for each tool, with micro-image first and in the accent color. */
+export function Measure({
   name,
   unit,
+  tools,
   values,
   large = false,
 }: {
   name: string;
   unit: string;
+  tools: readonly string[];
   values: readonly number[];
   large?: boolean;
 }) {

@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import React from "react";
 import { ImageCacheProvider } from "@micro-image/image";
 import { keepName, Leaving } from "../components/prose.component";
-import { nav, repositoryUrl, type NavLink } from "./nav";
+import { nav, repositoryUrl, siteUrl, type NavLink } from "./nav";
 
 const archivo = localFont({
   src: "../fonts/archivo.woff2",
@@ -102,7 +102,8 @@ export function NavList({
                               "py-1.5 leading-snug aria-[current=location]:text-signal-ink"
                             )}
                           >
-                            {keepName(part.label)}
+                            {/* one item in the row, also when it holds the name */}
+                            <span>{keepName(part.label)}</span>
                           </a>
                         </li>
                       ))}
@@ -242,6 +243,9 @@ export default function SiteLayout({
   sections,
   children,
 }: React.PropsWithChildren<PageMeta & { sections?: Sections }>) {
+  const isCurrent = useIsCurrent();
+  // the 404 page answers at any address, and has none of its own
+  const page = nav.flatMap((group) => group.links).find((link) => isCurrent(link.href));
   return (
     <div className={cx(archivo.variable, martianMono.variable, "flex flex-col font-sans")}>
       <Head>
@@ -251,6 +255,8 @@ export default function SiteLayout({
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {page && <link rel="canonical" href={siteUrl(page.href)} />}
+        {page && <meta property="og:url" content={siteUrl(page.href)} />}
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
       </Head>

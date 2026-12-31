@@ -20,6 +20,8 @@
     "examples/tanstack-start/src/routeTree.gen.ts",
     "apps/cache/benchmark/baseline.json",
     "apps/cache/benchmark/history.jsonl",
+    "apps/docs/versus/recordings/**",
+    "apps/docs/versus/results/**",
     ".claude/skills/design/better-colors/**",
     ".claude/skills/design/better-typography/**"
   ]

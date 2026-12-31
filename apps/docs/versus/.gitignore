@@ -1,0 +1,14 @@
+photo.jpg
+photos/
+public/
+dist/
+dist-ssr/
+.astro/
+.next-*/
+# copies the build scripts make
+/next/scene.mjs
+/next/next-env.d.ts
+/next/app/page.jsx
+/next/src/
+/astro/src/
+/ipx/photos.mjs

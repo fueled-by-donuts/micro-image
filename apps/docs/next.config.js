@@ -21,6 +21,9 @@ module.exports = {
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
     })),
+  // the pages the comparison figures load
+  rewrites: async () => [{ source: "/versus-live/:path*", destination: "/api/versus/:path*" }],
+  outputFileTracingIncludes: { "/api/versus/*": ["./versus/recordings/**/*"] },
   experimental: {
     // TypeScript 7 does not expose the compiler API Next.js links against, so
     // Next shells out to `tsc` instead. Drop this once Next supports the TS7 API.

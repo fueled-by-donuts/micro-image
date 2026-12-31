@@ -1,5 +1,7 @@
+import React from "react";
 import type { PageWithLayout } from "./_app";
 import {
+  A,
   Code,
   Fold,
   H2,
@@ -12,6 +14,7 @@ import {
 import { layouts, screens, strategies, type Screen } from "../figures/benchmark";
 import ThreeNumbersFigure from "../figures/three-numbers-figure";
 import docsLayout, { type Sections } from "../layouts/docs";
+import { nav } from "../layouts/nav";
 
 const sections = {
   time: "Time: micro-image Loads First in Every Test",
@@ -21,6 +24,8 @@ const sections = {
   method: "How This Was Measured",
   missing: "Not Measured",
 } satisfies Sections;
+
+const versus = nav.find(({ title }) => title === "Compare")!;
 
 const ms = (...values: number[]) => values.map((value) => `${value.toLocaleString("en-US")} ms`);
 
@@ -58,6 +63,16 @@ const Comparison: PageWithLayout = () => (
       </p>
     </PageHeader>
     <ThreeNumbersFigure />
+    <P>
+      micro-image also has a page against each tool, where both load in your browser:{" "}
+      {versus.links.map(({ href, label }, index) => (
+        <React.Fragment key={href}>
+          {index > 0 && (index === versus.links.length - 1 ? " and " : ", ")}
+          <A href={href}>{label.replace("vs ", "")}</A>
+        </React.Fragment>
+      ))}
+      .
+    </P>
 
     <H2 id="time">{sections.time}</H2>
     <P>

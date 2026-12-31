@@ -7,6 +7,8 @@ import docsLayout from "./docs";
 
 const router = vi.hoisted(() => ({ asPath: "/" }));
 vi.mock("next/router", () => ({ useRouter: () => router }));
+// Next.js moves its children to the page's own <head>
+vi.mock("next/head", () => ({ default: ({ children }: React.PropsWithChildren) => children }));
 // Next.js replaces the call while it builds
 vi.mock("next/font/local", () => ({ default: () => ({ variable: "" }) }));
 
@@ -45,6 +47,16 @@ describe("the layout of a docs page", () => {
     cleanup();
     renderAt("/motivation");
     expect(linksIn("Previous and next page")).toEqual(["/roadmap"]);
+  });
+
+  it("tells search engines its one address, and none for a page that is not there", () => {
+    const canonical = () => document.querySelector("link[rel=canonical]")?.getAttribute("href");
+    renderAt("/vs/unpic?from=search#live");
+    expect(canonical()).toBe("https://docs.example.com/vs/unpic");
+
+    cleanup();
+    renderAt("/404");
+    expect(canonical()).toBeUndefined();
   });
 
   it("closes the phone menu on a jump inside the page", () => {
