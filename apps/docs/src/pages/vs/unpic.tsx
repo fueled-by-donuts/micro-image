@@ -109,8 +109,9 @@ const Unpic: PageWithLayout = () => (
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: its next release, with the proxy&apos;s defaults, AVIF at quality 50. The large
-        photo is <Code>loading=&quot;eager&quot;</Code>.
+        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
+        the proxy&apos;s defaults, AVIF at quality 50. The large photo is{" "}
+        <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>
         unpic: <Code>@unpic/react</Code> 1.0.2 with its <Code>constrained</Code> layout, and{" "}

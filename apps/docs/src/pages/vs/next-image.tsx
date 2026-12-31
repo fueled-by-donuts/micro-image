@@ -135,8 +135,9 @@ import towers from "./towers.jpg";
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: its next release, with the proxy&apos;s defaults, AVIF at quality 50. The large
-        photo is <Code>loading=&quot;eager&quot;</Code>.
+        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
+        the proxy&apos;s defaults, AVIF at quality 50. The large photo is{" "}
+        <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>
         next/image: Next.js 16.5.3 with its default <Code>images</Code> config, and a second time

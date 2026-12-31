@@ -1,8 +1,8 @@
 # How does micro-image compare with the other image tools?
 
-micro-image's next release is ahead of next/image on a laptop, level with unpic, vite-imagetools and Astro's `<Picture>`, and ahead of openimg on phones. Its proxy sends files as small as ipx's and imagor's, and makes a whole `srcset` with 58 to 93% less CPU than the four servers tested. It has fewer image operations than any of those servers, and three tools make a slightly better AVIF at its size.
+micro-image 0.0.10 is ahead of next/image on a laptop, level with unpic, vite-imagetools and Astro's `<Picture>`, and ahead of openimg on phones. Its proxy sends files as small as ipx's and imagor's, and makes a whole `srcset` with 58 to 93% less CPU than the four servers tested. It has fewer image operations than any of those servers, and three tools make a slightly better AVIF at its size.
 
-**Measured on.** 2026-12-31, `23f149d` with [PR #157](https://github.com/fueled-by-donuts/micro-image/pull/157) merged into it, so the release after 0.0.9, which does not have that change. Intel i9-13900KS, Docker on WSL2, Node 24.24.0. Chromium 161, Firefox 162, WebKit 27.2. Tools: Next.js 16.5.3, Astro 7.5.5, `@unpic/react` 1.0.2, vite-imagetools 12.0.2, openimg 1.1.1, ipx 4.1.0, imgproxy 4.0.28, imagor 1.11.1, thumbor 7.8.0. micro-image's proxy is the published container.
+**Measured on.** 2026-12-31, `23f149d` with [PR #157](https://github.com/fueled-by-donuts/micro-image/pull/157) merged into it. 0.0.10 is the first release with that change. Intel i9-13900KS, Docker on WSL2, Node 24.24.0. Chromium 161, Firefox 162, WebKit 27.2. Tools: Next.js 16.5.3, Astro 7.5.5, `@unpic/react` 1.0.2, vite-imagetools 12.0.2, openimg 1.1.1, ipx 4.1.0, imgproxy 4.0.28, imagor 1.11.1, thumbor 7.8.0. micro-image's proxy is the published container.
 
 ## What each tool does well
 
@@ -115,7 +115,7 @@ Peak memory was 443 MB for micro-image, 584 MB for imgproxy, 1,334 MB for ipx, 5
 
 - **The recorded files are what each server answered.** All 453 addresses come back byte for byte from the docs site's own production build.
 - **next/image got Next.js's recommended setup**, `loading="eager"` with `fetchPriority="high"`. With `preload` instead it was 82 to 181 ms slower on the phone and laptop, because `preload` sets no priority. The Comparison page's 2026-12-28 run used `preload`, so it overstates our lead.
-- **0.0.9 is slower.** Without #157 the large photo waited for the page's scripts: 293 ms on the laptop in Next.js, against 156 ms now. The pages must not go live before that release.
+- **0.0.9 is slower.** Without #157 the large photo waited for the page's scripts: 293 ms on the laptop in Next.js, against 156 ms now. 0.0.10 has it.
 - **The machine was shared.** Another job used about ten of its cores during the CPU run, and probably during the browser runs. The CPU ratios match the quiet run of 2026-12-27 for imgproxy (0.42× against 0.39× for AVIF, 0.41× against 0.42× for WebP, 0.31× in both for JPEG). Firefox's times vary the most, by up to 117 ms between loads of one page.
 - **One photo on one machine.** The mix of images on a real site will move every number.
 - **Not measured:** Nuxt Image, enhanced-img, responsive-image, imaginary, imageproxy, weserv, and the hosted services. Their rows come from their docs.

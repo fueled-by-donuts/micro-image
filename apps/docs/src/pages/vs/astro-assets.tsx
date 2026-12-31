@@ -117,8 +117,9 @@ import towers from "./towers.jpg";
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: its next release, with the proxy&apos;s defaults, AVIF at quality 50. The large
-        photo is <Code>loading=&quot;eager&quot;</Code>.
+        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
+        the proxy&apos;s defaults, AVIF at quality 50. The large photo is{" "}
+        <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>
         astro:assets: Astro 7.5.5 with its <Code>constrained</Code> layout, its default quality, and{" "}
