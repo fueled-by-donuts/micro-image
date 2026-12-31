@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onCleanup, Show } from "solid-js";
+import { createMemo, createRenderEffect, createSignal, onCleanup, Show } from "solid-js";
 import {
   boxStyle,
   defaultSizes,
@@ -59,8 +59,8 @@ export default function Image<GeneratorOptions extends IProviderOptions = IProvi
   const [measuredWidth, setMeasuredWidth] = createSignal(0);
 
   // The src that failed or loaded, not a boolean, so that a new src starts afresh.
-  const [failedSrc, setFailedSrc] = createSignal<string>();
-  const [loadedSrc, setLoadedSrc] = createSignal<string>();
+  const [failedSrc, setFailedSrc] = createSignal<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = createSignal<string | null>(null);
 
   const urlForWidth = (blur?: number) => {
     const { provider, cacheProxyUrl, defaultGeneratorOptions } = config();
@@ -99,21 +99,6 @@ export default function Image<GeneratorOptions extends IProviderOptions = IProvi
     });
   };
 
-  const picture = (ref: (img: HTMLImageElement) => void) => (
-    <img
-      ref={ref}
-      loading={loading()}
-      sizes={sizes()}
-      srcset={srcset()}
-      src={measured() ? undefined : urlForWidth(5)(500)}
-      // until it has sources there is no picture to describe
-      alt={waiting() ? "" : props.alt || ""}
-      style={css(imageStyle(props.objectFit))}
-      onLoad={() => setLoadedSrc(image().src)}
-      onError={() => setFailedSrc(image().src)}
-    />
-  );
-
   /** An image in the server's HTML can load or fail before Solid listens for either. */
   const catchUp = (img: HTMLImageElement) => {
     if (!img.srcset || !img.complete) return;
@@ -123,7 +108,7 @@ export default function Image<GeneratorOptions extends IProviderOptions = IProvi
     else img.decode().catch(() => setFailedSrc(src));
   };
 
-  const measuredPicture = () => {
+  const measure = (img: HTMLImageElement) => {
     let frame = 0;
     const observer = new ResizeObserver(([entry]) => {
       cancelAnimationFrame(frame);
@@ -132,21 +117,46 @@ export default function Image<GeneratorOptions extends IProviderOptions = IProvi
         setMeasuredWidth((widest) => Math.max(widest, width));
       });
     });
+    observer.observe(img);
     onCleanup(() => {
       cancelAnimationFrame(frame);
       observer.disconnect();
     });
-    return picture((img) => observer.observe(img));
+  };
+
+  const picture = () => {
+    let img!: HTMLImageElement;
+    const element = (
+      <img
+        ref={(created) => {
+          img = created;
+          catchUp(img);
+        }}
+        loading={loading()}
+        sizes={sizes()}
+        srcset={srcset()}
+        src={measured() ? undefined : urlForWidth(5)(500)}
+        // until it has sources there is no picture to describe
+        alt={waiting() ? "" : props.alt || ""}
+        style={css(imageStyle(props.objectFit))}
+        onLoad={() => setLoadedSrc(image().src)}
+        onError={() => setFailedSrc(image().src)}
+      />
+    );
+    // The first function tracks and cleans up in both versions of Solid. Only Solid 2 has a second.
+    createRenderEffect(
+      () => {
+        if (measured()) measure(img);
+      },
+      () => {}
+    );
+    return element;
   };
 
   return (
     <div style={css(frameStyle(image().width / image().height))}>
       <div style={boxWithPlaceholder()}>
-        <Show when={failedSrc() !== image().src}>
-          <Show when={measured()} fallback={picture(catchUp)}>
-            {measuredPicture()}
-          </Show>
-        </Show>
+        <Show when={failedSrc() !== image().src}>{picture()}</Show>
       </div>
     </div>
   );

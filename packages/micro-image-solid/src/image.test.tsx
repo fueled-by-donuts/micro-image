@@ -174,15 +174,30 @@ describe("when a prop changes", () => {
     expect(attribute("src")).toContain(encodeURIComponent(HERO));
   });
 
+  it("keeps its alt text while an untyped caller has no src yet", () => {
+    const props = { src: undefined, width: 8, height: 6, alt: "a cat" };
+    mountChanging(props as unknown as ImageProps);
+
+    expect(attribute("alt")).toBe("a cat");
+  });
+
   it("measures an image that turns eager", () => {
     const change = mountChanging({ _micro: micro() });
+    const element = img();
 
     change({ _micro: micro(), loading: "eager" });
 
+    expect(img()).toBe(element);
     const observer = FakeResizeObserver.instances.at(-1)!;
     expect(observer.observed).toEqual([img()]);
     observer.resizeTo(222);
     expect(attribute("sizes")).toBe("300px");
+
+    change({ _micro: micro(), loading: "eager", sizes: "50vw" });
+
+    expect(img()).toBe(element);
+    expect(attribute("sizes")).toBe("50vw");
+    expect(observer.disconnected).toBe(true);
   });
 
   it("follows the provider", () => {
