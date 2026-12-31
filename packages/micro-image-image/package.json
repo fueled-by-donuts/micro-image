@@ -51,8 +51,8 @@
   "devDependencies": {
     "@micro-image/markup": "*",
     "@micro-image/tsconfig": "*",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "rolldown": "^1.2.1",
     "tsdown": "^0.22.14",
     "typescript": "^7.1.2"
