@@ -49,6 +49,10 @@ const Roadmap: PageWithLayout = () => (
       </li>
       <li>Packages for Vue and Svelte.</li>
       <li>
+        <A href={`${repositoryUrl}/tree/main/packages/micro-image-flutter`}>A Flutter widget</A>.
+        You can install it from Git today. It isn't on pub.dev yet.
+      </li>
+      <li>
         <A href={issue(57)}>Animated GIFs</A> resized and converted to animated WebP.
       </li>
       <li>

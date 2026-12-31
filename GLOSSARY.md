@@ -1,7 +1,7 @@
 # micro-image
 
 An end-to-end responsive image stack: a self-hosted proxy, a framework-agnostic `<Image>`
-component, and a planned build-time plugin, all agreeing on one description of an image.
+component, and a build-time plugin, all agreeing on one description of an image.
 
 ## Language
 

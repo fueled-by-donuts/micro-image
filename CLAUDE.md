@@ -1,8 +1,8 @@
 # micro-image
 
 An end-to-end responsive image stack: a self-hosted image proxy, a framework-agnostic
-`<Image>` component, and (planned) a build-time plugin that enriches images statically so
-the component never has to discover anything at runtime.
+`<Image>` component, and a build-time plugin that enriches images statically so the component
+never has to discover anything at runtime.
 
 `.claude/vision-digest.md` is injected every session, and every decision here is judged
 against it. `VISION.md` carries the full architecture, non-goals, and success criteria; read it
@@ -11,7 +11,7 @@ when a change touches them.
 ## Stack
 
 Node 24, npm workspaces, turbo 2. TypeScript 7 everywhere. tsdown builds the published
-package; oxlint and oxfmt cover the whole repo as single binaries, not per-package tasks.
+packages; oxlint and oxfmt cover the whole repo as single binaries, not per-package tasks.
 `apps/cache` is Fastify + sharp, `apps/docs` is Next.js 16 (pages router) on Tailwind 4, and
 the React component targets React 19. Tests are vitest 4.
 
@@ -40,9 +40,10 @@ state the plan and proceed.
   hook enforces this.
 - **Never revert without asking.** Prefer a forward fix. If a revert genuinely looks right,
   propose it and wait for a yes.
-- **The published surface is an API.** `@micro-image/image` ships to npm. Changing its exported
-  names, prop shapes, `exports` map, or the URL a provider generates is a breaking change and
-  needs a changeset. Adding an optional prop is not.
+- **The published surface is an API.** `@micro-image/image`, `@micro-image/next` and
+  `@micro-image/astro` ship to npm. Changing their exported names, prop shapes, `exports` map, or
+  the URL a provider generates is a breaking change and needs a changeset. Adding an optional prop
+  is not.
 - **Wait in the background.** Run the job, or a loop that ends when the job does, with
   `run_in_background: true`, and watch CI with T3 Code's `watch_pull_request`. Both wake you. A
   foreground `sleep` of 30 s or more is blocked by a hook.
@@ -92,7 +93,7 @@ Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 - `CONTEXT.md` — package map, conventions, toolchain pins, known bugs
 - `VISION.md` — north star, architecture, non-goals, success criteria
 - `BUGS.md` — the bug ledger and the `it.fails` convention that tracks it
-- `docs/adr/` — architecture decisions, most still `proposed`
+- `docs/adr/` — architecture decisions. The status is in each file's frontmatter
 - `docs/research/` — dated findings with their harness; the evidence ADRs cite
 - `.claude/rules/` — always-on: git workflow, research, mistakes
 - `.claude/skills/` — on-demand: testing conventions, the `ImageMeta` contract
