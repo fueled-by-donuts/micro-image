@@ -33,7 +33,7 @@ component. `NgOptimizedImage` takes its paths the same way.
 
 ## The server lookup
 
-Angular runs an app initializer before it renders a page. Ours reads the size of every photo in
+Angular runs an app initializer before it renders a page. Ours reads the size and a content hash of every photo in
 `public/` and puts the list in `TransferState`, which Angular writes into the HTML and hands to the
 browser. Every API here is public.
 
@@ -48,14 +48,15 @@ export const provideMicroImageServer = () =>
 The component reads `inject(TransferState).get(SIZES, {})[src]`. A page reached by a link has the
 sizes too, because the list covers every photo.
 
-| Checked on the stock builder              | Result                                                    |
-| ----------------------------------------- | --------------------------------------------------------- |
-| `ng build`, prerendered                   | `srcset`, `sizes` and box in the HTML                     |
-| Per-request server, Chrome, no JavaScript | AVIF, 1300 px file for a 1264 px box                      |
-| Same, JavaScript on                       | One download, console empty                               |
-| Page reached by an in-app link            | Right file, layout shift 0 in 5 runs                      |
-| Photo replaced under `ng serve`           | New size on the next request                              |
-| `ng test`                                 | Passes. No server runs, so there is no box in a unit test |
+| Checked on the stock builder              | Result                                                      |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| `ng build`, prerendered                   | `srcset`, `sizes` and box in the HTML                       |
+| Per-request server, Chrome, no JavaScript | AVIF, 1300 px file for a 1264 px box                        |
+| Same, JavaScript on                       | One download, console empty                                 |
+| Page reached by an in-app link            | Right file, layout shift 0 in 5 runs                        |
+| Photo replaced under `ng serve`           | New size on the next request                                |
+| Built with `--base-href /docs/`           | Photos found under `/docs/`, when `origin` ends in `/docs/` |
+| `ng test`                                 | Passes. No server runs, so there is no box in a unit test   |
 
 The per-request run also set Angular's own `allowedHosts` to `localhost`, which any such app has to do
 for its host.
@@ -63,14 +64,16 @@ for its host.
 The first version shifted by 0.02 on the in-app link: Angular painted once before it set the inputs.
 Setting the box in the constructor, from `HostAttributeToken("src")`, removed it.
 
-The component is 122 lines and the server half 32. The prototype called sharp directly. A package
+Files in `public/` keep their name, so the component adds the hash to the URL the proxy fetches:
+`/hero.jpg?v=f42d727f`. Replacing the photo changed it to `?v=e6a580db`, so no cache can serve the
+old one.
+
+The component is 126 lines and the server half 38. The prototype called sharp directly. A package
 would call the core's `readSourceMeta()`, which also returns the placeholder.
 
 What it costs:
 
-- **URLs have no hash.** Files in `public/` keep their name, so a photo replaced under the same name
-  can stay cached. Angular's generated server sends them with a one-year `maxAge`.
-- **Every page carries the list**, about 30 bytes per photo before compression.
+- **Every page carries the list**, about 45 bytes per photo before compression.
 - **A per-request server needs sharp** and the `browser/` folder on its disk. A prerendered site needs
   them only during the build.
 - **An app with no server rendering gets no box**, unless the sizes are written by hand.
@@ -204,7 +207,7 @@ template edit, `--base-href`, and one component test. The component was compiled
 installed from a tarball. The watch test and the template edit used our own builder. The server
 lookup ran from the app's own source, not from a tarball.
 
-Not checked: the server lookup with `--base-href`, on a serverless or edge host, or with many photos.
+Not checked: the server lookup on a serverless or edge host, or with many photos.
 The prototype predates `provider` becoming a function (#148).
 
 Not checked for any route: Nx, localized builds, `ng serve` with generated modules, Angular 21 or older, webpack
