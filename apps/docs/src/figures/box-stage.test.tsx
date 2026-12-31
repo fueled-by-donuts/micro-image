@@ -11,62 +11,83 @@ afterEach(resetBrowser);
 function renderStage() {
   const { container } = render(<BoxStage />);
   const photo = container.querySelector("img")!;
-  const downloads = (width: number) =>
+  const shows = (width: number) =>
     photoArrives(photo, `https://images.example.com/cache?image=towers.jpg&width=${width}`);
-  return { photo, downloads };
+  return { photo, shows };
 }
 
 const boxWidth = "Width of the photo";
-const downloaded = "micro-image downloaded";
+const downloads = "micro-image downloads";
 const fullWidth = `sizes="100vw" downloads`;
 
 describe("the photo on the home page", () => {
-  it("compares the file that came with the one the window's width would bring", () => {
-    const { downloads } = renderStage();
-    downloads(1000);
+  it("compares the file the box needs with the one the window's width would bring", () => {
+    renderStage();
 
     expect(readout("The box")).toEqual(["460 px", "in a 1440 px window"]);
     expect(readout("Your screen")).toEqual(["2×", "so the box shows 920 pixels across"]);
-    expect(readout(downloaded)).toEqual([
+    expect(readout(downloads)).toEqual([
       "35.1 KB",
       "the 1000px file, 100× smaller than the original",
     ]);
     expect(readout(fullWidth)).toEqual(["117 KB", "the 1900px file, 81.9 KB this box can't show"]);
   });
 
-  it("says when the two files are the same, or the window's is the narrower one", () => {
-    stubBrowser({ figureWidth: 500, windowWidth: 600, density: 1 });
-    const { downloads } = renderStage();
+  it("says when the two files are the same", () => {
+    stubBrowser({ figureWidth: 560, windowWidth: 600, density: 1 });
+    renderStage();
+    expect(readout(fullWidth)[1]).toMatch(/^the 600px file, .* this box can't show$/);
 
-    downloads(600);
+    slide(boxWidth, 560);
     expect(readout(fullWidth)[1]).toBe("the same file: the box nearly fills the window");
-    downloads(800);
-    expect(readout(fullWidth)[1]).toBe("the 600px file, narrower than the one you have");
   });
 
-  it("marks the last file to arrive in the chart", () => {
-    const { downloads } = renderStage();
-    const marked = () => screen.getAllByText(/, downloaded$/).map((bar) => bar.textContent);
+  it("keeps counting the file the box needs when the browser shows a wider one it had", () => {
+    const { shows } = renderStage();
+    shows(1700);
 
-    downloads(500);
-    expect(marked()).toEqual(["500w, 10.6 KB, downloaded"]);
-    downloads(1000);
-    expect(marked()).toEqual(["1000w, 35.1 KB, downloaded"]);
+    expect(readout(downloads)[1]).toMatch(/^the 1000px file/);
+    expect(screen.getByText(/^Your browser/).textContent).toBe(
+      "Your browser already has the 1700px file, so it shows that one instead."
+    );
+    expect(screen.getByText(/, on screen$/).textContent).toBe("1700w, 94.2 KB, on screen");
+  });
+
+  it("follows the photo as a wider file loads and arrives", () => {
+    const { shows } = renderStage();
+    const note = () => screen.getByText(/^Your browser/).textContent;
+    shows(1000);
+    expect(note()).toBe("Your browser is showing the 1000px file.");
+
+    slide(boxWidth, 700);
+    expect(note()).toBe("Your browser is loading the 1400px file.");
+    shows(1400);
+    expect(note()).toBe("Your browser is showing the 1400px file.");
+    expect(screen.queryByText(/, on screen$/)).toBeNull();
+  });
+
+  it("marks the file the box needs in the chart, both ways", () => {
+    renderStage();
+    const marked = () => screen.getAllByText(/, for this box$/).map((bar) => bar.textContent);
+
+    slide(boxWidth, 850);
+    expect(marked()).toEqual(["1700w, 94.2 KB, for this box"]);
+    slide(boxWidth, 250);
+    expect(marked()).toEqual(["500w, 10.6 KB, for this box"]);
   });
 
   it("counts in WebP for a browser that can't decode AVIF", () => {
     stubBrowser({ avif: false });
-    const { downloads } = renderStage();
-    downloads(1000);
+    renderStage();
 
-    expect(readout(downloaded)[0]).toBe("52.6 KB");
+    expect(readout(downloads)[0]).toBe("52.6 KB");
   });
 
   it("says so when the photo does not load", () => {
     const { photo } = renderStage();
     fireEvent.error(photo);
 
-    expect(readout(downloaded)).toEqual(["Nothing", "the photo did not load"]);
+    expect(screen.getByText("The photo did not load.")).toBeDefined();
   });
 
   it("follows the edge the reader drags, and takes the hint away", () => {
@@ -81,8 +102,7 @@ describe("the photo on the home page", () => {
   });
 
   it("follows the reader's window", () => {
-    const { downloads } = renderStage();
-    downloads(1000);
+    renderStage();
 
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(700);
     fireEvent(window, new Event("resize"));
