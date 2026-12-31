@@ -3,8 +3,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 // @ts-expect-error jsdom ships no types
 import { JSDOM } from "jsdom";
-import { nav } from "../layouts/nav";
-import { markdownPath } from "./convert";
+import { markdownPath, nav } from "../layouts/nav";
 import { llmsText, pageMarkdown } from "./files";
 
 // Runs after `next build`. It reads the pages Next.js made, so the Markdown can't say

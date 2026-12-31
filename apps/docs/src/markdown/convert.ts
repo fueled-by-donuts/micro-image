@@ -1,4 +1,4 @@
-import { siteUrl } from "../layouts/nav";
+import { markdownPath, siteUrl } from "../layouts/nav";
 
 const blockTags = new Set(
   "address article aside blockquote dd details div dl dt figcaption figure footer h1 h2 h3 h4 header li main ol p pre section summary table ul".split(
@@ -36,9 +36,6 @@ function address(href: string) {
   const [path, hash] = href.split("#");
   return siteUrl(markdownPath(path)) + (hash ? `#${hash}` : "");
 }
-
-/** Where a page's Markdown is: `/install` is at `/install.md`, and `/` at `/index.md`. */
-export const markdownPath = (page: string) => `${page === "/" ? "/index" : page}.md`;
 
 /** CSS keeps two elements apart, or a `block` one from its text, where the HTML has no space. */
 function append(text: string, node: Node) {

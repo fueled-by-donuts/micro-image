@@ -1,6 +1,6 @@
-import { nav, repositoryUrl, siteUrl } from "../layouts/nav";
+import { markdownPath, nav, repositoryUrl, siteUrl } from "../layouts/nav";
 import { price } from "../price";
-import { markdownPath, toMarkdown } from "./convert";
+import { toMarkdown } from "./convert";
 
 /** The built pages, by their address. */
 export type Pages = ReadonlyMap<string, Document>;

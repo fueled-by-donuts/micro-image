@@ -9,6 +9,9 @@ export const repositoryUrl = "https://github.com/fueled-by-donuts/micro-image";
 export const siteUrl = (path: string) =>
   new URL(path, process.env.NEXT_PUBLIC_DOCS_URL || "http://localhost:3000").href;
 
+/** Where a page's Markdown is: `/install` is at `/install.md`, and `/` at `/index.md`. */
+export const markdownPath = (page: string) => `${page === "/" ? "/index" : page}.md`;
+
 export const nav: Array<{ title: string; links: NavLink[] }> = [
   {
     title: "Start",
