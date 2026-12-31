@@ -14,6 +14,7 @@ const types: Record<string, string> = {
   webp: "image/webp",
   jpg: "image/jpeg",
   js: "text/javascript; charset=utf-8",
+  css: "text/css; charset=utf-8",
   html: "text/html; charset=utf-8",
 };
 

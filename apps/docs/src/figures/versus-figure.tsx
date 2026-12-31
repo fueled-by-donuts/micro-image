@@ -27,7 +27,7 @@ export default function VersusFigure({ tools }: { tools: readonly Tool[] }) {
           ? "Compare load time, photo size and JavaScript"
           : "Compare load time and photo size"
       }
-      caption={`Shorter is better. Load time is from the page request until the large photo has arrived, at 10 Mbps with 40 ms of latency. WebKit is the engine of Safari.${hasScripts ? " JavaScript is everything the page downloads, React included." : ""}`}
+      caption={`Shorter is better. Load time is from the page request until the large photo has arrived, at 10 Mbps with 40 ms of latency. WebKit is the engine of Safari.${hasScripts ? " JavaScript is everything the page downloads, its framework included." : ""}`}
     >
       <div className="flex flex-wrap gap-x-6 gap-y-3 border-b border-line px-4 py-3 sm:px-5">
         <Segmented

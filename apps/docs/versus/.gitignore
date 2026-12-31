@@ -5,6 +5,8 @@ dist/
 dist-ssr/
 .astro/
 .next-*/
+.nuxt-*/
+.output-*/
 # copies the build scripts make
 /next/scene.mjs
 /next/next-env.d.ts
@@ -12,3 +14,4 @@ dist-ssr/
 /next/src/
 /astro/src/
 /ipx/photos.mjs
+/nuxt/app/

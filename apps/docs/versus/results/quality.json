@@ -64,6 +64,16 @@
   "height": 899,
   "score": 67.5
  },
+ "596bee9ef4c6742f.jpg": {
+  "width": 1280,
+  "height": 959,
+  "score": 73.9
+ },
+ "aad7a4ef07e6a2fd.avif": {
+  "width": 1280,
+  "height": 959,
+  "score": 66.8
+ },
  "0ea58b6a1d8291b0.webp": {
   "width": 1536,
   "height": 1150,
@@ -109,6 +119,11 @@
   "height": 1198,
   "score": 69
  },
+ "ca3705c27c693b44.jpg": {
+  "width": 1536,
+  "height": 1150,
+  "score": 74.5
+ },
  "543e2ae82db551fd.webp": {
   "width": 768,
   "height": 575,
@@ -153,5 +168,10 @@
   "width": 800,
   "height": 599,
   "score": 71.9
+ },
+ "5f9a3396d02a2a8b.jpg": {
+  "width": 768,
+  "height": 575,
+  "score": 75.5
  }
 }

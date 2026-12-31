@@ -196,6 +196,42 @@
     "jsKb": 67.4,
     "file": "100ab30d40a46ace.avif",
     "need": 1029
+   },
+   "micro-image-nuxt": {
+    "ms": 163,
+    "min": 157,
+    "max": 167,
+    "allMs": 186,
+    "heroKb": 42.8,
+    "photosKb": 65.6,
+    "photos": 4,
+    "jsKb": 50.2,
+    "file": "0b7c160dfb9e2add.avif",
+    "need": 1029
+   },
+   "nuxt-img": {
+    "ms": 253,
+    "min": 251,
+    "max": 258,
+    "allMs": 305,
+    "heroKb": 146.2,
+    "photosKb": 208.4,
+    "photos": 4,
+    "jsKb": 51.3,
+    "file": "596bee9ef4c6742f.jpg",
+    "need": 1029
+   },
+   "nuxt-picture": {
+    "ms": 182,
+    "min": 178,
+    "max": 184,
+    "allMs": 204,
+    "heroKb": 57.9,
+    "photosKb": 85,
+    "photos": 4,
+    "jsKb": 51.2,
+    "file": "aad7a4ef07e6a2fd.avif",
+    "need": 1029
    }
   },
   "Laptop": {
@@ -390,6 +426,42 @@
     "jsKb": 67.4,
     "file": "234c16118aedc456.avif",
     "need": 1536
+   },
+   "micro-image-nuxt": {
+    "ms": 201,
+    "min": 199,
+    "max": 205,
+    "allMs": 229,
+    "heroKb": 83.9,
+    "photosKb": 118,
+    "photos": 4,
+    "jsKb": 50.2,
+    "file": "79af8ab5d465571d.avif",
+    "need": 1536
+   },
+   "nuxt-img": {
+    "ms": 301,
+    "min": 298,
+    "max": 304,
+    "allMs": 367,
+    "heroKb": 204.5,
+    "photosKb": 285.2,
+    "photos": 4,
+    "jsKb": 51.3,
+    "file": "ca3705c27c693b44.jpg",
+    "need": 1536
+   },
+   "nuxt-picture": {
+    "ms": 198,
+    "min": 195,
+    "max": 200,
+    "allMs": 227,
+    "heroKb": 80.4,
+    "photosKb": 115.7,
+    "photos": 4,
+    "jsKb": 51.2,
+    "file": "841f51efe04a1940.avif",
+    "need": 1536
    }
   },
   "Desktop": {
@@ -583,6 +655,42 @@
     "photos": 4,
     "jsKb": 67.4,
     "file": "cac4820478d9be65.avif",
+    "need": 768
+   },
+   "micro-image-nuxt": {
+    "ms": 130,
+    "min": 127,
+    "max": 134,
+    "allMs": 162,
+    "heroKb": 23.5,
+    "photosKb": 37.7,
+    "photos": 4,
+    "jsKb": 50.2,
+    "file": "ad10b87c324b38fc.avif",
+    "need": 768
+   },
+   "nuxt-img": {
+    "ms": 180,
+    "min": 180,
+    "max": 184,
+    "allMs": 201,
+    "heroKb": 57.9,
+    "photosKb": 82.3,
+    "photos": 4,
+    "jsKb": 51.3,
+    "file": "5f9a3396d02a2a8b.jpg",
+    "need": 768
+   },
+   "nuxt-picture": {
+    "ms": 132,
+    "min": 129,
+    "max": 134,
+    "allMs": 161,
+    "heroKb": 22.9,
+    "photosKb": 33.6,
+    "photos": 4,
+    "jsKb": 51.2,
+    "file": "c0bd09e2feddeeb0.avif",
     "need": 768
    }
   }
