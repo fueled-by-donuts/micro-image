@@ -20,6 +20,7 @@ describe("imageMarkup", () => {
     );
     expect(image.sizes).toBe("auto, (max-width: 1200px) 100vw, 1200px");
     expect(image).toMatchObject({ loading: "lazy", alt: "Hero" });
+    expect(image.fetchpriority).toBeUndefined();
   });
 
   it("gives an eager image a sizes that needs no JavaScript", () => {
@@ -27,6 +28,12 @@ describe("imageMarkup", () => {
 
     expect(image.srcset).toContain("1200w");
     expect(image.sizes).toBe("(max-width: 1200px) 100vw, 1200px");
+  });
+
+  it("asks for an eager image before the page's other files", () => {
+    const { image } = imageMarkup({ _micro, loading: "eager" }, config);
+
+    expect(image.fetchpriority).toBe("high");
   });
 
   it("lets a written sizes and generator options win", () => {

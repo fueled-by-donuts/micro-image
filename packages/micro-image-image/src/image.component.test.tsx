@@ -269,6 +269,24 @@ describe("Image — first paint", () => {
     expect(img().getAttribute("sizes")).toBe("(max-width: 800px) 100vw, 800px");
   });
 
+  it("asks for an eager image, and the preload link React writes for it, before the page's scripts", () => {
+    const { container, img } = serverHtml(
+      <Image src={SRC} width={800} height={600} loading="eager" />
+    );
+
+    expect(img().getAttribute("fetchpriority")).toBe("high");
+    const preload = container.querySelector("link[rel=preload]")!;
+    expect(preload.getAttribute("fetchpriority")).toBe("high");
+    expect(preload.getAttribute("imagesrcset")).toBe(img().getAttribute("srcset"));
+  });
+
+  it("leaves a lazy image at the browser's own priority", () => {
+    const { container, img } = serverHtml(<Image src={SRC} width={800} height={600} />);
+
+    expect(img().hasAttribute("fetchpriority")).toBe(false);
+    expect(container.querySelector("link[rel=preload]")).toBeNull();
+  });
+
   it("leaves the server's sizes alone when React takes over, so nothing is fetched twice", async () => {
     const image = <Image src={SRC} width={800} height={600} loading="eager" alt="a cat" />;
     const { container, img } = serverHtml(image);
