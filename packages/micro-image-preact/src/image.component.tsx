@@ -204,6 +204,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
           {!failed && (
             <img
               loading={loading}
+              fetchpriority={loading === "eager" ? "high" : undefined}
               {...imgSources}
               ref={imageRef}
               onLoad={() => {

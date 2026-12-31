@@ -132,6 +132,7 @@ export default function Image<GeneratorOptions extends IProviderOptions = IProvi
           catchUp(img);
         }}
         loading={loading()}
+        fetchpriority={loading() === "eager" ? "high" : undefined}
         sizes={sizes()}
         srcset={srcset()}
         src={measured() ? undefined : urlForWidth(5)(500)}

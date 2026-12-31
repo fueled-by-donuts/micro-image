@@ -256,6 +256,14 @@ describe("in the server's HTML", () => {
     expect(box().style.backgroundImage).toBe(`url("${PLACEHOLDER}")`);
   });
 
+  it("asks for an eager image before the page's scripts, and not for a lazy one", () => {
+    parse("eager");
+    expect(attribute("fetchpriority")).toBe("high");
+
+    parse("lazy");
+    expect(attribute("fetchpriority")).toBeNull();
+  });
+
   it.each(["eager", "lazy"] as const)("leaves the %s image alone on hydration", async (name) => {
     parse(name);
     const element = img();

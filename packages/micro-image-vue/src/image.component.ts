@@ -181,6 +181,8 @@ const Image = defineComponent(
           failedSrc.value === current
             ? null
             : h("img", {
+                // First, so that one written on the component wins.
+                fetchpriority: loading.value === "eager" ? "high" : undefined,
                 ...mergeProps(imageAttrs, {
                   onLoad: () => (loadedSrc.value = current),
                   onError: () => (failedSrc.value = current),
