@@ -1,0 +1,32 @@
+---
+import { Picture } from "astro:assets";
+import hero from "../photos/photo-0.jpg";
+import one from "../photos/photo-1.jpg";
+import two from "../photos/photo-2.jpg";
+import three from "../photos/photo-3.jpg";
+import { css, heroSizes, heroWidth, tall, text, thumbSizes, thumbWidth, title } from "../../../scene.mjs";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>A page with four photos</title>
+    <style set:html={css} is:inline></style>
+  </head>
+  <body>
+    <main>
+      <h1>{title}</h1>
+      <p>{text}</p>
+      <div class="hero">
+        <Picture src={hero} formats={["avif", "webp"]} alt="Sandstone towers" layout="constrained" width={heroWidth} height={tall(heroWidth)} sizes={heroSizes} priority />
+      </div>
+      <div class="row">
+        <div class="thumb"><Picture src={one} alt="Sandstone towers" layout="constrained" width={thumbWidth} height={tall(thumbWidth)} sizes={thumbSizes} formats={["avif", "webp"]} /></div>
+        <div class="thumb"><Picture src={two} alt="Sandstone towers" layout="constrained" width={thumbWidth} height={tall(thumbWidth)} sizes={thumbSizes} formats={["avif", "webp"]} /></div>
+        <div class="thumb"><Picture src={three} alt="Sandstone towers" layout="constrained" width={thumbWidth} height={tall(thumbWidth)} sizes={thumbSizes} formats={["avif", "webp"]} /></div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+---
+import { Image } from "@micro-image/astro/components";
+import { css, heroSizes, text, thumbSizes, title } from "../../../scene.mjs";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>A page with four photos</title>
+    <style set:html={css} is:inline></style>
+  </head>
+  <body>
+    <main>
+      <h1>{title}</h1>
+      <p>{text}</p>
+      <div class="hero">
+        <Image src="../photos/photo-0.jpg" alt="Sandstone towers" loading="eager" sizes={heroSizes} />
+      </div>
+      <div class="row">
+        <div class="thumb"><Image src="../photos/photo-1.jpg" alt="Sandstone towers" sizes={thumbSizes} /></div>
+        <div class="thumb"><Image src="../photos/photo-2.jpg" alt="Sandstone towers" sizes={thumbSizes} /></div>
+        <div class="thumb"><Image src="../photos/photo-3.jpg" alt="Sandstone towers" sizes={thumbSizes} /></div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "versus-vite",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@unpic/react": "1.0.2",
+    "openimg": "1.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6",
+    "vite": "8.4.6",
+    "vite-imagetools": "12.0.2"
+  }
+}

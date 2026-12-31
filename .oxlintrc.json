@@ -40,5 +40,11 @@
       "rules": { "react/immutability": "off" }
     }
   ],
-  "ignorePatterns": ["**/dist/**", "**/.next/**", "**/node_modules/**", "**/*.d.ts"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.next/**",
+    "**/node_modules/**",
+    "**/*.d.ts",
+    "apps/docs/versus/recordings/**"
+  ]
 }

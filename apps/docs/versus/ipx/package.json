@@ -1,0 +1,8 @@
+{
+  "name": "versus-ipx",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ipx": "4.1.0"
+  }
+}
