@@ -21,13 +21,6 @@ export const rivals = [
   "@unpic/react",
 ] as const satisfies ReadonlyArray<(typeof strategies)[number]>;
 
-/** The three components, for a figure that compares only those. */
-export const components = ["micro-image", "next/image", "@unpic/react"] as const;
-
-/** Why two of the three are often equal, and what AVIF changes. Under each of those figures. */
-export const componentsNote =
-  "next/image and @unpic/react are at their default settings. Both send WebP, and @unpic/react uses next/image's server. With AVIF turned on, next/image's files are up to 16% smaller, and still larger than micro-image's.";
-
 /** What each one adds to the page's JavaScript, in kilobytes after gzip, without React. */
 export const javascript: Record<(typeof strategies)[number], number> = {
   "micro-image": 2.2,
@@ -54,21 +47,6 @@ export interface Screen {
   kb: Cells;
   /** Milliseconds from the document request until the image had downloaded. */
   ms: Cells;
-  /** How wide each layout makes the photo, in CSS px. */
-  boxes: readonly number[];
-}
-
-/** One photo's kilobytes, for a component on a screen in a layout. */
-export const photoKb = (
-  screen: Screen,
-  name: (typeof strategies)[number],
-  layout: (typeof layouts)[number]
-) => screen.kb[strategies.indexOf(name)][layouts.indexOf(layout)];
-
-/** `2.2 KB`, `501 KB`, `1.7 MB`. */
-export function formatKb(kb: number): string {
-  if (kb >= 1000) return `${(kb / 1024).toFixed(1)} MB`;
-  return `${kb < 10 ? Number(kb.toFixed(1)) : Math.round(kb)} KB`;
 }
 
 export const screens: readonly Screen[] = [
@@ -93,7 +71,6 @@ export const screens: readonly Screen[] = [
       [352, 216, 168, 113],
       [355, 217, 168, 113],
     ],
-    boxes: [1920, 768, 632, 240],
   },
   {
     name: "Laptop",
@@ -116,7 +93,6 @@ export const screens: readonly Screen[] = [
       [743, 352, 353, 169],
       [741, 353, 351, 168],
     ],
-    boxes: [1280, 768, 616, 240],
   },
   {
     name: "Phone",
@@ -139,6 +115,5 @@ export const screens: readonly Screen[] = [
       [275, 259, 172, 203],
       [275, 275, 275, 202],
     ],
-    boxes: [375, 343, 164, 240],
   },
 ];

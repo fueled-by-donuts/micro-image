@@ -10,17 +10,10 @@ module.exports = {
   // The Dockerfile sets this to "standalone". Everywhere else runs `next start`.
   output: process.env.NEXT_OUTPUT,
   reactStrictMode: true,
-  images: {
-    // The live comparison is the only page that uses next/image. Another photo, or a file
-    // that scripts/warm-images.mjs didn't make, could take more memory than the site has.
-    localPatterns: [
-      { pathname: showcaseImages[0], search: "" },
-      // the benchmark's photos, which are not in the site's container
-      { pathname: "/bench/**", search: "" },
-    ],
-    // a year, so that the files made for the container are never made again
-    minimumCacheTTL: 31_536_000,
-  },
+  // No page of the site uses next/image, only the benchmark, and its photos are not in the
+  // site's container. Making a large file takes more memory than the container has, so
+  // the site refuses every other photo.
+  images: { localPatterns: [{ pathname: "/bench/**", search: "" }] },
   // /api/meta shares the proxy's address guard, which is TypeScript source
   transpilePackages: ["micro-image-cache"],
   headers: async () =>

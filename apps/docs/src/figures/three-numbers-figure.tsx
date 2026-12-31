@@ -21,7 +21,7 @@ export default function ThreeNumbersFigure() {
   return (
     <Figure
       id="three-numbers"
-      title="I. Compare load time, photo size and JavaScript"
+      title="Compare load time, photo size and JavaScript"
       caption="Shorter is better in all three. JavaScript is what the tool adds to the page after gzip, without React. @unpic/react is its Next.js version, which includes next/image."
     >
       <div className="flex flex-wrap gap-x-6 gap-y-3 border-b border-line px-4 py-3 sm:px-5">
