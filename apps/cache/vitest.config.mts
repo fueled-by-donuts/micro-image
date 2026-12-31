@@ -19,7 +19,7 @@ export default defineConfig({
       // nobody tests as absent rather than as 0%. Naming src/** instead keeps
       // untested files in the denominator, which is the number worth reporting.
       include: ["src/**/*.ts"],
-      // vitest 4 ships an empty default `exclude`, so the suite's own files
+      // vitest 5 ships an empty default `exclude`, so the suite's own files
       // have to be dropped here or they inflate every metric.
       exclude: [
         "src/**/*.test.ts",

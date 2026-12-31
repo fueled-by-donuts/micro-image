@@ -1,4 +1,4 @@
-import { bench, describe } from "vitest";
+import { test } from "vitest";
 import { generateUrl as microImage, urlBuilder as microImageBuilder } from "./micro-image";
 import { generateUrl as ipx, urlBuilder as ipxBuilder } from "./ipx";
 import { generateUrl as imgproxy, urlBuilder as imgproxyBuilder } from "./imgproxy";
@@ -18,10 +18,13 @@ const options: IProviderOptions = { url: BASE, src: SRC, width: 800, quality: 75
 
 const budget = { time: 300, warmupTime: 50 };
 
-describe("generateUrl — single call", () => {
-  bench("micro-image", () => void microImage(options), budget);
-  bench("ipx", () => void ipx(options), budget);
-  bench("imgproxy", () => void imgproxy(options), budget);
+test("generateUrl — single call", async ({ bench }) => {
+  await bench.compare(
+    bench("micro-image", () => void microImage(options)),
+    bench("ipx", () => void ipx(options)),
+    bench("imgproxy", () => void imgproxy(options)),
+    budget
+  );
 });
 
 /** Mirrors generateSrcSet in image.component.tsx: 19 widths, 100w to 1900w. */
@@ -32,8 +35,11 @@ function srcSet(urlBuilder: (o: IProviderOptions) => UrlForWidth) {
     .join(", ");
 }
 
-describe("generateSrcSet — 19 candidates, once per image", () => {
-  bench("micro-image", () => void srcSet(microImageBuilder), budget);
-  bench("ipx", () => void srcSet(ipxBuilder), budget);
-  bench("imgproxy", () => void srcSet(imgproxyBuilder), budget);
+test("generateSrcSet — 19 candidates, once per image", async ({ bench }) => {
+  await bench.compare(
+    bench("micro-image", () => void srcSet(microImageBuilder)),
+    bench("ipx", () => void srcSet(ipxBuilder)),
+    bench("imgproxy", () => void srcSet(imgproxyBuilder)),
+    budget
+  );
 });
