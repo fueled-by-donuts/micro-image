@@ -1,5 +1,17 @@
 # @micro-image/astro
 
+## 0.0.10
+
+### Patch Changes
+
+- 83f6263: Ask for an eager image before the page's scripts.
+
+  `loading="eager"` now also sets `fetchpriority="high"`. Over HTTP/2 the server can then send the
+  photo first, which finished it 26 to 106 ms sooner in Chromium. Keep `eager` for the image above the
+  fold: every eager image on a page gets the same priority.
+
+- ecb28a8: Say which plugin a Next.js app needs, in the error for an image the build did not read. It now names `withMicroImage()` from `@micro-image/next/plugin`.
+
 ## 0.0.9
 
 ### Patch Changes
