@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import React from "react";
 import { ImageCacheProvider } from "@micro-image/image";
 import { keepName, Leaving } from "../components/prose.component";
+import { markdownPath } from "../markdown/convert";
 import { nav, repositoryUrl, siteUrl, type NavLink } from "./nav";
 
 const archivo = localFont({
@@ -256,6 +257,7 @@ export default function SiteLayout({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {page && <link rel="canonical" href={siteUrl(page.href)} />}
+        {page && <link rel="alternate" type="text/markdown" href={markdownPath(page.href)} />}
         {page && <meta property="og:url" content={siteUrl(page.href)} />}
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "next build",
+    "build": "next build && vite-node src/markdown/build.ts",
     "start": "next start",
     "benchmark": "vite-node bench/run.ts",
     "benchmark:compare": "vite-node bench/compare.ts",

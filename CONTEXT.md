@@ -193,6 +193,10 @@ the imgproxy app has to run with no key and no salt set; setting either one make
 reject everything `@micro-image/image` generates. The docs showcase renders its imgproxy
 section only when `NEXT_PUBLIC_IMGPROXY_URL` is set, and says so when it is not.
 
+The docs site answers coding agents in Markdown. After `next build`, `apps/docs/src/markdown/build.ts`
+turns every page in `nav` into `public/<page>.md` and writes `public/llms.txt`, both ignored by git.
+`next.config.js` sends a request with `Accept: text/markdown` to the `.md` file.
+
 ## Known bugs
 
 `BUGS.md` is the ledger. Read it before fixing anything in the proxy or the component — every
