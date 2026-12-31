@@ -34,6 +34,7 @@ export const nav: Array<{ title: string; links: NavLink[] }> = [
     title: "Compare",
     links: [
       { href: "/vs/next-image", label: "vs next/image" },
+      { href: "/vs/nuxt-image", label: "vs Nuxt Image" },
       { href: "/vs/unpic", label: "vs unpic" },
       { href: "/vs/astro-assets", label: "vs astro:assets" },
       { href: "/vs/vite-imagetools", label: "vs vite-imagetools" },

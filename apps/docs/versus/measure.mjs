@@ -2,6 +2,7 @@
  * Loads every recorded page in a real browser over HTTP/2, on a connection of 10 Mbps with 40 ms
  * of latency, and writes what each one cost to results/<browser>.json.
  *   node measure.mjs chromium|firefox|webkit [runs]
+ * ONLY=ipx,imagor measures those and keeps the other results.
  * The pages, scripts and photos all come from memory, so no server's speed is in the numbers.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -160,7 +161,13 @@ const results = {
   runs: Number(times),
   screens: {},
 };
-const ids = Object.keys(pages);
+const only = process.env.ONLY?.split(",");
+const ids = Object.keys(pages).filter((id) => !only || only.includes(id));
+const file = join(here, `results/${name}${process.env.TAG ?? ""}.json`);
+const kept = only ? JSON.parse(readFileSync(file, "utf8")) : undefined;
+for (const key of ["browser", "mbps", "latency", "runs"])
+  if (kept && kept[key] !== results[key])
+    throw new Error(`the other results have ${key} ${kept[key]}`);
 for (const [screenName, screen] of Object.entries(screens)) {
   const runs = Object.fromEntries(ids.map((id) => [id, []]));
   for (let run = 0; run < Number(times); run++) {
@@ -170,11 +177,11 @@ for (const [screenName, screen] of Object.entries(screens)) {
       runs[id].push(await load(id, screen, true).catch(() => load(id, screen, true)));
     }
   }
-  results.screens[screenName] = Object.fromEntries(
+  const measured = Object.fromEntries(
     ids.map((id) => {
       const all = runs[id];
       const ms = all.map((one) => one.ms);
-      const { file, need, photos } = all[0];
+      const { file: hero, need, photos } = all[0];
       const row = {
         ms: Math.round(middle(ms)),
         min: Math.round(Math.min(...ms)),
@@ -184,7 +191,7 @@ for (const [screenName, screen] of Object.entries(screens)) {
         photosKb: +all[0].photosKb.toFixed(1),
         photos,
         jsKb: +all[0].jsKb.toFixed(1),
-        file,
+        file: hero,
         need,
       };
       if (new Set(all.map((one) => one.file)).size > 1) row.unstable = true;
@@ -192,11 +199,9 @@ for (const [screenName, screen] of Object.entries(screens)) {
       return [id, row];
     })
   );
+  results.screens[screenName] = { ...kept?.screens[screenName], ...measured };
 }
 mkdirSync(join(here, "results"), { recursive: true });
-writeFileSync(
-  join(here, `results/${name}${process.env.TAG ?? ""}.json`),
-  `${JSON.stringify(results, null, 1)}\n`
-);
+writeFileSync(file, `${JSON.stringify(results, null, 1)}\n`);
 await browser.close();
 process.exit();

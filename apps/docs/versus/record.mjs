@@ -1,7 +1,7 @@
 /**
  * Records every page and every file a browser that reads AVIF can ask it for, from the real
  * servers, into recordings/. The site replays them (src/pages/api/versus/[...path].ts).
- * record.sh starts the servers and runs this.
+ * record.sh starts the servers and runs this. ONLY=ipx,imagor records those and keeps the rest.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -36,6 +36,7 @@ const types = {
 /** The originals, as the site under test would serve them. The proxies fetch from here. */
 const folders = {
   [`${live("micro-image-next")}/_next/`]: join(here, "next/.next-micro-image-next/"),
+  [`${live("micro-image-nuxt")}/`]: join(here, "nuxt/.output-micro-image-nuxt/public/"),
   [`${live("micro-image-astro")}/`]: join(here, "astro/dist/micro-image-astro/"),
   "/": join(here, "photos/"),
 };
@@ -77,27 +78,37 @@ const next = async (id, port, images = {}) => ({
   under: "/_next/static",
   images: { ...images, "/_next/image": `${local(port)}${live(id)}/_next/image` },
 });
+const nuxt = async (id, port, images) => ({
+  html: await (await fetch(`${local(port)}${live(id)}/`)).text(),
+  root: join(here, `nuxt/.output-${id}/public/_nuxt`),
+  under: "/_nuxt",
+  images,
+});
 
 const cache = { "/cache": `${local(4100)}/cache` };
 const pages = {
-  "micro-image": built("vite", "micro-image", cache),
-  "unpic-ipx": built("vite", "unpic-ipx", { "/_ipx/": `${local(7103)}/` }),
-  openimg: built("vite", "openimg", { "/img": `${local(7105)}/img` }),
-  "openimg-sized": built("vite", "openimg-sized", { "/img": `${local(7105)}/img` }),
-  "vite-imagetools": built("vite", "vite-imagetools"),
-  "next-image": await next("next-image", 7110),
-  "next-image-avif": await next("next-image-avif", 7111),
-  "micro-image-next": await next("micro-image-next", 7112, cache),
-  "astro-image": built("astro", "astro-image"),
-  "astro-picture": built("astro", "astro-picture"),
-  "micro-image-astro": built("astro", "micro-image-astro", cache),
-  "micro-image-proxy": {
-    ...server("micro-image-proxy", 4100, (i, w) => `/cache?image=${original(i)}&amp;width=${w}`),
-  },
-  imgproxy: server("imgproxy", 7120, (i, w) => `/insecure/rs:fit:${w}:0/plain/${original(i)}`),
-  ipx: server("ipx", 7103, (i, w) => `/w_${w},f_auto/photo-${i}.jpg`),
-  imagor: server("imagor", 7121, (i, w) => `/unsafe/${w}x0/${original(i)}`),
-  thumbor: server("thumbor", 7122, (i, w) => `/unsafe/${w}x0/${original(i)}`),
+  "micro-image": () => built("vite", "micro-image", cache),
+  "unpic-ipx": () => built("vite", "unpic-ipx", { "/_ipx/": `${local(7103)}/` }),
+  openimg: () => built("vite", "openimg", { "/img": `${local(7105)}/img` }),
+  "openimg-sized": () => built("vite", "openimg-sized", { "/img": `${local(7105)}/img` }),
+  "vite-imagetools": () => built("vite", "vite-imagetools"),
+  "next-image": () => next("next-image", 7110),
+  "next-image-avif": () => next("next-image-avif", 7111),
+  "micro-image-next": () => next("micro-image-next", 7112, cache),
+  "astro-image": () => built("astro", "astro-image"),
+  "astro-picture": () => built("astro", "astro-picture"),
+  "micro-image-astro": () => built("astro", "micro-image-astro", cache),
+  "nuxt-img": () => nuxt("nuxt-img", 7113, { "/_ipx/": `${local(7113)}${live("nuxt-img")}/_ipx/` }),
+  "nuxt-picture": () =>
+    nuxt("nuxt-picture", 7114, { "/_ipx/": `${local(7114)}${live("nuxt-picture")}/_ipx/` }),
+  "micro-image-nuxt": () => nuxt("micro-image-nuxt", 7115, cache),
+  "micro-image-proxy": () =>
+    server("micro-image-proxy", 4100, (i, w) => `/cache?image=${original(i)}&amp;width=${w}`),
+  imgproxy: () =>
+    server("imgproxy", 7120, (i, w) => `/insecure/rs:fit:${w}:0/plain/${original(i)}`),
+  ipx: () => server("ipx", 7103, (i, w) => `/w_${w},f_auto/photo-${i}.jpg`),
+  imagor: () => server("imagor", 7121, (i, w) => `/unsafe/${w}x0/${original(i)}`),
+  thumbor: () => server("thumbor", 7122, (i, w) => `/unsafe/${w}x0/${original(i)}`),
 };
 
 /** The images a browser that reads AVIF can pick: a <picture>'s first <source>, or the <img>. */
@@ -128,16 +139,17 @@ const walk = (folder) =>
     .filter((entry) => entry.isFile() && /\.(js|css)$/.test(entry.name))
     .map((entry) => join(entry.parentPath, entry.name));
 
-rmSync(out, { recursive: true, force: true });
+const only = process.env.ONLY?.split(",");
+if (!only) rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "files"), { recursive: true });
 function keep(body, extension) {
   const name = `${createHash("sha256").update(body).digest("hex").slice(0, 16)}.${extension}`;
   writeFileSync(join(out, "files", name), body);
   return name;
 }
-const only = process.env.ONLY?.split(",");
-for (const [id, { html: written, root, under = "", images }] of Object.entries(pages)) {
+for (const [id, open] of Object.entries(pages)) {
   if (only && !only.includes(id)) continue;
+  const { html: written, root, under = "", images } = await open();
   // an address that Astro wants whole, and the site has on its own origin
   const html = written.replaceAll("http://versus.invalid", "");
   const manifest = { "/": keep(html, "html") };

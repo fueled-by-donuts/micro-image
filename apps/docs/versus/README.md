@@ -5,15 +5,15 @@ scripts, and every photo a browser can ask for, as the tool's own server answere
 the recordings back at `/versus-live/<id>` (`src/pages/api/versus/[...path].ts`), so a reader loads
 each tool's real output from the same server over the same connection.
 
-| Folder or file              | What it is                                                             |
-| --------------------------- | ---------------------------------------------------------------------- |
-| `scene.mjs`                 | The page every tool renders: its text, CSS and `sizes`                 |
-| `vite/` `next/` `astro/`    | The apps, one page for each tool                                       |
-| `ipx/` `openimg/`           | The two image servers that run on Node                                 |
-| `record.sh`, `record.mjs`   | Build, serve and record every page into `recordings/`                  |
-| `measure.mjs`               | Load times in three browsers, into `results/<browser>.json`            |
-| `quality.mjs`               | SSIMULACRA2 scores of the large photos, into `results/quality.json`    |
-| `proxies.sh`, `proxies.mjs` | CPU, wait and memory of the image servers, into `results/proxies.json` |
+| Folder or file                   | What it is                                                             |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `scene.mjs`                      | The page every tool renders: its text, CSS and `sizes`                 |
+| `vite/` `next/` `astro/` `nuxt/` | The apps, one page for each tool                                       |
+| `ipx/` `openimg/`                | The two image servers that run on Node                                 |
+| `record.sh`, `record.mjs`        | Build, serve and record every page into `recordings/`                  |
+| `measure.mjs`                    | Load times in three browsers, into `results/<browser>.json`            |
+| `quality.mjs`                    | SSIMULACRA2 scores of the large photos, into `results/quality.json`    |
+| `proxies.sh`, `proxies.mjs`      | CPU, wait and memory of the image servers, into `results/proxies.json` |
 
 The pages read their numbers from `results/`, so a new run changes the tables, the figures and the
 numbers in the text. Read the text again after a run: a sentence can stop being true.
@@ -45,7 +45,12 @@ docker cp versus:/versus/recordings - | tar xf -
 ```
 
 `record.sh` installs the published packages. To record a build that is not on npm, copy the tarballs
-of `npm pack` into the container and name them in `MICRO_IMAGE`, `MICRO_NEXT` and `MICRO_ASTRO`.
+of `npm pack` into the container and name them in `MICRO_IMAGE`, `MICRO_NEXT`,
+`MICRO_ASTRO` and `MICRO_VUE`.
+
+To add a tool to the recordings without a new run of the others, start its server and set
+`ONLY=<id>,<id>` for `record.mjs` and `measure.mjs`. The browsers must be the versions in
+`results/`, or `measure.mjs` stops.
 
 For the load times, in the same container:
 
