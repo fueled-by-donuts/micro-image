@@ -330,9 +330,10 @@ impl App {
     /// image would be downloaded and retried on every hit, but briefly and not on disk: the
     /// next attempt may work.
     fn stand_in(&self, id: &str, source: &Source, original: Record) -> Record {
-        let expires = Instant::now() + FAILED_MAX_AGE;
-        // the first failure sets it, so requests for other variants cannot keep it longer
-        let _ = source.expires.set(expires);
+        // the first failure sets it, for every variant
+        let expires = *source
+            .expires
+            .get_or_init(|| Instant::now() + FAILED_MAX_AGE);
         let record = Record {
             expires: Some(expires),
             ..original

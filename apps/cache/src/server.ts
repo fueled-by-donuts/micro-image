@@ -821,33 +821,34 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         let output: CacheRecord;
 
         try {
+          // The probe failed, so nothing says whether this is an animation. An encode
+          // that worked would keep its first frame only and be cached as a good answer.
           if (probed.size === null) {
-            // undecodable, so there is no size to build an output id from
-            output = await encode();
-          } else {
-            // Named by the source's content, not its url: a source replaced in
-            // place never matches its old outputs, and one file behind two urls
-            // is encoded once.
-            const outputId = `output:${buildOutputId(etagFor(imageBuffer), {
-              sourceWidth: probed.size.width,
-              sourceHeight: probed.size.height,
-              maxHeight,
-              mime: outputMime,
-              quality: effectiveQuality(outputMime, resolved.quality, avifChroma),
-              width: resolved.width ?? maxWidth,
-              blur: resolved.blur,
-            })}`;
-
-            // Another request may have made these exact bytes already, or be
-            // making them now. The entry is an alias of the same buffer.
-            output =
-              fromCache(outputId) ??
-              (await coalesce(outputId, async () => {
-                const encoded = await encode();
-                toCache(outputId, encoded);
-                return encoded;
-              }));
+            throw new Error("unsupported image format");
           }
+
+          // Named by the source's content, not its url: a source replaced in
+          // place never matches its old outputs, and one file behind two urls
+          // is encoded once.
+          const outputId = `output:${buildOutputId(etagFor(imageBuffer), {
+            sourceWidth: probed.size.width,
+            sourceHeight: probed.size.height,
+            maxHeight,
+            mime: outputMime,
+            quality: effectiveQuality(outputMime, resolved.quality, avifChroma),
+            width: resolved.width ?? maxWidth,
+            blur: resolved.blur,
+          })}`;
+
+          // Another request may have made these exact bytes already, or be
+          // making them now. The entry is an alias of the same buffer.
+          output =
+            fromCache(outputId) ??
+            (await coalesce(outputId, async () => {
+              const encoded = await encode();
+              toCache(outputId, encoded);
+              return encoded;
+            }));
         } catch (error) {
           // The bytes are already here and the client wants an image, so serve
           // the original rather than turning one undecodable payload into a 500.
@@ -859,11 +860,9 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
             "transform failed, serving the original bytes"
           );
 
-          const expiresAt = Date.now() + failedMaxAge * 1000;
           // The held original goes too, since its bytes, or the probe remembered for
-          // them, may be what failed. The first failure sets when, so requests for
-          // other variants cannot keep it longer.
-          source.expiresAt ??= expiresAt;
+          // them, may be what failed. The first failure sets when, for every variant.
+          const expiresAt = (source.expiresAt ??= Date.now() + failedMaxAge * 1000);
 
           const fallback = { contentType: upstreamContentType, buffer: imageBuffer, expiresAt };
           toCache(id, fallback);
