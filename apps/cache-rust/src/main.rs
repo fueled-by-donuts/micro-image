@@ -6,6 +6,7 @@ mod guard;
 mod image;
 mod log;
 mod lru;
+mod meta;
 mod options;
 mod record;
 mod scans;

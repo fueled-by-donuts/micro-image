@@ -57,12 +57,19 @@ pub struct Config {
 }
 
 /// An upstream original, and what is learnt from it once.
-struct Source {
-    record: Record,
+pub(crate) struct Source {
+    pub(crate) record: Record,
     probe: OnceCell<Option<Probe>>,
     /// Set by the first conversion that fails. Its bytes, or the probe kept above, may be what
     /// failed, so a retry after this downloads and probes again.
     expires: OnceLock<Instant>,
+}
+
+impl Source {
+    /// When to give up on what failed. The first failure sets it, for every variant.
+    pub(crate) fn failed_until(&self) -> Instant {
+        *self.expires.get_or_init(|| Instant::now() + FAILED_MAX_AGE)
+    }
 }
 
 impl Held for Arc<Source> {
@@ -86,7 +93,7 @@ impl Held for Arc<Decoded> {
     }
 }
 
-type Fallible<T, E> = Result<T, Arc<E>>;
+pub(crate) type Fallible<T, E> = Result<T, Arc<E>>;
 
 pub struct App {
     upstream: Upstream,
@@ -95,7 +102,7 @@ pub struct App {
     slots: Semaphore,
     /// See `DEFAULT_MISS_CONCURRENCY` in apps/cache.
     misses: Semaphore,
-    max_held_pixels: f64,
+    pub(crate) max_held_pixels: f64,
     responses: Mutex<ByteLru<Record>>,
     sources: Mutex<ByteLru<Arc<Source>>>,
     /// Decoded pixels by source and load shrink. Decoding is most of the cost of a small
@@ -177,7 +184,7 @@ impl App {
             .await
     }
 
-    async fn probe(&self, source: &Source) -> Option<Probe> {
+    pub(crate) async fn probe(&self, source: &Source) -> Option<Probe> {
         let body = source.record.body.clone();
         *source
             .probe
@@ -222,7 +229,7 @@ impl App {
             .map(Some)
     }
 
-    async fn encode(
+    pub(crate) async fn encode(
         &'static self,
         source: Arc<Source>,
         probe: Probe,
@@ -234,7 +241,6 @@ impl App {
         let decoded = self.decoded(&source, probe, load_shrink).await?;
         let body = source.record.body.clone();
         let encode_as = mime.clone();
-        let original_answers = probe.original_answers(&mime, options.target_width(), options.blur);
         let drop_scans = self.drop_jpeg_scans;
         let encoded = self
             .transform(move || {
@@ -262,9 +268,6 @@ impl App {
             .await
             .map_err(Arc::new)?;
 
-        if original_answers && source.record.body.len() <= encoded.len() {
-            return Ok(source.record.relabelled(&mime));
-        }
         Ok(Record::new(&mime, encoded.into()))
     }
 
@@ -284,6 +287,21 @@ impl App {
 
         let _slot = self.misses.acquire().await.unwrap();
         let source = self.source(&options.image).await?;
+        if options.meta {
+            let (record, failure) = self.read_meta(source).await?;
+            let Some(error) = failure else {
+                return Ok(self.store(id, record));
+            };
+            // briefly and not on disk, like a failed transform: the next attempt may work
+            let fields = format!(
+                "\"err\":{},\"image\":{}",
+                json!({ "message": *error }),
+                Value::from(&*options.image)
+            );
+            log::line(log::WARN, &fields, "no placeholder");
+            self.responses.lock().unwrap().set(&id, record.clone());
+            return Ok(record);
+        }
         let upstream_mime = options::response_mime(&source.record.content_type);
         let relay = || source.record.relabelled(&upstream_mime);
 
@@ -319,7 +337,13 @@ impl App {
                 let key = output_id.clone();
                 self.encoding
                     .run(&output_id, move || async move {
-                        let record = self.encode(source, probe, options, mime, chroma).await?;
+                        let original = probe
+                            .original_answers(&mime, options.target_width(), options.blur)
+                            .then(|| source.record.relabelled(&mime));
+                        let encoded = self.encode(source, probe, options, mime, chroma).await?;
+                        let record = original
+                            .filter(|original| original.body.len() <= encoded.body.len())
+                            .unwrap_or(encoded);
                         self.responses.lock().unwrap().set(&key, record.clone());
                         Ok(record)
                     })
@@ -340,12 +364,8 @@ impl App {
     /// image would be downloaded and retried on every hit, but briefly and not on disk: the
     /// next attempt may work.
     fn stand_in(&self, id: &str, source: &Source, original: Record) -> Record {
-        // the first failure sets it, for every variant
-        let expires = *source
-            .expires
-            .get_or_init(|| Instant::now() + FAILED_MAX_AGE);
         let record = Record {
-            expires: Some(expires),
+            expires: Some(source.failed_until()),
             ..original
         };
         self.responses.lock().unwrap().set(id, record.clone());
@@ -408,7 +428,7 @@ async fn cache(State(app): State<&'static App>, uri: Uri, headers: HeaderMap) ->
         return json_reply(error.status, json!({ "error": error.client_message }));
     }
 
-    let negotiated = options.format.is_none();
+    let negotiated = !options.meta && options.format.is_none();
     if negotiated {
         options.format = options::negotiate(text(&headers, header::ACCEPT)).map(str::to_string);
     }
