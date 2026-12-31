@@ -101,6 +101,14 @@ describe("the photo on the home page", () => {
     expect(screen.queryByText("Drag this edge")).toBeNull();
   });
 
+  it("starts narrower when scrolling is what widens it", () => {
+    stubBrowser({ pinned: true });
+    renderStage();
+
+    expect(readout("The box")[0]).toBe("300 px");
+    expect(screen.getByText("Scroll, or drag this edge")).toBeDefined();
+  });
+
   it("follows the reader's window", () => {
     renderStage();
 

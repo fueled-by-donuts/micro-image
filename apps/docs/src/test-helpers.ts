@@ -12,6 +12,8 @@ interface FakeBrowser {
   density?: number;
   /** Whether it can decode the AVIF the figures try it with. */
   avif?: boolean;
+  /** Whether the window has room to keep the home page's figure on screen. */
+  pinned?: boolean;
 }
 
 export function stubBrowser({
@@ -19,6 +21,7 @@ export function stubBrowser({
   windowWidth = 1440,
   density = 2,
   avif = true,
+  pinned = false,
 }: FakeBrowser = {}) {
   vi.stubGlobal(
     "ResizeObserver",
@@ -42,6 +45,11 @@ export function stubBrowser({
     }
   );
   vi.stubGlobal("devicePixelRatio", density);
+  vi.stubGlobal("matchMedia", () => ({
+    matches: pinned,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
   vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(windowWidth);
 }
 
