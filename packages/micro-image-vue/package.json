@@ -3,13 +3,16 @@
   "version": "0.0.13",
   "description": "Responsive images for Vue, sized to their container and served by your own proxy",
   "keywords": [
+    "avif",
     "image",
+    "image-optimization",
     "nuxt",
     "responsive-images",
     "srcset",
     "vite",
     "vite-plugin",
-    "vue"
+    "vue",
+    "webp"
   ],
   "license": "MIT",
   "repository": {

@@ -1,6 +1,16 @@
 {
   "name": "@micro-image/image",
   "version": "0.0.13",
+  "description": "Image component for React, sized to its container and served by your own proxy",
+  "keywords": [
+    "avif",
+    "image",
+    "image-optimization",
+    "react",
+    "responsive-images",
+    "srcset",
+    "webp"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

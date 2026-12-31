@@ -3,12 +3,15 @@
   "version": "0.0.13",
   "description": "Responsive images for Next.js, sized to their container and served by your own proxy",
   "keywords": [
+    "avif",
     "image",
+    "image-optimization",
     "next",
     "nextjs",
     "responsive-images",
     "srcset",
-    "turbopack"
+    "turbopack",
+    "webp"
   ],
   "license": "MIT",
   "repository": {

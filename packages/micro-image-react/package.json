@@ -3,12 +3,15 @@
   "version": "0.0.13",
   "description": "Responsive images for React, sized to their container and served by your own proxy",
   "keywords": [
+    "avif",
     "image",
+    "image-optimization",
     "react",
     "responsive-images",
     "srcset",
     "vite",
-    "vite-plugin"
+    "vite-plugin",
+    "webp"
   ],
   "license": "MIT",
   "repository": {

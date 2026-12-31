@@ -3,13 +3,16 @@
   "version": "0.0.13",
   "description": "Responsive images for Svelte, sized to their container and served by your own proxy",
   "keywords": [
+    "avif",
     "image",
+    "image-optimization",
     "responsive-images",
     "srcset",
     "svelte",
     "sveltekit",
     "vite",
-    "vite-plugin"
+    "vite-plugin",
+    "webp"
   ],
   "license": "MIT",
   "repository": {
