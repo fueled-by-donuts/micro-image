@@ -96,7 +96,7 @@ Cloudflare counts each width apart. micro-image offers up to 19 widths, so a pho
 ## Which ones deserve a page
 
 1. **Cloudflare Images, Vercel's image optimization and Cloudinary.** They charge by use, and a self-hosted proxy doesn't. The pages would compare price and file size. A live figure needs accounts with each of them.
-2. **Nuxt Image**, once `@micro-image/vue` is on npm. It is the most used tool without a page.
+2. **Nuxt Image.** `@micro-image/vue` is on npm and works in Nuxt. Nuxt Image is the most used tool without a page.
 3. **flyimg and webp_server_go.** The harness here already runs both.
 
 DeSource Image, srcset, Openinary, Keenpix and imgt are worth checking again in a few months. They have few users today.
