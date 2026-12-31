@@ -134,10 +134,10 @@ import Image from "@micro-image/vue";
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: a build from just after 0.0.12, with the proxy&apos;s defaults, AVIF at quality
-        50. The large photo is <Code>loading=&quot;eager&quot;</Code>. Use a later version than
-        0.0.12 with Nuxt: up to that one, the page also downloaded every original photo in the
-        background once it had loaded.
+        micro-image: a build from just after 0.0.12, with the proxy&apos;s defaults at the time,
+        AVIF at quality 50. The large photo is <Code>loading=&quot;eager&quot;</Code>. Use a later
+        version than 0.0.12 with Nuxt: up to that one, the page also downloaded every original photo
+        in the background once it had loaded.
       </li>
       <li>
         Nuxt Image: 2.2.1 on Nuxt 4.7.1, with its default quality and widths, and{" "}
