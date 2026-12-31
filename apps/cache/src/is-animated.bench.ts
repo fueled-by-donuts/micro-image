@@ -1,4 +1,4 @@
-import { bench, describe } from "vitest";
+import { test } from "vitest";
 import { isAnimated } from "./is-animated";
 import { makeJpeg, makeSharpAnimatedGif } from "./test-helpers";
 
@@ -31,13 +31,9 @@ const cases: Array<[string, Buffer]> = [
 ];
 
 for (const [label, buffer] of cases) {
-  describe(`isAnimated — ${label} (${Math.round(buffer.length / 1024)} kB)`, () => {
-    bench(
-      "header read via metadata()",
-      async () => {
-        await isAnimated(buffer);
-      },
-      budget
-    );
+  test(`isAnimated — ${label} (${Math.round(buffer.length / 1024)} kB)`, async ({ bench }) => {
+    await bench("header read via metadata()", async () => {
+      await isAnimated(buffer);
+    }).run(budget);
   });
 }
