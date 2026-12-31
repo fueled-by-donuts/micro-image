@@ -44,6 +44,10 @@ The component also works with [ipx and imgproxy](https://micro-image.sirois.xyz/
 - `@micro-image/astro`: the component and build plugin for Astro
 - `@micro-image/next`: the component and build plugin for Next.js
 - `@micro-image/react`: the component and build plugin for React on Vite, not published yet
+- `@micro-image/svelte`: the component and build plugin for Svelte and SvelteKit, not published yet
+- `@micro-image/vue`: the component and build plugin for Vue on Vite and Nuxt, not published yet
+- `@micro-image/solid`: the component and build plugin for Solid, not published yet
+- `@micro-image/preact`: the component and build plugin for Preact on Vite, not published yet
 - `micro_image`: a Flutter widget for the proxy, not published yet
 - `@micro-image/tsconfig`: shared `tsconfig.json`s used throughout the monorepo
 

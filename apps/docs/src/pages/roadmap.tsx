@@ -46,8 +46,25 @@ const Roadmap: PageWithLayout = () => (
       <li>
         A package for React with Vite, including the build plugin.{" "}
         <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
+        It also works in <A href="/install#vite">TanStack Start and React Router</A>.
       </li>
-      <li>Packages for Vue and Svelte.</li>
+      <li>
+        A package for Svelte and SvelteKit, including the build plugin.{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/svelte`}>The example app</A> already uses it.
+      </li>
+      <li>
+        A package for Vue and Nuxt, including the build plugin. The{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/vue`}>Vue</A> and{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/nuxt`}>Nuxt</A> example apps already use it.
+      </li>
+      <li>
+        A package for Solid, including the build plugin.{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/solid`}>The example app</A> already uses it.
+      </li>
+      <li>
+        A package for Preact with Vite.{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/preact`}>The example app</A> already uses it.
+      </li>
       <li>
         <A href={`${repositoryUrl}/tree/main/packages/micro-image-flutter`}>A Flutter widget</A>.
         You can install it from Git today. It isn't on pub.dev yet.
@@ -65,7 +82,6 @@ const Roadmap: PageWithLayout = () => (
 
     <H2 id="later">{sections.later}</H2>
     <List>
-      <li>Packages for Solid and Preact.</li>
       <li>
         Images whose URL is only known at runtime, without setting <Code>width</Code> and{" "}
         <Code>height</Code>.

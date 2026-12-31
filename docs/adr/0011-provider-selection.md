@@ -29,8 +29,8 @@ import { ipx } from "@micro-image/next/providers";
 </ImageCacheProvider>;
 ```
 
-- **The exports are `microImage`, `ipx` and `imgproxy`.** `@micro-image/image`, `/next`, `/react`
-  and `/astro` each have the path, so nobody installs a second package.
+- **The exports are `microImage`, `ipx` and `imgproxy`.** Every published
+  package has the path, so nobody installs a second one.
 - **It is one entry, not one per provider.** Next.js 16.5.3 drops the unused exports of one entry
   under Turbopack and webpack, and so does Vite 8. Separate entries would be more public API for no
   gain on a current Next.js.
