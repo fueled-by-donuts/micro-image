@@ -69,7 +69,7 @@ before any JavaScript runs.
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | `src`              | A quoted relative path to an avif, gif, jpg, png or webp file. A full URL also works, with `width` and `height`.                 |
 | `alt`              | The alt text. Left out, it is empty, which marks the image as decorative.                                                        |
-| `loading`          | `lazy` by default. Pass `eager` for the image above the fold.                                                                    |
+| `loading`          | `lazy` by default. Pass `eager` for the image above the fold, which also loads before the page's scripts.                        |
 | `sizes`            | Needed only for an eager image that is narrower than the window. Without it, the browser picks a file for the full window width. |
 | `objectFit`        | `cover`, `contain` or `none` (the default).                                                                                      |
 | `generatorOptions` | `quality`, `format` and `blur` for the proxy.                                                                                    |

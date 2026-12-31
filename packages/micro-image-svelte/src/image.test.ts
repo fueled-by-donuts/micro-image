@@ -36,6 +36,11 @@ describe("the server's HTML", () => {
     expect(body).toContain("data:image/webp;base64,AAAA");
   });
 
+  it("asks for an eager image before the page's scripts, and not for a lazy one", () => {
+    expect(attribute(html({ loading: "eager" }), "fetchpriority")).toBe("high");
+    expect(attribute(html(), "fetchpriority")).toBeUndefined();
+  });
+
   it("lets a written sizes win", () => {
     expect(attribute(html({ loading: "eager", sizes: "50vw" }), "sizes")).toBe("50vw");
   });

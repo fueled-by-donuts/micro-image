@@ -276,6 +276,14 @@ describe("an eager image in the server's HTML", () => {
     expect(img().getAttribute("sizes")).toBe("(max-width: 800px) 100vw, 800px");
   });
 
+  it("is asked for before the page's scripts, and a lazy one is not", () => {
+    serve(eager());
+    expect(img().getAttribute("fetchpriority")).toBe("high");
+
+    serve(<Image _micro={eagerMicro} />);
+    expect(img().hasAttribute("fetchpriority")).toBe(false);
+  });
+
   it("is left alone by hydration, so nothing is fetched twice", async () => {
     serve(eager());
     const element = img();

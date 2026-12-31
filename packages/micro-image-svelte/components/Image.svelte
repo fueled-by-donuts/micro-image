@@ -85,6 +85,7 @@
       <img
         bind:this={img}
         {loading}
+        fetchpriority={loading === "eager" ? "high" : undefined}
         sizes={sources.sizes}
         srcset={sources.srcset}
         src={sources.src}

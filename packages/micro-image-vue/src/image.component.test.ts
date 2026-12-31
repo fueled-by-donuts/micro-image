@@ -109,6 +109,17 @@ describe("an eager image in the server's HTML", () => {
     expect(boxStyle(container).backgroundImage).toContain(placeholder);
   });
 
+  it("is asked for before the page's scripts, unless another priority is written", async () => {
+    const priority = async (props: object) => {
+      const { img } = await serverHtml(Image, { _micro, ...props });
+      return img().getAttribute("fetchpriority");
+    };
+
+    expect(await priority({ loading: "eager" })).toBe("high");
+    expect(await priority({ loading: "eager", fetchpriority: "low" })).toBe("low");
+    expect(await priority({})).toBeNull();
+  });
+
   it("is left alone when Vue takes over, so nothing is fetched twice", async () => {
     const { container, img, hydrate } = await serverHtml(Image, {
       ...written,
