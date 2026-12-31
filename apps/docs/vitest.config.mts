@@ -7,9 +7,7 @@ export default defineConfig({
   resolve: {
     // The `test` task runs before anything is built.
     alias: {
-      "@micro-image/image/providers": source(
-        "../../packages/micro-image-image/src/providers.ts"
-      ),
+      "@micro-image/image/providers": source("../../packages/micro-image-image/src/providers.ts"),
       "@micro-image/image": source("../../packages/micro-image-image/src/index.tsx"),
     },
   },
