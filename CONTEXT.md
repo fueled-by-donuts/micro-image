@@ -95,7 +95,7 @@ Every dependency is pinned to an explicit range. Nothing resolves `latest`.
   `disableSemantics: true` is now an import of `dist/all-colors-only.css`.
 - **React** 19, Next.js 16 pages router, **tsdown** for the published package. It ships
   dual ESM/CJS behind an `exports` map and declares `"type": "module"`.
-- **vitest** 4 on Vite 8. `apps/cache` and `apps/docs` name their configs `vitest.config.mts`
+- **vitest** 5 on Vite 8. `apps/cache` and `apps/docs` name their configs `vitest.config.mts`
   because neither package is `"type": "module"` and Vite will not load an ESM `.ts` config.
 - **rolldown** 1.6, a devDependency of `packages/micro-image-image` and
   `packages/micro-image-plugin-react`. It is the bundler tsdown already runs; it is declared

@@ -13,7 +13,7 @@ when a change touches them.
 Node 24, npm workspaces, turbo 2. TypeScript 7 everywhere. tsdown builds the published
 packages; oxlint and oxfmt cover the whole repo as single binaries, not per-package tasks.
 `apps/cache` is Fastify + sharp, `apps/docs` is Next.js 16 (pages router) on Tailwind 4, and
-the React component targets React 19. Tests are vitest 4.
+the React component targets React 19. Tests are vitest 5.
 
 `CONTEXT.md` § Toolchain carries the exact pins and the breaking changes behind them.
 
