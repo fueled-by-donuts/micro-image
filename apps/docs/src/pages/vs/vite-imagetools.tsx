@@ -70,7 +70,9 @@ const ViteImagetools: PageWithLayout = () => (
     <H2 id="code">{sections.code}</H2>
     <div className="my-6 flex flex-col gap-4">
       <CodeBlock title="With micro-image" language="tsx">
-        {`<Image src="https://example.com/towers.jpg" alt="Sandstone towers" width={4} height={3} />`}
+        {`import Image from "@micro-image/react";
+
+<Image src="./towers.jpg" alt="Sandstone towers" />`}
       </CodeBlock>
       <CodeBlock title="With vite-imagetools" language="tsx">
         {`import towers from "./towers.jpg?w=250;500;750&format=avif;webp;jpg&as=picture";
@@ -92,9 +94,8 @@ const ViteImagetools: PageWithLayout = () => (
     <P>
       micro-image writes the <Code>srcset</Code> and, for a lazy photo, the <Code>sizes</Code>.
       vite-imagetools gives you the files, and you write the markup. micro-image&apos;s build plugin
-      for a plain Vite app isn&apos;t on npm yet, so there you type the photo&apos;s URL and
-      proportions. <A href="/install#next">Next.js</A> and <A href="/install#astro">Astro</A> have
-      one.
+      reads the photo&apos;s proportions, in <A href="/install#react-vite">React with Vite</A>,{" "}
+      <A href="/install#next">Next.js</A> and <A href="/install#astro">Astro</A>.
     </P>
 
     <H2 id="choose">{sections.choose}</H2>
@@ -109,8 +110,9 @@ const ViteImagetools: PageWithLayout = () => (
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: its next release, with the proxy&apos;s defaults, AVIF at quality 50. The large
-        photo is <Code>loading=&quot;eager&quot;</Code>.
+        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
+        the proxy&apos;s defaults, AVIF at quality 50. The large photo is{" "}
+        <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>
         vite-imagetools: 12.0.2 with its default quality, in AVIF, WebP and JPEG. The large photo

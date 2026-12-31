@@ -94,18 +94,19 @@ const Openimg: PageWithLayout = () => (
       </li>
       <li>
         You want a blurred preview for any photo. micro-image only shows one behind an eager photo
-        that has no <Code>sizes</Code>, in Next.js and Astro.
+        that has no <Code>sizes</Code>, and it needs the build plugin.
       </li>
     </List>
     <P>
       If you use openimg, set <Code>width</Code> to about twice the photo&apos;s widest size on the
-      page. To switch, <A href="/install#react">add micro-image to a React app</A>.
+      page. To switch, <A href="/install#react-vite">add micro-image to a Vite app</A>.
     </P>
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: its next release, with the proxy&apos;s defaults, AVIF at quality 50. The large
-        photo is <Code>loading=&quot;eager&quot;</Code>.
+        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
+        the proxy&apos;s defaults, AVIF at quality 50. The large photo is{" "}
+        <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>
         openimg: 1.1.1 with its default breakpoints and its own Node handler, and{" "}
