@@ -3,6 +3,11 @@
 
 # micro-image
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg" />
+  <img src=".github/logo-light.svg" alt="" width="360" />
+</picture>
+
 This project is a multi-package with 2 main components:
 
 - A self-hosted image proxy, meant to cache and compress images
