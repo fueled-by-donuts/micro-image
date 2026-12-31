@@ -1,5 +1,9 @@
 # @micro-image/image
 
+## 0.0.13
+
+No changes in this release.
+
 ## 0.0.12
 
 ## 0.0.11
