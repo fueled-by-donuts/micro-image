@@ -1575,14 +1575,27 @@ describe("bug ledger", () => {
     expect((await sharp(res.rawPayload).metadata()).format).toBe("png");
   });
 
-  it("returns a smaller original that already answers the request", async () => {
-    const jpeg = await makeJpeg({ width: 200, height: 150, content: "noise", quality: 1 });
+  it.each(["image/jpeg", "image/jpg"])(
+    "returns a smaller %s original that already answers the request",
+    async (contentType) => {
+      const jpeg = await makeJpeg({ width: 200, height: 150, content: "noise", quality: 1 });
+      origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType } });
+
+      const res = await get({ image: `${origin.url}/cat.jpg`, width: "200" });
+
+      expect(res.rawPayload.equals(jpeg)).toBe(true);
+      expect(res.headers["content-type"]).toBe(contentType);
+      expect(res.headers["cache-control"]).toContain("immutable");
+    }
+  );
+
+  it("does not return a larger original, even one that answers the request", async () => {
+    const jpeg = await makeJpeg({ width: 200, height: 150, quality: 100 });
     origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
 
     const res = await get({ image: `${origin.url}/cat.jpg`, width: "200" });
 
-    expect(res.rawPayload.equals(jpeg)).toBe(true);
-    expect(res.headers["cache-control"]).toContain("immutable");
+    expect(res.rawPayload.byteLength).toBeLessThan(jpeg.byteLength);
   });
 
   describe("BUG-39: a failed conversion is kept for a minute", () => {
