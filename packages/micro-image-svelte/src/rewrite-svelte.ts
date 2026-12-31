@@ -16,8 +16,11 @@ const images: ImageExport[] = [{ module: "@micro-image/svelte", name: "default" 
  * Svelte's parser returns no scopes. So a file is rewritten only when the name it
  * gives the component is used for nothing else, which leaves nothing to shadow it.
  */
-export function transformSvelte(code: string, id: string): TransformResult | null {
-  if (!mayRewrite(code, images)) return null;
+export function transformSvelte(source: string, id: string): TransformResult | null {
+  if (!mayRewrite(source, images)) return null;
+
+  // Svelte's parser counts its offsets without the byte order mark.
+  const code = source.replace(/^\uFEFF/, "");
 
   const root = parseSvelte(code);
   if (!root) return null;
@@ -35,6 +38,7 @@ export function transformSvelte(code: string, id: string): TransformResult | nul
       statements: scripts.flatMap(({ content }) => content.body),
       template: [root.fragment],
       importsAfter: importing.content.start,
+      entitiesDecoded: true,
     }) ?? null
   );
 }
@@ -59,18 +63,23 @@ function parseSvelte(code: string): SvelteRoot | undefined {
     return parseRoot(code);
   } catch {
     // Svelte parses styles too, and this runs before a preprocessor turns SCSS into CSS.
-    const style = /(<style(?:\s[^>]*)?>)([^]*?)<\/style\s*>/.exec(code);
-    if (!style) return undefined;
-    const start = style.index + style[1].length;
-    const end = start + style[2].length;
-    try {
-      const root = parseRoot(code.slice(0, start) + " ".repeat(end - start) + code.slice(end));
-      // Proof that the blanked text was the file's stylesheet, and not some of its code.
-      const content = root.css?.content;
-      return content?.start === start && content.end === end ? root : undefined;
-    } catch {
-      return undefined;
+    for (const style of code.matchAll(/(<style(?:\s[^>]*)?>)([^]*?)<\/style\s*>/g)) {
+      const root = parseWithoutStyle(code, style.index + style[1].length, style[2].length);
+      if (root) return root;
     }
+    return undefined;
+  }
+}
+
+function parseWithoutStyle(code: string, start: number, length: number): SvelteRoot | undefined {
+  const end = start + length;
+  try {
+    const root = parseRoot(code.slice(0, start) + " ".repeat(length) + code.slice(end));
+    // Proof that the blanked text was the file's stylesheet, and not some of its code.
+    const content = root.css?.content;
+    return content?.start === start && content.end === end ? root : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -118,7 +127,11 @@ export const rewriteSvelte = (): Plugin => ({
     // Ahead of Svelte's plugin wherever each is listed, and of its preprocessors.
     order: "pre",
     filter: {
-      id: { include: /\.svelte$/, exclude: /[\\/]node_modules[\\/]/ },
+      // A framework may load a page again under a query. Vite's `?raw` and `?url` are not code.
+      id: {
+        include: /\.svelte(?:\?|$)/,
+        exclude: [/[\\/]node_modules[\\/]/, /[?&](?:raw|url|direct)(?:[&=]|$)/],
+      },
       code: images[0].module,
     },
     handler: transformSvelte,

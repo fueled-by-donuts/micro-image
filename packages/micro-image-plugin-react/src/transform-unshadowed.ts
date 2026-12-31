@@ -64,6 +64,8 @@ export interface UnshadowedFile {
   template: Node[];
   /** See `Rewriter.finish`. */
   importsAfter: number;
+  /** The parser gives `a&b.jpg` for `src="a&amp;b.jpg"`, as Babel does. */
+  entitiesDecoded?: boolean;
   maxNames?: number;
 }
 
@@ -151,7 +153,7 @@ export function rewriteUnshadowed(
     return name;
   };
   // ESTree parsers leave the entities in `src="a&amp;b.jpg"` undecoded.
-  if (elements.some(hasEntityInSrc)) return undefined;
+  if (!file.entitiesDecoded && elements.some(hasEntityInSrc)) return undefined;
   for (const element of elements.sort((a, b) => a.start - b.start)) {
     rewriter.rewrite(element as unknown as OpeningElement, generateUid);
   }

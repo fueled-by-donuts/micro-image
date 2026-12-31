@@ -30,11 +30,12 @@ const config = (options?: MicroImageOptions) => ({
 });
 
 describe("the Vite plugin", () => {
-  it("gives a bare src the size and URL of its file", async () => {
+  // A framework may load a page again under a query, for the browser's copy.
+  it.each(["page.svelte", "page.svelte?split=1"])("reads the image in %s", async (page) => {
     await build({
       ...config({ origin: "https://site.example", devOrigin: "http://dev.example" }),
       build: {
-        lib: { entry: "page.svelte", formats: ["es"], fileName: () => "page.js" },
+        lib: { entry: join(root, page), formats: ["es"], fileName: () => "page.js" },
         rolldownOptions: { external: [/^svelte/, "@micro-image/svelte"] },
       },
     });

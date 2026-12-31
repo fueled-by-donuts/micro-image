@@ -77,6 +77,27 @@ import _micro from "./hero.jpg?micro";
     expect(out).toContain(`<Image _micro={_micro} />\n${style}`);
   });
 
+  it("finds that style after another one", () => {
+    const style = `<style lang="scss">$gap: 1px; // it's</style>`;
+    const out = run(`<!-- <style>x</style> -->${page(ours, `<Image src="./a.jpg" />${style}`)}`);
+
+    expect(out).toContain(`<Image _micro={_micro} />${style}`);
+  });
+
+  it("decodes an entity in the path, and is not put off by one in a URL", () => {
+    const remote = `<Image src="https://x.com/?a=1&b=2" width={1} height={1} />`;
+    const out = run(page(ours, `<Image src="./a&amp;b.jpg" />${remote}`));
+
+    expect(out).toContain(`import _micro from "./a&b.jpg?micro";`);
+    expect(out).toContain(`<Image _micro={_micro} />${remote}`);
+  });
+
+  it("reads a file that starts with a byte order mark", () => {
+    const code = page(ours, `<Image src="./hero.jpg" />`);
+
+    expect(run(`\uFEFF${code}`)).toBe(run(code));
+  });
+
   it.each([
     ["a type", "type P = ComponentProps<typeof Image>;", ""],
     ["a property", "const o = { Image: 1 }; o.Image;", ""],

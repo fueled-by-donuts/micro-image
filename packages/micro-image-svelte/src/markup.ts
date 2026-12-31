@@ -56,12 +56,12 @@ export function imageSources(
 ): { src?: string; srcset?: string; sizes?: string } {
   if (measuredWidth === 0) return {};
 
-  const options = {
-    url: config.cacheProxyUrl,
-    src: resolveImage(props).src,
+  const { format, quality, blur } = {
     ...config.defaultGeneratorOptions,
     ...props.generatorOptions,
   };
+  const { src } = resolveImage(props);
+  const options = { url: config.cacheProxyUrl, src, format, quality, blur };
   const urlBuilder = getUrlBuilder(config.provider);
   // A written width is often the display size, so only the build's caps the ladder.
   const intrinsicWidth = props._micro?.width;
