@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { build, createServer } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import microImage from "./vite";
 
 let root: string;
@@ -32,9 +32,10 @@ afterAll(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-const buildLibrary = (origin?: string) =>
+const buildLibrary = (origin?: string, base?: string) =>
   build({
     root,
+    base,
     logLevel: "silent",
     plugins: [microImage({ origin })],
     build: {
@@ -70,6 +71,31 @@ describe("vite build", () => {
 
     expect(tiny.src).toMatch(/^https:\/\/example\.com\/assets\/tiny-[\w-]+\.png$/);
     expect([tiny.width, tiny.height]).toEqual([8, 4]);
+  });
+
+  it("names the origin with a relative base too, wherever the page is opened", async () => {
+    await buildLibrary("https://example.com", "./");
+    // The browser resolves the asset against the script's own address.
+    const code = (await readFile(join(root, "dist", "main.js"), "utf8")).replaceAll(
+      "import.meta.url",
+      "globalThis.scriptUrl"
+    );
+    const heroSrc = async (page: string, script: string) => {
+      vi.stubGlobal("location", new URL(page));
+      vi.stubGlobal("scriptUrl", script);
+      const file = join(root, "dist", `${new URL(script).host.replace(":", "-")}.js`);
+      await writeFile(file, code);
+      const { hero } = await import(file);
+      vi.unstubAllGlobals();
+      return hero.src;
+    };
+
+    expect(await heroSrc("http://localhost:4173/a/b", "http://localhost:4173/main.js")).toMatch(
+      /^https:\/\/example\.com\/assets\/hero-/
+    );
+    expect(await heroSrc("https://example.com/", "https://cdn.example/main.js")).toMatch(
+      /^https:\/\/cdn\.example\/assets\/hero-/
+    );
   });
 
   it("keeps transparency in the placeholder instead of flattening it onto black", async () => {

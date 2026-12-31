@@ -98,7 +98,7 @@ export class Rewriter {
 
     // `src` goes, because a written `src` would win over `_micro.src`. The
     // relative path is the file on disk, not a URL the proxy can fetch.
-    this.#output.remove(whitespaceBefore(this.#code, srcAttribute.start!), srcAttribute.end!);
+    this.#output.remove(removalStart(this.#code, srcAttribute.start!), srcAttribute.end!);
     // After any type arguments, which sit between the name and the props.
     const afterName = element.typeArguments?.end ?? element.name.end!;
     this.#output.appendLeft(afterName, ` _micro={${local}}`);
@@ -124,9 +124,13 @@ export class Rewriter {
   }
 }
 
-/** Start of the whitespace that separates an attribute from what precedes it. */
-function whitespaceBefore(code: string, index: number): number {
+/**
+ * Where to cut an attribute from: the whitespace before it goes too, unless the
+ * line above may end in a `//` comment, which would then swallow what follows.
+ */
+function removalStart(code: string, index: number): number {
   let start = index;
   while (start > 0 && /\s/.test(code[start - 1])) start--;
-  return start;
+  const lineStart = code.lastIndexOf("\n", start - 1) + 1;
+  return code.slice(lineStart, start).includes("//") ? index : start;
 }

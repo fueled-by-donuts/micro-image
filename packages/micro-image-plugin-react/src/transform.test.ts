@@ -20,6 +20,15 @@ export const Hero = () => <Image _micro={_micro} alt="Hero" />;`);
     ).toContain(`<Image _micro={_micro} width={800} objectFit="cover" />`);
   });
 
+  it("keeps the line break that ends a comment before the src", () => {
+    expect(
+      run(`import Image from "@micro-image/image";
+<Image
+  // the hero
+  src="./hero.jpg" alt="Hero" />;`)
+    ).toContain(`  // the hero\n   alt="Hero" />`);
+  });
+
   it("puts _micro after explicit type arguments", () => {
     expect(
       run(`import Image from "@micro-image/image";

@@ -24,6 +24,13 @@ export interface MicroImageOptions {
 const query = "?micro";
 
 /**
+ * With a relative `base`, which SvelteKit's browser build always has, `asset` is an
+ * absolute URL on whatever address the page was opened at. Only its path is known to
+ * be on `origin` too. An asset on another host, such as a CDN, keeps its address.
+ */
+const pathOnThisSite = '(globalThis.location ? asset.replace(`${location.origin}/`, "/") : asset)';
+
+/**
  * Only `./vite` wraps this. It leans on Vite's `?no-inline` and its asset URLs, so
  * the other bundlers unplugin targets would build wrong output. Next.js has its
  * own loader over `metaModule`, because unplugin has no Turbopack target.
@@ -33,6 +40,7 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
   let devServer: ViteDevServer | undefined;
   let serving = false;
   let cacheDirectory: string | undefined;
+  let assetUrl = "asset";
 
   const resolveOrigin = () => {
     const origin = typeof options.origin === "function" ? options.origin() : options.origin;
@@ -69,13 +77,14 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
           // `no-inline` stops Vite turning a small file into a data URI, which the
           // proxy could not fetch.
           assetQuery: "?no-inline",
-          assetUrl: "asset",
+          assetUrl,
         });
       },
     },
     vite: {
       configResolved(config) {
         serving = config.command === "serve";
+        if (config.base === "" || config.base === "./") assetUrl = pathOnThisSite;
         // under `node_modules/.vite` by default
         cacheDirectory = join(config.cacheDir, "micro-image");
       },
