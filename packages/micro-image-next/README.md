@@ -96,7 +96,8 @@ This works in a server component, such as the root layout. A server component ca
 but it can't call one.
 
 `@micro-image/next/providers` also exports `imgproxy`, and `microImage`, the default. Your bundle leaves
-out `ipx` and `imgproxy` unless you import them.
+out `ipx` and `imgproxy` unless you import them. Next.js 16.2 and 16.3 with Turbopack are the exception: importing one
+provider there ships all three, which adds about 0.2 kB after gzip.
 
 ## When `src` is not a quoted path
 

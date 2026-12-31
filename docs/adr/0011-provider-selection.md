@@ -33,7 +33,10 @@ import { ipx } from "@micro-image/next/providers";
   and `/astro` each have the path, so nobody installs a second package.
 - **It is one entry, not one per provider.** Next.js 16.5.3 drops the unused exports of one entry
   under Turbopack and webpack, and so does Vite 8. Separate entries would be more public API for no
-  gain.
+  gain on a current Next.js.
+- **Turbopack before Next.js 16.4 is the exception.** It puts every export of a client file in the
+  bundle, so an app that imports `ipx` ships `imgproxy` too. 16.2.0, 16.3.0 and 16.3.8 do, and 16.4.6
+  and 16.5.0 don't. An app that passes no provider is unaffected. The cost is about 0.2 kB after gzip.
 - **Without `provider`, the images come from micro-image.** An app on ipx or imgproxy therefore still
   ships micro-image's builder, because the component falls back to it. That builder measured 239 B
   minified and 48 B gzip when this ADR was first drafted, which is not worth making `provider` required.
@@ -47,7 +50,7 @@ function passed from a server component to a client one. The build stops with "F
 passed directly to Client Components". With "use client" at the top of `/providers`, the import is a
 client reference, which React accepts.
 
-Three layouts were built with a root layout that imports `ipx`:
+Three layouts were built on Next.js 16.5.3, with a root layout that imports `ipx`:
 
 | layout of `/providers`                                        | Turbopack      | webpack             |
 | ------------------------------------------------------------- | -------------- | ------------------- |
