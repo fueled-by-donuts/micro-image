@@ -34,6 +34,10 @@
     {
       "files": ["examples/tanstack-start/**"],
       "rules": { "nextjs/no-head-element": "off" }
+    },
+    {
+      "files": ["packages/micro-image-preact/**"],
+      "rules": { "react/immutability": "off" }
     }
   ],
   "ignorePatterns": ["**/dist/**", "**/.next/**", "**/node_modules/**", "**/*.d.ts"]
