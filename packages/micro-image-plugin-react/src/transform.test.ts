@@ -20,6 +20,15 @@ export const Hero = () => <Image _micro={_micro} alt="Hero" />;`);
     ).toContain(`<Image _micro={_micro} width={800} objectFit="cover" />`);
   });
 
+  it("keeps the line break that ends a comment before the src", () => {
+    expect(
+      run(`import Image from "@micro-image/image";
+<Image
+  // the hero
+  src="./hero.jpg" alt="Hero" />;`)
+    ).toContain(`  // the hero\n   alt="Hero" />`);
+  });
+
   it("puts _micro after explicit type arguments", () => {
     expect(
       run(`import Image from "@micro-image/image";
@@ -63,6 +72,24 @@ const _micro = 1;
 import Image from "@micro-image/image";
 <Image src="./a.jpg" />;`)
     ).toMatch(/^"use client";\nimport _micro from "\.\/a\.jpg\?micro";\n/);
+  });
+
+  it("keeps a JSX pragma first, because compilers ignore one that follows an import", () => {
+    expect(
+      run(`// a page
+/** @jsxImportSource preact */
+import Image from "@micro-image/image";
+<Image src="./a.jpg" />;`)
+    ).toMatch(/^\/\/ a page\n\/\*\* @jsxImportSource preact \*\/\nimport _micro from/);
+  });
+
+  it("keeps a JSX pragma that follows a directive above the import", () => {
+    expect(
+      run(`"use client";
+/** @jsxImportSource preact */
+import Image from "@micro-image/image";
+<Image src="./a.jpg" />;`)
+    ).toMatch(/^"use client";\n\/\*\* @jsxImportSource preact \*\/\nimport _micro from/);
   });
 
   it("parses plain JSX in a .jsx file", () => {
