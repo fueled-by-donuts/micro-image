@@ -37,7 +37,7 @@ import _micro0 from "./hero.jpg?micro";
 | `@micro-image/astro`           | `<Image>` in `.astro`         | `@astrojs/compiler-rs` |
 | `@micro-image/react`           | JSX, through `plugin-react`   | babel                  |
 | `@micro-image/solid`, planned  | JSX (same shape as React)     | babel                  |
-| `@micro-image/preact`, planned | JSX (same shape as React)     | babel                  |
+| `@micro-image/preact`          | JSX, through `plugin-react`   | babel                  |
 | `@micro-image/vue`, planned    | `<Image>` in SFC `<template>` | `@vue/compiler-sfc`    |
 | `@micro-image/svelte`, planned | `<Image>` in `.svelte`        | `svelte/compiler`      |
 
@@ -81,8 +81,8 @@ Not the DX the north star promises, but the pressure valve for the 1% the sugar 
 
 ## Scope guard
 
-**One framework at a time.** React, Astro and Next.js are built. Vue and Svelte come next, then
-Solid and Preact. A framework is done when an app installed from its packed tarball builds and
+**One framework at a time.** React, Preact, Astro and Next.js are built. Vue and Svelte
+come next, then Solid. A framework is done when an app installed from its packed tarball builds and
 `examples/run.mjs` checks the HTML.
 
 We ship our own `<Image>` beside the host's (ADR `0005`), and claim a bundler once a real project

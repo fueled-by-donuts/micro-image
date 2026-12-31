@@ -5,8 +5,9 @@
 //   node examples/run.mjs next --webpack
 //   node examples/run.mjs astro
 //   node examples/run.mjs react
+//   node examples/run.mjs preact
 //
-// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react
+// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react --filter=@micro-image/preact
 //
 // `--with next@16.2.0` replaces a version the example pins. `--dir <path>` keeps the app there.
 import { execFileSync } from "node:child_process";
@@ -46,6 +47,13 @@ const examples = {
   },
   react: {
     packages: ["image", "react"],
+    check: true,
+    html: "dist/index.html",
+    file: (path) => `dist${path}`,
+    images: 3,
+  },
+  preact: {
+    packages: ["preact"],
     check: true,
     html: "dist/index.html",
     file: (path) => `dist${path}`,

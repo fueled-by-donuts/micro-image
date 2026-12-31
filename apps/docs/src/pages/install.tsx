@@ -159,6 +159,10 @@ export const Page = () => (
       A package for React with Vite, including the build plugin, isn't on npm yet.{" "}
       <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
     </P>
+    <P>
+      The package for Preact with Vite isn't on npm yet either. It has{" "}
+      <A href={`${repositoryUrl}/tree/main/examples/preact`}>an example app</A> too.
+    </P>
 
     <H2 id="check">{sections.check}</H2>
     <P>

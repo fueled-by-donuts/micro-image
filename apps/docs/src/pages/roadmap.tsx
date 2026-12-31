@@ -47,6 +47,10 @@ const Roadmap: PageWithLayout = () => (
         A package for React with Vite, including the build plugin.{" "}
         <A href={`${repositoryUrl}/tree/main/examples/react`}>The example app</A> already uses it.
       </li>
+      <li>
+        A package for Preact with Vite.{" "}
+        <A href={`${repositoryUrl}/tree/main/examples/preact`}>The example app</A> already uses it.
+      </li>
       <li>Packages for Vue and Svelte.</li>
       <li>
         <A href={issue(57)}>Animated GIFs</A> resized and converted to animated WebP.
@@ -61,7 +65,7 @@ const Roadmap: PageWithLayout = () => (
 
     <H2 id="later">{sections.later}</H2>
     <List>
-      <li>Packages for Solid and Preact.</li>
+      <li>A package for Solid.</li>
       <li>
         Images whose URL is only known at runtime, without setting <Code>width</Code> and{" "}
         <Code>height</Code>.

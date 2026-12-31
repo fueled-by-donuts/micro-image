@@ -38,7 +38,7 @@ jobs:
         run: npm ci
 
       - name: Build the packages
-        run: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react
+        run: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react --filter=@micro-image/preact
 
       - name: Astro
         run: node examples/run.mjs astro
@@ -52,6 +52,9 @@ jobs:
       - name: React on Vite
         run: node examples/run.mjs react
 
+      - name: Preact on Vite
+        run: node examples/run.mjs preact
+
       # The oldest versions the packages accept
       - name: Astro 7.0
         run: node examples/run.mjs astro --with astro@7.0.0
@@ -61,3 +64,6 @@ jobs:
 
       - name: Vite 7.0
         run: node examples/run.mjs react --with vite@7.0.0 --with @vitejs/plugin-react@5.0.0
+
+      - name: Preact 10.19 on Vite 7.0
+        run: node examples/run.mjs preact --with preact@10.19.0 --with vite@7.0.0 --with @preact/preset-vite@2.10.2
