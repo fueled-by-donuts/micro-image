@@ -268,7 +268,7 @@ export default function SiteLayout({
         <meta property="og:image:height" content="630" />
         <meta
           property="og:image:alt"
-          content="Images sized to the box they fill. The code names a photo 5272px wide, 3,580 KB. At 300px wide on a 2× screen, the browser downloads 15 KB."
+          content="Images sized to the box they fill. On a desert photo, the code that shows it names a 3,580 KB file. At 300px wide on a 2× screen, the browser downloads 15 KB."
         />
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
