@@ -111,7 +111,7 @@ const ViteImagetools: PageWithLayout = () => (
     <Method id="method" title={sections.method}>
       <li>
         micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
-        the proxy&apos;s defaults, AVIF at quality 50. The large photo is{" "}
+        the proxy&apos;s defaults at the time, AVIF at quality 50. The large photo is{" "}
         <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>

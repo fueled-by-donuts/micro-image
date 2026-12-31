@@ -26,7 +26,7 @@ describe("the JPEG and the AVIF", () => {
   it("names both sizes, until the line leaves no room for one", () => {
     render(<SplitFigure />);
     expect(tag("JPEG").textContent).toBe("JPEG 44.1 KB");
-    expect(tag("AVIF").textContent).toBe("AVIF 23.5 KB");
+    expect(tag("AVIF").textContent).toBe("AVIF 29.8 KB");
     expect([hidden("JPEG"), hidden("AVIF")]).toEqual([false, false]);
 
     slide(line, 100);

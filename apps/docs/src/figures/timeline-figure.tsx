@@ -60,7 +60,7 @@ export default function TimelineFigure() {
           </Button>
         </div>
       }
-      caption="Measured in Chromium with Lighthouse's phone settings: 1.6 Mbps, 150 ms of latency and a processor four times slower than a laptop's. Each one is the median of 15 loads of a page with one photo and 60 KB of React. The server sends the first two pages as finished HTML."
+      caption="Measured in Chromium with Lighthouse's phone settings: 1.6 Mbps, 150 ms of latency and a processor four times slower than a laptop's. Each one is the median of 15 loads of a page with one photo and 68 KB of React. The server sends the first two pages as finished HTML."
     >
       <div className="grid sm:grid-cols-3">
         {modes.map(({ mode, code, note }, index) => (

@@ -103,7 +103,9 @@ const Imagor: PageWithLayout = () => (
     </List>
 
     <Method id="method" title={sections.method}>
-      <li>micro-image: the proxy&apos;s container with its defaults, AVIF at quality 50.</li>
+      <li>
+        micro-image: the proxy&apos;s container with its defaults at the time, AVIF at quality 50.
+      </li>
       <li>
         imagor: 1.11.1 with its defaults, plus <Code>IMAGOR_AUTO_AVIF</Code> and{" "}
         <Code>IMAGOR_AUTO_WEBP</Code>.

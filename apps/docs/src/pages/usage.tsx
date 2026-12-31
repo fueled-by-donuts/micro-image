@@ -111,7 +111,7 @@ const Usage: PageWithLayout = () => (
     <H2 id="quality">{sections.quality}</H2>
     <P>
       <Code>generatorOptions</Code> sets the quality, the format and the blur, and all three are
-      optional. The default quality is 50 for AVIF and 75 for WebP and JPEG. By default, the proxy
+      optional. The default quality is 56 for AVIF and 75 for WebP and JPEG. By default, the proxy
       sends AVIF or WebP to browsers that support them.
     </P>
     <CodeBlock title="page.tsx" language="tsx">
