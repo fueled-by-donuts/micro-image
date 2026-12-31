@@ -16,13 +16,15 @@
 //   node examples/run.mjs preact
 //   node examples/run.mjs next --provider ipx
 //
-// Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react --filter=@micro-image/svelte --filter=@micro-image/vue --filter=@micro-image/solid --filter=@micro-image/preact
+// Build the packages and the proxy first:
+//   npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react --filter=@micro-image/svelte --filter=@micro-image/vue --filter=@micro-image/solid --filter=@micro-image/preact --filter=micro-image-cache
 //
 // `--with next@16.2.0` replaces a version the example pins. `--dir <path>` keeps the app there.
 // `--provider ipx` or `--provider imgproxy` passes that provider, imported from `/providers`.
 //
 // Whatever the provider, the build must leave the ones nobody imported out of its JavaScript.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
 import {
   cpSync,
   existsSync,
@@ -32,6 +34,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,6 +77,8 @@ const examples = {
     packages: ["image", "next"],
     buildFlags: values.webpack ? ["--", "--webpack"] : [],
     html: ".next/server/app/index.html",
+    dynamicPage: "app/dynamic",
+    dynamicHtml: ".next/server/app/dynamic.html",
     // where a URL under the site's origin is on disk
     file: (path) => path.replace("/_next/", ".next/"),
     images: 3,
@@ -84,6 +89,8 @@ const examples = {
     packages: ["astro"],
     check: true,
     html: "dist/index.html",
+    dynamicPage: "src/pages/dynamic.astro",
+    dynamicHtml: "dist/dynamic/index.html",
     file: (path) => `dist${path}`,
     images: 3,
     scripts: ["server-js"],
@@ -185,12 +192,45 @@ const example = examples[name];
 if (!example) throw new Error(`Name an example: ${Object.keys(examples).join(" or ")}`);
 
 const app = values.dir ? resolve(values.dir) : mkdtempSync(join(tmpdir(), `micro-image-${name}-`));
-const run = (command, args, cwd = app) =>
-  execFileSync(command, args, {
-    cwd,
+
+// The dynamic page's photo is on a server of its own, and the build asks a real proxy for its
+// size. 1200 by 1600 once upright.
+const photo = readFileSync(join(root, "examples", "next", "app", "portrait.jpg"));
+const photoServer = createServer((_, response) =>
+  response.writeHead(200, { "content-type": "image/jpeg" }).end(photo)
+).listen(0, "127.0.0.1");
+await once(photoServer, "listening");
+const photoOrigin = `http://127.0.0.1:${photoServer.address().port}`;
+
+const portProbe = createServer().listen(0, "127.0.0.1");
+await once(portProbe, "listening");
+const proxyPort = portProbe.address().port;
+await once(portProbe.close(), "close");
+const proxyUrl = `http://127.0.0.1:${proxyPort}/cache`;
+const proxy = spawn(process.execPath, [join(root, "apps", "cache", "dist", "index.js")], {
+  env: { ...process.env, RENDER: "1", PORT: String(proxyPort), TRUSTED_ORIGINS: photoOrigin },
+  stdio: ["ignore", "ignore", "inherit"],
+});
+process.on("exit", () => proxy.kill());
+
+/** Not execFileSync, which would stop the photo's server while a build asks for it. */
+async function run(command, args) {
+  const child = spawn(command, args, {
+    cwd: app,
     stdio: ["ignore", "inherit", "inherit"],
-    env: { ...process.env, SITE_ORIGIN: origin, NEXT_TELEMETRY_DISABLED: "1" },
+    env: {
+      ...process.env,
+      SITE_ORIGIN: origin,
+      NEXT_TELEMETRY_DISABLED: "1",
+      IMAGE_PROXY_URL: proxyUrl,
+      NEXT_PUBLIC_IMAGE_PROXY_URL: proxyUrl,
+      VITE_IMAGE_PROXY_URL: proxyUrl,
+      PHOTO_URL: `${photoOrigin}/photo.jpg`,
+    },
   });
+  const [code] = await once(child, "exit");
+  if (code !== 0) throw new Error(`${command} ${args.join(" ")} exited with ${code}`);
+}
 
 const generated = new Set([
   "node_modules",
@@ -226,6 +266,9 @@ if (values.provider !== "microImage") {
   const script = /\.(?:vue|svelte)$/.test(file) ? selected.match(/<script[^>]*>\n/) : null;
   const at = script ? script.index + script[0].length : 0;
   writeFileSync(file, selected.slice(0, at) + line + selected.slice(at));
+
+  // only micro-image's own proxy can look a size up
+  if (example.dynamicPage) rmSync(join(app, example.dynamicPage), { recursive: true });
 }
 
 if (name === "astro") {
@@ -259,7 +302,7 @@ const tarballs = example.packages.map((pkg) => {
   );
   return `./${filename}`;
 });
-run("npm", [
+await run("npm", [
   "install",
   "--no-audit",
   "--no-fund",
@@ -268,8 +311,8 @@ run("npm", [
   ...values.with,
 ]);
 
-if (example.check) run("npm", ["run", "check"]);
-run("npm", ["run", "build", ...(example.buildFlags ?? [])]);
+if (example.check) await run("npm", ["run", "check"]);
+await run("npm", ["run", "build", ...(example.buildFlags ?? [])]);
 
 const html = readFileSync(join(app, example.html), "utf8");
 const attribute = (tag, key) =>
@@ -285,6 +328,18 @@ const ratios = [...html.matchAll(/--ratio:\s*([\d.]+)/g)].map((match) => Number(
 
 const problems = [];
 const expect = (condition, message) => condition || problems.push(message);
+
+if (example.dynamicHtml && values.provider === "microImage") {
+  const page = readFileSync(join(app, example.dynamicHtml), "utf8");
+  const tag = page.match(/<img[^>]*alt="A photo without a written size"[^>]*>/)?.[0] ?? "";
+  expect(attribute(tag, "srcset")?.endsWith(" 1200w"), "dynamic: the srcset is not the photo's");
+  expect(
+    attribute(tag, "sizes") === "auto, (max-width: 1200px) 100vw, 1200px",
+    `dynamic: sizes ${attribute(tag, "sizes")}`
+  );
+  expect(/--ratio:\s*0\.75\b/.test(page), "dynamic: no box with the photo's shape");
+}
+
 expect(images.length === example.images, `${images.length} images, not ${example.images}`);
 expect(
   ratios.length === images.length,
@@ -338,4 +393,6 @@ if (problems.length > 0) {
 }
 console.log(`\n${images.length} images checked in ${example.html}`);
 console.log(`Providers in the built JavaScript: ${shipped.join(", ") || "none"}`);
+photoServer.close();
+proxy.kill();
 if (!values.dir) rmSync(app, { recursive: true, force: true });
