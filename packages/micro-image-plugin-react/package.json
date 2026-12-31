@@ -43,7 +43,7 @@
     "@micro-image/tsconfig": "*",
     "@types/node": "^24.19.5",
     "rolldown": "^1.6.0",
-    "tsdown": "^0.22.14",
+    "tsdown": "^0.23.13",
     "typescript": "^7.1.2"
   }
 }
