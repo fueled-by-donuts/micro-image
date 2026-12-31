@@ -68,7 +68,7 @@ const unreachable = "could not fetch the image from upstream";
 export class UpstreamError extends Error {
   constructor(
     message: string,
-    readonly status: 400 | 403 | 502 | 504,
+    readonly status: 400 | 403 | 415 | 502 | 504,
     readonly clientMessage = message,
     options?: ErrorOptions
   ) {

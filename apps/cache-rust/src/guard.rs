@@ -90,6 +90,10 @@ impl UpstreamError {
             client_message,
         }
     }
+    /// The bytes arrived, and nothing can read a size from them.
+    pub fn unreadable() -> Self {
+        Self::new("could not read a size from the image", 415, None)
+    }
     pub fn internal(message: String) -> Self {
         Self::new(message, 502, Some(UNREACHABLE))
     }

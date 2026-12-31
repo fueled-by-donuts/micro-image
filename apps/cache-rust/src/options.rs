@@ -92,11 +92,14 @@ pub struct Options {
     pub quality: Option<i64>,
     pub format: Option<String>,
     pub blur: Option<i64>,
+    /// `?meta` is there, whatever its value: answer with the size and a placeholder.
+    pub meta: bool,
 }
 
 impl Options {
     pub fn parse(query: &str) -> Self {
         let mut raw: [Option<String>; 5] = Default::default();
+        let mut meta = false;
         for (key, value) in form_urlencoded::parse(query.as_bytes()) {
             let index = match &*key {
                 "image" => 0,
@@ -104,6 +107,10 @@ impl Options {
                 "quality" => 2,
                 "format" => 3,
                 "blur" => 4,
+                "meta" => {
+                    meta = true;
+                    continue;
+                }
                 _ => continue,
             };
             // Fastify hands a repeated key over as an array, which reads as "a,b"
@@ -125,11 +132,16 @@ impl Options {
                 Some("true") => Some(LEGACY_BLUR),
                 other => clamped_integer(other, MAX_BLUR),
             },
+            meta,
         }
     }
 
     /// The id of the request, built before the source is known.
     pub fn request_id(&self) -> String {
+        if self.meta {
+            // a picture's id starts with its options or with `|`, so the two never meet
+            return format!("meta:{}", self.image);
+        }
         build_id(
             &self.image,
             self.blur,
@@ -369,6 +381,21 @@ mod tests {
             Options::parse("format=WebP").format.as_deref(),
             Some("webp")
         );
+    }
+
+    #[test]
+    fn keeps_a_lookup_apart_from_every_picture() {
+        for query in [
+            "meta",
+            "meta=1&image=http://a.example",
+            "meta=&width=5",
+            "meta&meta=0",
+        ] {
+            let options = Options::parse(query);
+            assert!(options.meta, "{query}");
+            assert!(options.request_id().starts_with("meta:"), "{query}");
+        }
+        assert!(!Options::parse("image=http://a.example?meta=1%26meta").meta);
     }
 
     #[test]

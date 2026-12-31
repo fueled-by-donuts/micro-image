@@ -133,6 +133,8 @@ const files = {
   "garbage.jpg": ["image/jpeg", Buffer.from("not an image")],
   "empty.jpg": ["image/jpeg", Buffer.alloc(0)],
   "page.html": ["text/html", Buffer.from("<p>hi")],
+  // a type the proxy relays and never decodes, so a lookup answers 415
+  "photo.avif": ["image/avif", await pixels(700, 500, 3).avif({ effort: 0 }).toBuffer()],
   "charset.jpg": ["IMAGE/JPEG; charset=utf-8", jpeg],
   "none.bin": [undefined, jpeg],
   "moved.jpg": ["text/plain", Buffer.from(""), { location: "/baseline.jpg" }, 302],
@@ -169,6 +171,8 @@ files["turned-q1.jpg"] = [
 ];
 // smaller than its own output too, and only the height cap rules it out
 files["tall-q1.jpg"] = ["image/jpeg", await pixels(40, 4200, 3).jpeg({ quality: 1 }).toBuffer()];
+// smaller than the placeholder made from it, which must still not be the file itself
+files["tiny.webp"] = ["image/webp", await pixels(12, 9, 3).webp({ quality: 1 }).toBuffer()];
 const photo = new URL("../docs/public/neom-bA32w6lebJg-unsplash.jpg", import.meta.url);
 if (existsSync(photo)) files["photo.jpg"] = ["image/jpeg", readFileSync(photo)];
 
@@ -237,6 +241,7 @@ for (const name of Object.keys(files)) {
     [`${source(name)}&width=300&blur=5`],
     [`${source(name)}&blur=true&format=webp&quality=20`]
   );
+  cases.push([`${source(name)}&meta=1`]);
   cases.push([source(name)], [`${source(name)}&format=original`, { accept: "image/avif" }]);
 }
 for (const name of ["mislabelled.webp", "labelled.jpg"]) {
@@ -281,6 +286,14 @@ for (const query of [
   "image=http://localhost:1/a.jpg",
   `${source("rgb.png")}&format=bmp`,
   `${source("missing.png")}`,
+  `${source("missing.png")}&meta=1`,
+  `${source("rgb.png")}&meta`,
+  `${source("rgb.png")}&meta=&width=100&format=avif`,
+  `${source("rgb.png")}&meta=1&meta=0`,
+  `${source("rgb.png")}&meta&format=webp&format=avif`,
+  `${source("rgb.png")}&${source("rgba.png")}&meta`,
+  "meta=1",
+  "image=http://10.0.0.1/a.jpg&meta=1",
   `${source("rgb.png")}&width=200.4&quality=55.5`,
   `${source("rgb.png")}&width=abc&quality=-3&blur=x&format=`,
   `${source("rgb.png")}&width=0x40&format=JPEG`,
@@ -356,13 +369,18 @@ const avif = Object.keys(files).flatMap((name) => [
 const allowlist = [
   `${source("rgb.png")}&width=100`,
   "image=https://b.example/a.jpg",
+  "image=https://b.example/a.jpg&meta=1",
   "image=https://a.example@b.example/a.jpg",
   "image=http://10.0.0.1/a.jpg",
   "image=not-a-url",
 ].map((query) => [query]);
-const tooLarge = ["interlaced.png", "alpha.webp", "progressive-444.jpg", "rgb.png", "444.jpg"].map(
-  (name) => [`${source(name)}&width=100&format=webp`]
-);
+const tooLarge = [
+  "interlaced.png",
+  "alpha.webp",
+  "progressive-444.jpg",
+  "rgb.png",
+  "444.jpg",
+].flatMap((name) => [[`${source(name)}&width=100&format=webp`], [`${source(name)}&meta=1`]]);
 // The photo's cases reuse decodes the server holds, so they stay together and in order. They are
 // also half of the work.
 const ofPhoto = ([query]) => query.startsWith(source("photo.jpg"));
@@ -371,16 +389,19 @@ const ofPhoto = ([query]) => query.startsWith(source("photo.jpg"));
 // download and convert again. Another width asked for in between must not prolong it.
 files["late.png"] = files["garbage.jpg"];
 const late = (width) => [`${source("late.png")}&width=${width}`];
+const lateMeta = [`${source("late.png")}&meta=1`];
 const wait = (seconds) => [() => new Promise((resolve) => setTimeout(resolve, seconds * 1000))];
 const recovery = [
   late(100),
   [() => void (files["late.png"] = files["rgb.png"])],
   late(100),
+  lateMeta,
   wait(30),
   late(200),
   wait(31),
   late(100),
   late(300),
+  lateMeta,
 ];
 
 // each round has servers of its own, so none can change what another one tests

@@ -16,6 +16,7 @@ import { etagFor, matchesEtag } from "./etag";
 import { dropUnusedScans } from "./jpeg-scans";
 import { overrideIdentity } from "./libvips-override";
 import { createLimit, createSlots, transformConcurrency } from "./limit";
+import { metaId, readMeta } from "./meta";
 import {
   createUpstream,
   parseAllowedOrigins,
@@ -39,6 +40,8 @@ export interface CacheQuerystring {
   quality?: string;
   format?: string;
   blur?: string;
+  /** Present, whatever its value: answer with the size and a placeholder as JSON. */
+  meta?: string;
 }
 
 export type CacheRequest = FastifyRequest<{ Querystring: CacheQuerystring }>;
@@ -257,6 +260,14 @@ export const cacheControl =
 export const failedMaxAge = 60;
 
 export const failedCacheControl = `public, max-age=${failedMaxAge}`;
+
+/**
+ * When to give up on what a held original failed at. The original goes too, since its
+ * bytes, or the probe remembered for them, may be what failed. The first failure sets
+ * when, for every variant.
+ */
+const failedUntil = (source: CacheRecord): number =>
+  (source.expiresAt ??= Date.now() + failedMaxAge * 1000);
 
 export function isSupported(mime: string): boolean {
   return supportedMimes.includes(mime);
@@ -742,12 +753,13 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
     // A request that named no format gets the best one its `Accept` names. The
     // resolved format replaces the absent one before the id is built, so the
     // cache and the coalescer both keep an AVIF and a WebP of one source apart.
-    const negotiated = requested.format === undefined;
+    const wantsMeta = request.query.meta !== undefined;
+    const negotiated = !wantsMeta && requested.format === undefined;
     const resolved = negotiated
       ? { ...requested, format: negotiateFormat(request.headers.accept) }
       : requested;
 
-    const id = buildId(image, resolved);
+    const id = wantsMeta ? metaId(image) : buildId(image, resolved);
 
     // Every successful response leaves through here, so the caching policy
     // cannot drift between branches again. It previously lived on three of the
@@ -801,6 +813,23 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         using _slot = await missSlot();
 
         const source = await fetchSource(image);
+
+        if (wantsMeta) {
+          const { record, failure } = await readMeta(source, {
+            transform,
+            encode: (encodeOptions) => compress(source.buffer, { ...encodeOptions, dropJpegScans }),
+            maxHeldPixels,
+            failedUntil,
+          });
+          if (failure === undefined) {
+            store(id, record);
+          } else {
+            // Briefly and not on disk, like a failed transform: the next attempt may work.
+            request.log.warn({ err: failure, image }, "no placeholder");
+            toCache(id, record);
+          }
+          return record;
+        }
 
         // What reaches the wire is whatever resolveResponseMime is willing to
         // vouch for, never the raw header.
@@ -908,11 +937,11 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
             "transform failed, serving the original bytes"
           );
 
-          // The held original goes too, since its bytes, or the probe remembered for
-          // them, may be what failed. The first failure sets when, for every variant.
-          const expiresAt = (source.expiresAt ??= Date.now() + failedMaxAge * 1000);
-
-          const fallback = { contentType: upstreamContentType, buffer: imageBuffer, expiresAt };
+          const fallback = {
+            contentType: upstreamContentType,
+            buffer: imageBuffer,
+            expiresAt: failedUntil(source),
+          };
           toCache(id, fallback);
           return fallback;
         }
