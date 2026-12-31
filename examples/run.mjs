@@ -363,6 +363,13 @@ for (const [index, image] of images.entries()) {
   expect(Math.abs(ratios[index] - width / height) < 0.001, `${image.alt}: ratio ${ratios[index]}`);
 }
 
+// Only the proxy reads an original. A framework that lists it as a file of the page has every
+// visitor download it. Nuxt keeps such links in a <template> until the page has loaded.
+const original = [...html.matchAll(/<link[^>]*>/g)]
+  .map(([tag]) => attribute(tag, "href") ?? "")
+  .find((href) => /^[^?]*\.jpg$/.test(href));
+expect(!original, `the page has the browser download the original ${original}`);
+
 const scriptsIn = (directory) =>
   readdirSync(directory, { recursive: true })
     .filter((file) => /\.[cm]?js$/.test(file))

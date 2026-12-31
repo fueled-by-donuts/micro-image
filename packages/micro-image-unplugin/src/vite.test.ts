@@ -138,6 +138,40 @@ describe("vite build", () => {
     }
   });
 
+  it("leaves the original out of what the manifest says a script needs, so a framework doesn't preload it", async () => {
+    await writeFile(
+      join(root, "both.js"),
+      [
+        `import hero from "./hero.jpg?micro";`,
+        `import tiny from "./tiny.png?micro";`,
+        `import url from "./tiny.png?no-inline";`,
+        `export { hero, tiny, url };`,
+      ].join("\n")
+    );
+    const assetsOf = async (page: string, ssr = false) => {
+      await build({
+        root,
+        logLevel: "silent",
+        plugins: [microImage({ origin: "https://example.com" })],
+        build: {
+          ssr,
+          outDir: "dist-manifest",
+          manifest: true,
+          rollupOptions: { input: join(root, page) },
+        },
+      });
+      const file = join(root, "dist-manifest", ".vite", "manifest.json");
+      const manifest = JSON.parse(await readFile(file, "utf8"));
+      return manifest[page].assets;
+    };
+
+    expect(await assetsOf("main.js")).toBeUndefined();
+    // this page shows the original of tiny.png too
+    expect(await assetsOf("both.js")).toEqual([expect.stringMatching(/^assets\/tiny-/)]);
+    // Astro copies the files a server's build lists
+    expect(await assetsOf("main.js", true)).toHaveLength(2);
+  });
+
   it("refuses to build without an origin rather than emit a src the proxy cannot fetch", async () => {
     await expect(buildLibrary()).rejects.toThrow(/set the `origin` option/);
   });
