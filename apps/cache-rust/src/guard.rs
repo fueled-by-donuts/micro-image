@@ -173,6 +173,31 @@ fn parse_origins(entries: &str, kind: &str) -> Result<HashSet<String>, String> {
     Ok(origins)
 }
 
+/// allowedOnNetwork: a proxy that other machines can reach never defaults to every site.
+pub fn allowed_on_network(allowed: String, trusted: &str) -> Result<String, String> {
+    let named = |list: &str| list.split(',').any(|entry| !entry.trim().is_empty());
+    if named(&allowed) {
+        Ok(allowed)
+    } else if named(trusted) {
+        Ok(trusted.to_string())
+    } else {
+        Err(
+            "Set ALLOWED_IMAGE_ORIGINS to the sites whose images this proxy may serve, such as \
+             https://example.com. Separate several with commas. Use * to serve any public image \
+             to anyone."
+                .into(),
+        )
+    }
+}
+
+/// parseAllowedOrigins: `*` allows every origin, as an empty list does.
+fn parse_allowed(entries: &str) -> Result<HashSet<String>, String> {
+    if entries.split(',').any(|entry| entry.trim() == "*") {
+        return Ok(HashSet::new());
+    }
+    parse_origins(entries, "allowed image origin")
+}
+
 impl Upstream {
     pub fn new(
         trusted: &str,
@@ -184,7 +209,7 @@ impl Upstream {
             guarded: client(Some(Arc::new(GuardedResolver))),
             trusted: client(None),
             trusted_origins: parse_origins(trusted, "trusted origin")?,
-            allowed_origins: parse_origins(allowed, "allowed image origin")?,
+            allowed_origins: parse_allowed(allowed)?,
             timeout,
             max_bytes,
         })
@@ -417,6 +442,22 @@ mod tests {
             " , https://example.com ,",
             " , https://example.com ,"
         ));
+    }
+
+    #[test]
+    fn needs_a_list_on_the_network() {
+        let allowed = |own: &str, trusted| allowed_on_network(own.into(), trusted);
+        assert_eq!(
+            allowed("https://a.example", "http://c.lan").unwrap(),
+            "https://a.example"
+        );
+        assert_eq!(allowed(" , ", "http://c.lan").unwrap(), "http://c.lan");
+        assert!(allowed("", " ,")
+            .unwrap_err()
+            .contains("ALLOWED_IMAGE_ORIGINS"));
+        assert!(parse_allowed(&allowed(" * ", "").unwrap())
+            .unwrap()
+            .is_empty());
     }
 
     #[test]

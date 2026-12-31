@@ -2,12 +2,20 @@ import "dotenv/config";
 import { assertLibvipsOverride } from "./libvips-override";
 import { createLogStream } from "./log-stream";
 import { buildServer } from "./server";
+import { allowedOnNetwork } from "./upstream-guard";
 
 assertLibvipsOverride(process.env.LIBVIPS_PATH);
 
-const fastify = buildServer({ logger: { stream: createLogStream() } });
+const onNetwork = "RENDER" in process.env;
 
-const host = "RENDER" in process.env ? `0.0.0.0` : `localhost`;
+const fastify = buildServer({
+  logger: { stream: createLogStream() },
+  allowedOrigins: onNetwork
+    ? allowedOnNetwork(process.env.ALLOWED_IMAGE_ORIGINS, process.env.TRUSTED_ORIGINS)
+    : undefined,
+});
+
+const host = onNetwork ? `0.0.0.0` : `localhost`;
 const port = Number(process.env.PORT) || 4000;
 
 // Finish the open requests and the disk writes, then exit through the path that

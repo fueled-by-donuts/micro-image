@@ -36,8 +36,8 @@ const Install: PageWithLayout = () => (
     </CodeBlock>
     <P>
       Replace <Code>https://example.com</Code> with the address of the site that hosts your images.
-      Separate several addresses with commas. The proxy refuses images from anywhere else. Without
-      this setting, anyone can use your proxy to resize any public image.
+      Separate several addresses with commas. The proxy refuses images from anywhere else, and it
+      doesn't start without this setting.
     </P>
     <P>
       The volume keeps the resized images when the container restarts. The container needs about 800

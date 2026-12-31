@@ -159,9 +159,31 @@ export function parseTrustedOrigins(entries: readonly string[]): Set<string> {
   return parseOrigins(entries, "trusted origin");
 }
 
-/** The only origins an image may be requested from. Empty allows every one. */
+/** The only origins an image may be requested from. Empty allows every one, and so does `*`. */
 export function parseAllowedOrigins(entries: readonly string[]): Set<string> {
+  if (entries.some((entry) => entry.trim() === "*")) {
+    return new Set();
+  }
+
   return parseOrigins(entries, "allowed image origin");
+}
+
+/**
+ * The allowed origins of a proxy that other machines can reach. It never defaults to
+ * every site: without a list of its own it serves the trusted origins, which its owner
+ * named, and with neither it does not start.
+ */
+export function allowedOnNetwork(allowed = "", trusted = ""): string[] {
+  const configured = [allowed, trusted].find((list) => /[^\s,]/.test(list));
+
+  if (configured === undefined) {
+    throw new Error(
+      "Set ALLOWED_IMAGE_ORIGINS to the sites whose images this proxy may serve, such as " +
+        "https://example.com. Separate several with commas. Use * to serve any public image to anyone."
+    );
+  }
+
+  return configured.split(",");
 }
 
 /**

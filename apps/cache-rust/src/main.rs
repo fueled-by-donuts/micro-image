@@ -57,9 +57,15 @@ async fn stop_signal() {
 }
 
 async fn run(cores: f64) -> Result<(), String> {
+    let on_network = env::var_os("RENDER").is_some();
+    let trusted_origins = env::var("TRUSTED_ORIGINS").unwrap_or_default();
+    let mut allowed_origins = env::var("ALLOWED_IMAGE_ORIGINS").unwrap_or_default();
+    if on_network {
+        allowed_origins = guard::allowed_on_network(allowed_origins, &trusted_origins)?;
+    }
     let app = App::new(Config {
-        trusted_origins: env::var("TRUSTED_ORIGINS").unwrap_or_default(),
-        allowed_origins: env::var("ALLOWED_IMAGE_ORIGINS").unwrap_or_default(),
+        trusted_origins,
+        allowed_origins,
         upstream_timeout: Duration::from_millis(
             number("UPSTREAM_TIMEOUT_MS", 10_000.0, positive) as u64
         ),
@@ -83,11 +89,7 @@ async fn run(cores: f64) -> Result<(), String> {
     })?;
 
     let port = number("PORT", 4000.0, positive_integer) as u16;
-    let host = if env::var_os("RENDER").is_some() {
-        "0.0.0.0"
-    } else {
-        "localhost"
-    };
+    let host = if on_network { "0.0.0.0" } else { "localhost" };
     // "localhost" is two addresses on most hosts, and Fastify answers on both
     let addresses = tokio::net::lookup_host((host, port))
         .await

@@ -314,7 +314,7 @@ async function freePorts(count) {
 let compares = 0;
 let different = 0;
 /** Starts one of each server, and sends every case to both at once, in order. */
-async function compare(ports, chroma, cases, allowed = "") {
+async function compare(ports, chroma, cases, allowed = "*") {
   const [node, rust] = await Promise.all([
     start("node", [`${here}../cache/dist/index.js`], ports[0], chroma, allowed),
     start(binary, [], ports[1], chroma, allowed),

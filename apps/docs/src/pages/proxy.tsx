@@ -78,15 +78,15 @@ Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-erro
     </P>
 
     <H2 id="settings">{sections.settings}</H2>
-    <P>All settings are environment variables, and all are optional.</P>
+    <P>All settings are environment variables, and all but the first are optional.</P>
     <Table
       wrap
       head={["Name", "Default", "What it does"]}
       rows={[
         [
           "`ALLOWED_IMAGE_ORIGINS`",
-          "every\u00a0site",
-          "The sites the proxy can download images from, separated by commas. Set it if your proxy is on the internet.",
+          "`TRUSTED_ORIGINS`",
+          "The sites the proxy can download images from, separated by commas. The container doesn't start without this setting or the next one. `*` lets anyone resize any public image.",
         ],
         [
           "`TRUSTED_ORIGINS`",
@@ -128,8 +128,8 @@ Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-erro
     <H2 id="production">{sections.production}</H2>
     <List>
       <li>
-        Set <Code>ALLOWED_IMAGE_ORIGINS</Code>. Without it, anyone can use your proxy to resize
-        images.
+        Set <Code>ALLOWED_IMAGE_ORIGINS</Code> to your own sites. With <Code>*</Code>, anyone can
+        use your proxy to resize images.
       </li>
       <li>
         Give the container about 800 MB of memory, or lower the three memory settings. With the
