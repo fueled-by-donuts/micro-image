@@ -54,10 +54,20 @@ The image fills the width of its parent. To make it narrower, put it in a narrow
 | Option                    | Default                                      | What it does                                                        |
 | ------------------------- | -------------------------------------------- | ------------------------------------------------------------------- |
 | `cacheProxyUrl`           | `http://localhost:4000/cache` in `astro dev` | Where the proxy answers. A build needs it.                          |
-| `provider`                | `micro-image`                                | `ipx` and `imgproxy` also work.                                     |
+| `provider`                | `microImage`                                 | `ipx` and `imgproxy` also work. See below.                          |
 | `defaultGeneratorOptions` | none                                         | `quality`, `format` and `blur` for every image.                     |
 | `origin`                  | your `site`                                  | Where the proxy fetches the originals of a build from.              |
 | `devOrigin`               | `http://localhost` and the dev server's port | The same in `astro dev`. Set it when the proxy runs in a container. |
+
+For ipx or imgproxy, import the provider and pass it:
+
+```js
+// astro.config.mjs
+import microImage from "@micro-image/astro";
+import { ipx } from "@micro-image/astro/providers";
+
+microImage({ provider: ipx, cacheProxyUrl: "https://ipx.example.com" });
+```
 
 The proxy fetches originals over HTTP, so it has to be allowed to reach them. For a local site, start
 it with `TRUSTED_ORIGINS=http://localhost:4321`.

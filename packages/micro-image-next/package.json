@@ -30,6 +30,10 @@
     "./plugin": {
       "types": "./dist/plugin.d.mts",
       "default": "./dist/plugin.mjs"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.mts",
+      "default": "./dist/providers.mjs"
     }
   },
   "publishConfig": {

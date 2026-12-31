@@ -180,15 +180,11 @@ Five defects not in the original report, numbered from 28 to avoid collision.
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | 35  | every consumer ships every provider: `getGeneralUrlFunction` selects with a `switch` over a runtime string, which no bundler can shake, so a micro-image-only consumer carries the ipx and imgproxy URL builders | `tree-shaking.test.ts` |
 
-Costs a one-provider consumer 598–825 B minified, 178–290 B gzip, and grows by 300–410 B
-minified per provider added. Run `npm run size -w @micro-image/image` to reproduce those
-numbers. It nearly doubled when #11 and #12 made the imgproxy and ipx URLs correct, without a
-provider being added. The ledger test asserts rolldown's module graph rather than a byte budget,
-so it fails
-the day the fix lands and not before, and it reads the provider list off disk so a newly added
-provider is covered without editing it. The fix is a breaking change to a published API and is
-gated on [ADR 0011](docs/adr/0011-provider-selection.md), which is still `proposed` — see
-[#40](https://github.com/veksen/micro-image/issues/40).
+> **BUG-35 fixed by [ADR 0011](docs/adr/0011-provider-selection.md)** — see
+> [#40](https://github.com/veksen/micro-image/issues/40). `provider` takes a function the
+> caller imports from `/providers`, so a bundler sees which one is used. An app on ipx or
+> imgproxy still carries micro-image's own provider, because that is what `<Image>` falls back
+> to when none is passed. `npm run size -w @micro-image/image` prints the byte counts.
 
 > **BUG-8 and BUG-9 were closed by deleting the hook, not by repairing it** — see
 > [#16](https://github.com/veksen/micro-image/issues/16). Both lived in
@@ -257,7 +253,7 @@ gated on [ADR 0011](docs/adr/0011-provider-selection.md), which is still `propos
 | 32  | imgproxy source not escaped outside printable ASCII                 | `providers/imgproxy.test.ts`                                | **fixed** ([#11](https://github.com/veksen/micro-image/issues/11)) |
 | 33  | every looping gif is flattened to one frame (see correction)        | `is-animated.test.ts`, `server.test.ts`                     | **fixed** ([#52](https://github.com/veksen/micro-image/issues/52)) |
 | 34  | animated webp has no guard at all, so it is flattened too           | `is-animated.test.ts`, `server.test.ts`                     | **fixed** ([#52](https://github.com/veksen/micro-image/issues/52)) |
-| 35  | every consumer ships every provider                                 | `tree-shaking.test.ts`                                      | yes                                                                |
+| 35  | every consumer ships every provider                                 | `tree-shaking.test.ts`                                      | **fixed** ([#40](https://github.com/veksen/micro-image/issues/40)) |
 | 36  | apng is flattened to one frame, 97.9% of the bytes discarded        | `is-animated.test.ts`, `server.test.ts`                     | **fixed** ([#53](https://github.com/veksen/micro-image/issues/53)) |
 | 37  | a photo with an EXIF rotation tag comes out sideways, bar avif      | `server.test.ts`, `meta.test.ts`                            | **fixed**                                                          |
 

@@ -70,6 +70,23 @@ The image fills the width of its parent. To make it narrower, put it in a narrow
 The proxy fetches originals over HTTP, so it has to be allowed to reach them. For a local site, start
 it with `TRUSTED_ORIGINS=http://localhost:5173`.
 
+## With ipx or imgproxy
+
+Without a `provider`, the images come from the micro-image proxy. For ipx or imgproxy, import the
+provider and pass it:
+
+```tsx
+import { ImageCacheProvider } from "@micro-image/react";
+import { ipx } from "@micro-image/react/providers";
+
+<ImageCacheProvider provider={ipx} cacheProxyUrl="https://ipx.example.com">
+  <App />
+</ImageCacheProvider>;
+```
+
+`@micro-image/react/providers` also exports `imgproxy`, and `microImage`, the default. Your bundle leaves
+out `ipx` and `imgproxy` unless you import them.
+
 ## When `src` is not a quoted path
 
 The build rewrites `<Image src="./file.jpg">` when it can read the path in the source. For anything

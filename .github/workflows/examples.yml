@@ -52,6 +52,19 @@ jobs:
       - name: React on Vite
         run: node examples/run.mjs react
 
+      # Each imports one provider from /providers, and fails if another one ships with it
+      - name: Astro with ipx
+        run: node examples/run.mjs astro --provider ipx
+
+      - name: Next.js with ipx on Turbopack
+        run: node examples/run.mjs next --provider ipx
+
+      - name: Next.js with ipx on webpack
+        run: node examples/run.mjs next --webpack --provider ipx
+
+      - name: React with ipx
+        run: node examples/run.mjs react --provider ipx
+
       # The oldest versions the packages accept
       - name: Astro 7.0
         run: node examples/run.mjs astro --with astro@7.0.0

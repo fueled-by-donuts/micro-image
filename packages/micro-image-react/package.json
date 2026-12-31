@@ -31,6 +31,10 @@
     "./vite": {
       "types": "./dist/vite.d.mts",
       "default": "./dist/vite.mjs"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.mts",
+      "default": "./dist/providers.mjs"
     }
   },
   "publishConfig": {

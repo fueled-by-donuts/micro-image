@@ -5,12 +5,24 @@
 //   node examples/run.mjs next --webpack
 //   node examples/run.mjs astro
 //   node examples/run.mjs react
+//   node examples/run.mjs next --provider ipx
 //
 // Build the packages first: npm run build -- --filter=@micro-image/next --filter=@micro-image/astro --filter=@micro-image/react
 //
 // `--with next@16.2.0` replaces a version the example pins. `--dir <path>` keeps the app there.
+// `--provider ipx` or `--provider imgproxy` passes that provider, imported from `/providers`.
+//
+// Whatever the provider, the build must leave the ones nobody imported out of its JavaScript.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +32,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    provider: { type: "string", default: "microImage" },
     webpack: { type: "boolean", default: false },
     with: { type: "string", multiple: true, default: [] },
     dir: { type: "string" },
@@ -28,6 +41,25 @@ const { values, positionals } = parseArgs({
 const [name] = positionals;
 
 const origin = "https://site.example";
+const lastSegment = (url) => url.slice(url.lastIndexOf("/") + 1);
+const providers = {
+  microImage: {
+    // text of its own that minifying keeps, to find it in a bundle
+    mark: "?image=",
+    source: (url) => new URL(url).searchParams.get("image"),
+  },
+  ipx: {
+    mark: "([a-z0-9]+)$/i",
+    source: (url) => decodeURIComponent(lastSegment(url)),
+  },
+  imgproxy: {
+    mark: "/insecure",
+    source: (url) => Buffer.from(lastSegment(url), "base64url").toString(),
+  },
+};
+const provider = providers[values.provider];
+if (!provider) throw new Error(`Name a provider: ${Object.keys(providers).join(" or ")}`);
+
 const examples = {
   next: {
     packages: ["image", "next"],
@@ -36,6 +68,8 @@ const examples = {
     // where a URL under the site's origin is on disk
     file: (path) => path.replace("/_next/", ".next/"),
     images: 3,
+    scripts: [".next/static"],
+    providerIn: "app/layout.tsx",
   },
   astro: {
     packages: ["astro"],
@@ -43,6 +77,8 @@ const examples = {
     html: "dist/index.html",
     file: (path) => `dist${path}`,
     images: 3,
+    scripts: ["dist"],
+    providerIn: "astro.config.mjs",
   },
   react: {
     packages: ["image", "react"],
@@ -50,6 +86,8 @@ const examples = {
     html: "dist/index.html",
     file: (path) => `dist${path}`,
     images: 3,
+    scripts: ["dist", "dist-server"],
+    providerIn: "src/app.tsx",
   },
 };
 const example = examples[name];
@@ -68,6 +106,17 @@ cpSync(join(root, "examples", name), app, {
   recursive: true,
   filter: (source) => !generated.has(basename(source)),
 });
+
+if (values.provider !== "microImage") {
+  const file = join(app, example.providerIn);
+  const code = readFileSync(file, "utf8");
+  const selected = code
+    .replace("<ImageCacheProvider ", `<ImageCacheProvider provider={${values.provider}} `)
+    .replace("microImage({ ", `microImage({ provider: ${values.provider}, `);
+  if (selected === code) throw new Error(`Found nowhere to pass a provider in ${file}`);
+  const line = `import { ${values.provider} } from "@micro-image/${name}/providers";\n`;
+  writeFileSync(file, line + selected);
+}
 
 const tarballs = example.packages.map((pkg) => {
   const [{ filename }] = JSON.parse(
@@ -99,7 +148,7 @@ const images = [...html.matchAll(/<img[^>]*>/g)]
     srcset: attribute(tag, "srcset"),
     sizes: attribute(tag, "sizes"),
   }))
-  .filter(({ srcset }) => srcset?.includes("/cache?image="));
+  .filter(({ srcset }) => srcset?.includes("/cache"));
 const ratios = [...html.matchAll(/--ratio:\s*([\d.]+)/g)].map((match) => Number(match[1]));
 
 const problems = [];
@@ -111,7 +160,7 @@ expect(
 );
 for (const [index, image] of images.entries()) {
   const candidates = image.srcset.split(", ");
-  const source = new URL(new URL(candidates[0].split(" ")[0]).searchParams.get("image"));
+  const source = new URL(provider.source(candidates[0].split(" ")[0]));
   const portrait = source.pathname.includes("portrait");
   const [width, height] = portrait ? [1200, 1600] : [2400, 1797];
   expect(source.origin === origin, `${image.alt}: the proxy would fetch ${source}`);
@@ -127,6 +176,26 @@ for (const [index, image] of images.entries()) {
   expect(Math.abs(ratios[index] - width / height) < 0.001, `${image.alt}: ratio ${ratios[index]}`);
 }
 
+const scriptsIn = (directory) =>
+  readdirSync(directory, { recursive: true })
+    .filter((file) => /\.[cm]?js$/.test(file))
+    .map((file) => readFileSync(join(directory, file), "utf8"))
+    .join("\n");
+const installed = example.packages
+  .map((pkg) => scriptsIn(join(app, "node_modules/@micro-image", pkg, "dist")))
+  .join("\n");
+const built = example.scripts.map((directory) => scriptsIn(join(app, directory))).join("\n");
+const shipped = Object.keys(providers).filter((key) => built.includes(providers[key].mark));
+for (const [key, { mark }] of Object.entries(providers)) {
+  expect(installed.includes(mark), `${key}: ${mark} no longer finds it, so update its mark`);
+  // React keeps micro-image as the fallback for an app that passes no provider.
+  const wanted = key === values.provider || key === "microImage";
+  expect(wanted || !shipped.includes(key), `${key} is in the bundle, and nothing imports it`);
+}
+if (name !== "astro") {
+  expect(shipped.includes(values.provider), `${values.provider} is missing from the bundle`);
+}
+
 for (const { alt, sizes, srcset } of images) {
   console.log(`${alt}\n  sizes  ${sizes}\n  srcset ${srcset.split(", ").at(-1)}`);
 }
@@ -135,4 +204,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(`\n${images.length} images checked in ${example.html}`);
+console.log(`Providers in the built JavaScript: ${shipped.join(", ") || "none"}`);
 if (!values.dir) rmSync(app, { recursive: true, force: true });

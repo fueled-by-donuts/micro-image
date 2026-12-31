@@ -17,14 +17,19 @@ const Providers: PageWithLayout = () => (
   <>
     <PageHeader title="ipx and imgproxy">
       <p>
-        micro-image also works with an ipx or imgproxy server. Set <Code>provider</Code> to the one
-        you run. In Astro, <Code>provider</Code> is an option of <Code>microImage()</Code>.
+        micro-image also works with an ipx or imgproxy server. Import the provider for the one you
+        run, and pass it as <Code>provider</Code>. Each package has a <Code>/providers</Code> path,
+        such as <Code>@micro-image/next/providers</Code>. In Astro, <Code>provider</Code> is an
+        option of <Code>microImage()</Code>.
       </p>
     </PageHeader>
 
     <H2 id="imgproxy">{sections.imgproxy}</H2>
     <CodeBlock title="app.tsx" language="tsx">
-      {`<ImageCacheProvider provider="imgproxy" cacheProxyUrl="https://imgproxy.example.com">`}
+      {`import { ImageCacheProvider } from "@micro-image/image";
+import { imgproxy } from "@micro-image/image/providers";
+
+<ImageCacheProvider provider={imgproxy} cacheProxyUrl="https://imgproxy.example.com">`}
     </CodeBlock>
     <P>
       If you don't set a <Code>format</Code>, the server picks one. imgproxy keeps the original
@@ -47,7 +52,10 @@ IMGPROXY_FORMAT_QUALITY=avif=50`}
 
     <H2 id="ipx">{sections.ipx}</H2>
     <CodeBlock title="app.tsx" language="tsx">
-      {`<ImageCacheProvider provider="ipx" cacheProxyUrl="https://ipx.example.com">`}
+      {`import { ImageCacheProvider } from "@micro-image/image";
+import { ipx } from "@micro-image/image/providers";
+
+<ImageCacheProvider provider={ipx} cacheProxyUrl="https://ipx.example.com">`}
     </CodeBlock>
     <P>
       ipx needs no extra settings. It picks AVIF, WebP or JPEG from the browser's{" "}

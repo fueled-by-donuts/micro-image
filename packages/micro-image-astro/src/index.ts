@@ -2,6 +2,7 @@ import microImageVite from "@micro-image/unplugin/vite";
 import { defaultConfig, type ImageCacheConfig } from "@micro-image/markup";
 import type { AstroIntegration } from "astro";
 import type { Plugin } from "vite";
+import * as providers from "./providers";
 import { rewriteAstro } from "./rewrite-astro";
 
 export interface MicroImageOptions extends Partial<ImageCacheConfig> {
@@ -19,7 +20,8 @@ export interface MicroImageOptions extends Partial<ImageCacheConfig> {
 }
 
 export default function microImage(options: MicroImageOptions = {}): AstroIntegration {
-  const { origin, devOrigin, ...cacheConfig } = options;
+  const { origin, devOrigin, provider, ...cacheConfig } = options;
+  const providerName = nameOf(provider || defaultConfig.provider);
   let site: string | undefined;
   let protocol = "http";
   let devUrl: string | undefined;
@@ -44,7 +46,7 @@ export default function microImage(options: MicroImageOptions = {}): AstroIntegr
             plugins: [
               rewriteAstro(),
               microImageVite({ origin: resolveOrigin }),
-              configModule(cacheConfig, command === "dev"),
+              configModule(providerName, cacheConfig, command === "dev"),
             ],
             // The component is an .astro file, which only Vite can load.
             ssr: { noExternal: ["@micro-image/astro"] },
@@ -64,8 +66,27 @@ export default function microImage(options: MicroImageOptions = {}): AstroIntegr
 
 const configId = "virtual:micro-image/config";
 
+/**
+ * The export to import the provider by. A function in the Astro config cannot be written into
+ * the built site, so the site imports the same one from this package.
+ */
+function nameOf(provider: unknown): string {
+  const found = Object.entries(providers).find(([, value]) => value === provider);
+  if (found) return found[0];
+  const given = typeof provider === "function" ? "another function" : JSON.stringify(provider);
+  throw new Error(
+    `micro-image: provider is ${given}, but microImage() takes one of these functions: ` +
+      `${Object.keys(providers).join(", ")}. Import it from "@micro-image/astro/providers" ` +
+      `and pass it, like microImage({ provider: ipx }).`
+  );
+}
+
 /** Hands the integration's options to `Image.astro`, which has no context to read them from. */
-function configModule(cacheConfig: Partial<ImageCacheConfig>, dev: boolean): Plugin {
+function configModule(
+  providerName: string,
+  cacheConfig: Omit<Partial<ImageCacheConfig>, "provider">,
+  dev: boolean
+): Plugin {
   return {
     name: "@micro-image/astro:config",
     resolveId(id) {
@@ -82,9 +103,11 @@ function configModule(cacheConfig: Partial<ImageCacheConfig>, dev: boolean): Plu
       }
       // An unset environment variable passes undefined, which must not hide the default.
       const config = { ...cacheConfig };
-      config.provider ||= defaultConfig.provider;
       config.cacheProxyUrl ||= defaultConfig.cacheProxyUrl;
-      return `export default ${JSON.stringify(config)};`;
+      return (
+        `import { ${providerName} as provider } from "@micro-image/astro/providers";\n` +
+        `export default { ...${JSON.stringify(config)}, provider };`
+      );
     },
   };
 }

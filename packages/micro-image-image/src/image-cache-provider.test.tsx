@@ -4,6 +4,7 @@
 import React from "react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, renderHook, cleanup } from "@testing-library/react";
+import { imgproxy, ipx } from "./providers";
 import { ImageCacheProvider, useImageCacheConfig, defaultConfig } from "./image-cache-provider";
 
 afterEach(() => {
@@ -33,19 +34,31 @@ describe("useImageCacheConfig — current behaviour", () => {
   });
 
   it("selects the ipx generator", () => {
-    const config = configIn({ provider: "ipx", cacheProxyUrl: "http://ipx" });
+    const config = configIn({ provider: ipx, cacheProxyUrl: "http://ipx" });
 
     expect(config.urlBuilder({ url: "http://ipx", src: SRC })(300)).toContain("/width_300,");
   });
 
   it("selects the imgproxy generator", () => {
-    const config = configIn({ provider: "imgproxy", cacheProxyUrl: "http://ip" });
+    const config = configIn({ provider: imgproxy, cacheProxyUrl: "http://ip" });
 
     expect(config.urlBuilder({ url: "http://ip", src: SRC })(300)).toContain("/insecure/");
   });
 
+  it("accepts a provider of the caller's own", () => {
+    const config = configIn({ provider: () => (width) => `/own/${width}` });
+
+    expect(config.urlBuilder({ url: "", src: SRC })(300)).toBe("/own/300");
+  });
+
+  it("tells an untyped caller that still passes a name what to import", () => {
+    expect(() => configIn({ provider: "ipx" as never })).toThrow(
+      /provider is "ipx", but it takes a function.*"@micro-image\/image\/providers"/
+    );
+  });
+
   it("keeps the default proxy url when the provider supplies none", () => {
-    const config = configIn({ provider: "ipx" });
+    const config = configIn({ provider: ipx });
 
     expect(config.cacheProxyUrl).toBe(defaultConfig.cacheProxyUrl);
   });
@@ -75,7 +88,7 @@ describe("ImageCacheProvider — re-renders", () => {
     const consumer = <Consumer />;
     // the options are written inline, so each page holds a new object
     const page = (value: number) => (
-      <ImageCacheProvider provider="ipx" defaultGeneratorOptions={{ quality: value }}>
+      <ImageCacheProvider provider={ipx} defaultGeneratorOptions={{ quality: value }}>
         {consumer}
       </ImageCacheProvider>
     );

@@ -7,13 +7,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const PROVIDERS = join(SRC, "../../micro-image-markup/src/providers");
-const SELECTED = "micro-image";
+/** What an app that passes no provider gets, so every bundle keeps it. */
+const FALLBACK = "micro-image";
 
 /**
  * This file has no single source to sit beside, so it breaks the colocation rule
  * in `.claude/skills/testing/conventions.md`. What it tests is the package's whole
- * entry graph — `index.tsx` through `image-cache-provider.tsx` into `@micro-image/markup` —
- * and the defect it pins (BUG-35) is a property of the graph, not of one module.
+ * entry graph — `index.tsx` and `providers.ts` into `@micro-image/markup` — and the defect it
+ * guards against (BUG-35) is a property of the graph, not of one module.
  */
 
 /** Every provider module, read from disk so a newly added one is covered without an edit here. */
@@ -25,8 +26,10 @@ async function providerNames(): Promise<string[]> {
     .filter((name) => name !== "base" && !name.endsWith(".test") && !name.endsWith(".bench"));
 }
 
+const exportName = (file: string) => file.replace(/-(\w)/g, (_, letter) => letter.toUpperCase());
+
 /**
- * Bundles a minimal consumer against the package source and reports how much of
+ * Bundles a minimal consumer that imports one provider, or none, against the package source and reports how much of
  * each provider module survived tree-shaking.
  *
  * The module graph is the assertion, not the byte count. Rolldown keeps an entry
@@ -41,7 +44,7 @@ async function providerNames(): Promise<string[]> {
  * the code is the subject. The packaging is already right — `sideEffects: false`
  * and real ESM. See docs/adr/0011-provider-selection.md.
  */
-async function retainedProviderBytes(): Promise<Record<string, number>> {
+async function retainedProviderBytes(selected?: string): Promise<Record<string, number>> {
   const dir = await mkdtemp(join(tmpdir(), "micro-image-shake-"));
   const consumer = join(dir, "consumer.js");
 
@@ -50,11 +53,12 @@ async function retainedProviderBytes(): Promise<Record<string, number>> {
     consumer,
     `import { createElement } from "react";
 import Image, { ImageCacheProvider } from ${JSON.stringify(join(SRC, "index.tsx"))};
+${selected ? `import { ${exportName(selected)} as provider } from ${JSON.stringify(join(SRC, "providers.ts"))};` : "const provider = undefined;"}
 
 export const App = () =>
   createElement(
     ImageCacheProvider,
-    { provider: ${JSON.stringify(SELECTED)}, cacheProxyUrl: "https://cdn.example.com/cache" },
+    { provider, cacheProxyUrl: "https://cdn.example.com/cache" },
     createElement(Image, {
       src: "https://example.com/hero.jpg",
       width: 1600,
@@ -87,28 +91,23 @@ export const App = () =>
   return retained;
 }
 
-describe("provider tree-shaking", () => {
-  let retained: Record<string, number>;
-  let unselected: string[];
+/** The providers whose code reached the bundle, in the order `providerNames` lists them. */
+const shipped = (retained: Record<string, number>) =>
+  Object.keys(retained).filter((provider) => retained[provider] > 0);
 
-  // One bundle for the whole file; rolldown takes a moment.
-  beforeAll(async () => {
-    retained = await retainedProviderBytes();
-    unselected = Object.keys(retained).filter((provider) => provider !== SELECTED);
+describe("provider tree-shaking", () => {
+  it("BUG-35: a consumer that selects one provider should ship no other", async () => {
+    const providers = await providerNames();
+    expect(providers).toContain(FALLBACK);
+    expect(providers.length).toBeGreaterThan(1);
+
+    for (const selected of providers) {
+      const expected = providers.filter((name) => name === selected || name === FALLBACK);
+      expect(shipped(await retainedProviderBytes(selected))).toEqual(expected);
+    }
   }, 60_000);
 
-  // Guards the two below: if the module ids stopped matching, every provider would
-  // read as 0 and the ledger test would pass for the wrong reason.
-  it("finds the provider the consumer actually selected", () => {
-    expect(retained[SELECTED]).toBeGreaterThan(0);
-    expect(unselected.length).toBeGreaterThan(0);
-  });
-
-  it("ships every unselected provider to the consumer anyway [BUG-35]", () => {
-    expect(unselected.filter((provider) => retained[provider] > 0)).toEqual(unselected);
-  });
-
-  it.fails("BUG-35: a consumer that selects one provider should ship no other", () => {
-    expect(unselected.filter((provider) => retained[provider] > 0)).toEqual([]);
-  });
+  it("ships only micro-image to a consumer that selects none", async () => {
+    expect(shipped(await retainedProviderBytes())).toEqual([FALLBACK]);
+  }, 60_000);
 });

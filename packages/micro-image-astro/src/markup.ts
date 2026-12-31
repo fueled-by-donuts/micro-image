@@ -3,7 +3,6 @@ import {
   defaultSizes,
   frameStyle,
   generateSrcSet,
-  getUrlBuilder,
   imageStyle,
   resolveImage,
   viewportSizes,
@@ -26,7 +25,7 @@ export function imageMarkup(props: ImageProps, config: ImageCacheConfig) {
     ...config.defaultGeneratorOptions,
     ...props.generatorOptions,
   };
-  const urlForWidth = getUrlBuilder(config.provider)(options);
+  const urlForWidth = config.provider(options);
   // A written width is often the display size, so only the build's caps the ladder.
   const intrinsicWidth = props._micro?.width;
 
@@ -34,7 +33,7 @@ export function imageMarkup(props: ImageProps, config: ImageCacheConfig) {
     frame: frameStyle(width / height),
     box: boxStyle,
     image: {
-      src: getUrlBuilder(config.provider)({ ...options, blur: 5 })(500),
+      src: config.provider({ ...options, blur: 5 })(500),
       srcset: generateSrcSet(intrinsicWidth, urlForWidth),
       // Nobody knows the width of an eager image's box yet, so it gets the viewport,
       // capped at the image's own width.
