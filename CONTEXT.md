@@ -62,7 +62,7 @@ Domain terms live in `GLOSSARY.md`, in the format the `domain-modeling` skill re
 | Command             | Effect                                                     |
 | ------------------- | ---------------------------------------------------------- |
 | `npm run deps`      | Install. The default — see Toolchain below.                |
-| `npm run test`      | `turbo run test` → vitest in cache, docs, and image.       |
+| `npm run test`      | `turbo run test` → vitest in every package that has tests. |
 | `npm run typecheck` | `turbo run typecheck` → `tsc --noEmit` in every package.   |
 | `npm run lint`      | `oxlint` over the whole repo. Not a turbo task.            |
 | `npm run format`    | `oxfmt` over the whole repo. `format:check` verifies only. |
