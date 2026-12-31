@@ -1,6 +1,6 @@
 {
   "name": "@micro-image/svelte",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "description": "Responsive images for Svelte, sized to their container and served by your own proxy",
   "keywords": [
     "image",
