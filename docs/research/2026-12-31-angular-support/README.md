@@ -1,8 +1,8 @@
 # Can Angular have a micro-image `<Image>`?
 
-Yes, with named limits. An Angular CLI app gets the `srcset`, `sizes` and reserved box in the
-server's HTML from about 120 lines over the shared core. But the photo has to be imported in the
-component class, because Angular gives a build no way to rewrite a template.
+Yes, with named limits. On a stock Angular CLI app, `<micro-image src="/hero.jpg" alt="…" />` gets the
+`srcset`, `sizes` and reserved box in the server's HTML, with no import and no change to
+`angular.json`. The photo lives in `public/`, and the server looks up its size while it renders.
 
 **Measured on.** 2026-12-31, commit `37cc4f8`, macOS 26.5.1 on an Apple M2 Max (12 cores), Node
 26.13.1. `@angular/cli` and `@angular/build` 22.3.2, `@angular/core` 22.3.4, TypeScript 6.0.3,
@@ -11,23 +11,73 @@ esbuild 0.28.2, sharp 0.35.6, `@angular-builders/custom-esbuild` 22.0.1. The app
 
 ## Recommendation
 
-Support Angular after the Vite frameworks, with the explicit import, as an esbuild plugin that
-`@angular-builders/custom-esbuild` loads. Don't rewrite templates.
+Build Angular support on the server lookup, after the Vite frameworks. Keep the `?micro` import out of
+the first version: it needs a replaced builder and a parameter Angular doesn't support.
 
 ```ts
-import { Image } from "@micro-image/angular";
-import hero from "./hero.jpg?micro";
-
-@Component({ imports: [Image], template: `<micro-image [_micro]="hero" alt="…" />` })
-export class Page {
-  hero = hero;
-}
+// app.config.ts
+provideMicroImage({
+  cacheProxyUrl: "https://images.example/cache",
+  origin: "https://site.example",
+});
+// app.config.server.ts
+provideMicroImageServer();
 ```
 
-`adapters.md` keeps this form for what a transform can't reach. In Angular it would be the only
-form, so the promise of `src="./hero.jpg"` is not met.
+```html
+<micro-image src="/hero.jpg" alt="…" />
+```
 
-## Results
+It departs from the north star in one way: the path starts at `public/` and is not relative to the
+component. `NgOptimizedImage` takes its paths the same way.
+
+## The server lookup
+
+Angular runs an app initializer before it renders a page. Ours reads the size of every photo in
+`public/` and puts the list in `TransferState`, which Angular writes into the HTML and hands to the
+browser. Every API here is public.
+
+```ts
+export const provideMicroImageServer = () =>
+  provideAppInitializer(async () => {
+    const state = inject(TransferState);
+    state.set(SIZES, await (isDevMode() ? readSizes() : (sizes ??= readSizes())));
+  });
+```
+
+The component reads `inject(TransferState).get(SIZES, {})[src]`. A page reached by a link has the
+sizes too, because the list covers every photo.
+
+| Checked on the stock builder              | Result                                                    |
+| ----------------------------------------- | --------------------------------------------------------- |
+| `ng build`, prerendered                   | `srcset`, `sizes` and box in the HTML                     |
+| Per-request server, Chrome, no JavaScript | AVIF, 1300 px file for a 1264 px box                      |
+| Same, JavaScript on                       | One download, console empty                               |
+| Page reached by an in-app link            | Right file, layout shift 0 in 5 runs                      |
+| Photo replaced under `ng serve`           | New size on the next request                              |
+| `ng test`                                 | Passes. No server runs, so there is no box in a unit test |
+
+The per-request run also set Angular's own `allowedHosts` to `localhost`, which any such app has to do
+for its host.
+
+The first version shifted by 0.02 on the in-app link: Angular painted once before it set the inputs.
+Setting the box in the constructor, from `HostAttributeToken("src")`, removed it.
+
+The component is 122 lines and the server half 32. The prototype called sharp directly. A package
+would call the core's `readSourceMeta()`, which also returns the placeholder.
+
+What it costs:
+
+- **URLs have no hash.** Files in `public/` keep their name, so a photo replaced under the same name
+  can stay cached. Angular's generated server sends them with a one-year `maxAge`.
+- **Every page carries the list**, about 30 bytes per photo before compression.
+- **A per-request server needs sharp** and the `browser/` folder on its disk. A prerendered site needs
+  them only during the build.
+- **An app with no server rendering gets no box**, unless the sizes are written by hand.
+
+## Other routes, for comparison
+
+These were tried first. They keep a hashed URL and a path relative to the component's file.
 
 ### Ways to reach the build
 
@@ -50,7 +100,7 @@ builders use it. Its doc comment says the `extensions` parameter "is NOT support
 unexpected build output or build failures", and marks the function `@experimental`. Angular's release
 policy lets experimental APIs change in a patch.
 
-### The HTML
+### The import route's HTML
 
 From the prerendered page, with long values cut:
 
@@ -77,7 +127,7 @@ Rendering per request gave the same `srcset` count and boxes. In Chrome, with ou
 
 The lazy photo is 1200 px wide, so that is its largest file. Hydration caused no second download.
 
-### The adapter
+### The import route's adapter
 
 The whole plugin is 34 lines. This is the part that matters:
 
@@ -110,7 +160,7 @@ working, and a third builder for `ng test`. `@micro-image/next` has 168 lines of
 The 82-line component has no placeholder, no error handling, and does not measure an eager image
 after a client-side navigation. The React component does all three.
 
-### What the user configures
+### What the import route's user configures
 
 Install two packages, then edit `angular.json`:
 
@@ -134,7 +184,7 @@ The proxy URL goes in the app's providers. A site under `/docs/` needs `/docs/` 
   photo it offered files up to 3840 px wide. It adds a preload link for a `priority` image, which we
   don't.
 
-## Limits to know before building it
+## Limits of every route
 
 - **The tag can't be `<Image>`.** Angular leaves the tag in the HTML as `<image>`, and HTML parsers
   read that as `<img>`. In Chrome the content was no longer inside it. `<micro-image>` works.
@@ -143,22 +193,30 @@ The proxy URL goes in the app's providers. A site under `/docs/` needs `/docs/` 
   (`TS2322`) and still accepted `/hero.jpg` and a `string` from a CMS. A package should ship that.
 - **The package needs a second compiler.** The component has to go through Angular's `ngc`, which
   accepts TypeScript 6.0 only. This repo is on 7.
-- **It follows Angular's majors.** The community builder must match the app's major version, so
+- **The import route follows Angular's majors.** The community builder must match the app's major version, so
   support for a new major waits on it.
-- **One builder per target.** An app that already replaced its builder has to combine the two.
+- **The import route takes the builder.** An app that already replaced its builder has to combine the two.
 
 ## Checked and not checked
 
 Checked by running it: every row marked "works" above, a photo replaced while `ng serve` runs, a
 template edit, `--base-href`, and one component test. The component was compiled as a library and
-installed from a tarball. The watch test and the template edit used our own builder.
+installed from a tarball. The watch test and the template edit used our own builder. The server
+lookup ran from the app's own source, not from a tarball.
 
-Not checked: Nx, localized builds, `ng serve` with generated modules, Angular 21 or older, webpack
+Not checked: the server lookup with `--base-href`, on a serverless or edge host, or with many photos.
+The prototype predates `provider` becoming a function (#148).
+
+Not checked for any route: Nx, localized builds, `ng serve` with generated modules, Angular 21 or older, webpack
 builders, Safari and Firefox, and build time.
 
 ## Reproduce
 
-The prototype is not committed. To rebuild it:
+The prototype is not committed. For the server lookup, add the initializer above to a new app's
+`app.config.server.ts`. `readSizes()` lists `public/`, or `../browser` next to the built server, and
+reads each photo with sharp, loaded through `createRequire` so the bundler leaves it alone.
+
+For the import route:
 
 1. `npx @angular/cli@22.3.2 new app --ssr --defaults`, then
    `npm i -D @angular-builders/custom-esbuild@22 sharp`.
