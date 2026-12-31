@@ -65,7 +65,7 @@
     "@micro-image/unplugin": "*",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.6",
-    "@types/node": "^24.13.3",
+    "@types/node": "^24.19.5",
     "solid-js": "^2.0.6",
     "tsdown": "^0.22.14",
     "typescript": "^7.1.2",
