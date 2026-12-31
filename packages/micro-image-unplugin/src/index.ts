@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { UnpluginFactory } from "unplugin";
 import type { ViteDevServer } from "vite";
 import { metaModule } from "./meta-module";
@@ -41,6 +41,7 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
   let serving = false;
   let cacheDirectory: string | undefined;
   let assetUrl = "asset";
+  let root = "";
 
   const resolveOrigin = () => {
     const origin = typeof options.origin === "function" ? options.origin() : options.origin;
@@ -84,6 +85,7 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
     vite: {
       configResolved(config) {
         serving = config.command === "serve";
+        root = config.root;
         // Nuxt places its files itself, and its browser build ends up with such URLs too.
         const placedByHost = config.experimental.renderBuiltUrl !== undefined;
         if (placedByHost || config.base === "" || config.base === "./") assetUrl = pathOnThisSite;
@@ -92,6 +94,37 @@ export const unpluginFactory: UnpluginFactory<MicroImageOptions | undefined> = (
       },
       configureServer(server) {
         devServer = server;
+      },
+      /**
+       * Only the proxy fetches an original. Vite's manifest would list it as a file its
+       * script needs, and a framework that preloads or prefetches those, as Nuxt does,
+       * would have every visitor download it. A server's build keeps the list: Astro reads
+       * it to know which files to copy.
+       */
+      generateBundle(_, bundle) {
+        if (this.environment.config.consumer !== "client") return;
+        const read = new Set<string>();
+        // a page can also import the same file as a plain image
+        const shown = new Set<string>();
+        for (const id of this.getModuleIds()) {
+          const file = resolve(id.split("?")[0]);
+          if (id.endsWith(query)) read.add(file);
+          else if (this.getModuleInfo(id)?.importers.some((importer) => !importer.endsWith(query)))
+            shown.add(file);
+        }
+        const files = Object.values(bundle);
+        const originals = files.filter(
+          (file) =>
+            file.type === "asset" &&
+            file.originalFileNames.length > 0 &&
+            file.originalFileNames
+              .map((name) => resolve(root, name))
+              .every((name) => read.has(name) && !shown.has(name))
+        );
+        for (const file of files) {
+          if (file.type !== "chunk") continue;
+          for (const { fileName } of originals) file.viteMetadata?.importedAssets.delete(fileName);
+        }
       },
     },
   };
