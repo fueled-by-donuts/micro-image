@@ -3,7 +3,7 @@ use crate::lru::Held;
 use base64::Engine;
 use bytes::Bytes;
 use sha1::{Digest, Sha1};
-use std::sync::Arc;
+use std::{sync::Arc, time::Instant};
 
 #[derive(Clone, Debug)]
 pub struct Record {
@@ -11,6 +11,9 @@ pub struct Record {
     pub body: Bytes,
     /// The tag apps/cache sends for the same bytes.
     pub etag: Arc<str>,
+    /// When to stop serving this from memory. Only what a failed conversion leaves behind has
+    /// one. Never written to disk.
+    pub expires: Option<Instant>,
 }
 
 impl Record {
@@ -20,6 +23,7 @@ impl Record {
             content_type: content_type.into(),
             body,
             etag: format!("\"{hash}\"").into(),
+            expires: None,
         }
     }
 
@@ -38,5 +42,8 @@ impl Held for Record {
     }
     fn byte_len(&self) -> usize {
         self.body.len()
+    }
+    fn expired(&self) -> bool {
+        self.expires.is_some_and(|at| Instant::now() >= at)
     }
 }

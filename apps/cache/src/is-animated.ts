@@ -49,6 +49,8 @@ export interface Probe {
   frames: number | null;
   /** The embedded-profile conversion can be skipped; see `hasNoOpProfile`. */
   noOpProfile: boolean;
+  /** What the bytes are, as sharp names it, or `null` when nothing can decode them. */
+  format: string | null;
   /** Pixel size once upright, or `null` when nothing can decode the image. */
   size: { width: number; height: number } | null;
   /**
@@ -96,6 +98,7 @@ export async function probe(buffer: Buffer): Promise<Probe> {
     return {
       frames: null,
       noOpProfile: false,
+      format: null,
       size: null,
       orientation: 1,
       subsampledJpeg: false,
@@ -105,6 +108,7 @@ export async function probe(buffer: Buffer): Promise<Probe> {
   return {
     frames: framesFromMetadata(buffer, metadata),
     noOpProfile: hasNoOpProfile(metadata),
+    format: metadata.format,
     size: metadata.autoOrient,
     orientation: metadata.orientation ?? 1,
     subsampledJpeg:

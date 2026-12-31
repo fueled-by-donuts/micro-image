@@ -116,6 +116,10 @@ not encode everything again. `CACHE_DIR` is the directory, and without it nothin
 `CACHE_DISK_MAX_BYTES` is how much it may hold, 1 GB by default, counted by each process: two that share a directory can fill it twice over. An
 entry expires after 30 days.
 
+When a conversion fails, the proxy sends the original instead. It keeps that answer for 60
+seconds, in memory only, and sends `max-age=60` with it (`failedMaxAge` in
+`apps/cache/src/server.ts`).
+
 Two more trade nothing visible for CPU. Both are measured in
 `docs/research/2026-12-23-encoder-cpu/`:
 

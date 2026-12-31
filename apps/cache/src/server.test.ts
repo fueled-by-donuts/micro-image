@@ -1115,9 +1115,9 @@ describe("GET /cache — source cache", () => {
 });
 
 describe("GET /cache — output sharing", () => {
-  // Labelled webp, the jpeg needs no conversion and is relayed because it is smaller.
-  // The same bytes labelled correctly do need one.
-  it("does not answer a conversion with another url's mislabelled original", async () => {
+  // The jpeg is smaller than the webp made from it, and one of its labels claims it
+  // already is a webp.
+  it("shares an output between two labels without returning the original as it", async () => {
     const jpeg = await makeJpeg({ width: 300, height: 200, content: "noise", quality: 1 });
     origin = await startOrigin({
       "/wrong.webp": { body: jpeg, contentType: "image/webp" },
@@ -1126,11 +1126,11 @@ describe("GET /cache — output sharing", () => {
     const at = (path: string) =>
       get({ image: `${origin!.url}${path}`, format: "webp", quality: "100" });
 
-    expect((await at("/wrong.webp")).rawPayload.equals(jpeg)).toBe(true);
-
-    const converted = await at("/right.jpg");
-    expect(converted.headers["content-type"]).toBe("image/webp");
-    expect((await sharp(converted.rawPayload).metadata()).format).toBe("webp");
+    for (const path of ["/wrong.webp", "/right.jpg"]) {
+      const res = await at(path);
+      expect(res.headers["content-type"]).toBe("image/webp");
+      expect((await sharp(res.rawPayload).metadata()).format).toBe("webp");
+    }
   });
 
   it("answers every width past the source's own with one encode", async () => {
@@ -1534,6 +1534,114 @@ describe("GET /cache — byte fidelity [BUG-19]", () => {
  * Flip `it.fails` to `it` as each bug is fixed. See BUGS.md.
  */
 describe("bug ledger", () => {
+  // Each source is smaller than anything encoded from it, so only the rule about
+  // what may stand in for the output decides which of the two comes back.
+  it("BUG-38: an original wider than the request is never returned", async () => {
+    const jpeg = await makeJpeg({ width: 700, height: 500, content: "noise", quality: 1 });
+    origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
+
+    const res = await get({ image: `${origin.url}/cat.jpg`, width: "690" });
+
+    expect(res.rawPayload.byteLength).toBeGreaterThan(jpeg.byteLength);
+    expect((await sharp(res.rawPayload).metadata()).width).toBe(690);
+  });
+
+  it("BUG-38: an original taller than the size cap is never returned", async () => {
+    const jpeg = await makeJpeg({ width: 40, height: 4200, content: "noise", quality: 1 });
+    origin = await startOrigin({ "/tall.jpg": { body: jpeg, contentType: "image/jpeg" } });
+
+    const res = await get({ image: `${origin.url}/tall.jpg`, quality: "100" });
+
+    expect(res.rawPayload.byteLength).toBeGreaterThan(jpeg.byteLength);
+    expect((await sharp(res.rawPayload).metadata()).height).toBe(maxHeight);
+  });
+
+  it("BUG-38: a request for blur never gets the sharp original", async () => {
+    const jpeg = await makeJpeg({ width: 200, height: 150, quality: 1 });
+    origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
+
+    const res = await get({ image: `${origin.url}/cat.jpg`, blur: "1", quality: "100" });
+
+    expect(res.rawPayload.byteLength).toBeGreaterThan(jpeg.byteLength);
+  });
+
+  it("BUG-38: an original is not returned under a format it is not in", async () => {
+    const jpeg = await makeJpeg({ width: 200, height: 150, quality: 50 });
+    origin = await startOrigin({ "/cat.png": { body: jpeg, contentType: "image/png" } });
+
+    const res = await get({ image: `${origin.url}/cat.png`, format: "png" });
+
+    expect(res.headers["content-type"]).toBe("image/png");
+    expect((await sharp(res.rawPayload).metadata()).format).toBe("png");
+  });
+
+  it("returns a smaller original that already answers the request", async () => {
+    const jpeg = await makeJpeg({ width: 200, height: 150, content: "noise", quality: 1 });
+    origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });
+
+    const res = await get({ image: `${origin.url}/cat.jpg`, width: "200" });
+
+    expect(res.rawPayload.equals(jpeg)).toBe(true);
+    expect(res.headers["cache-control"]).toContain("immutable");
+  });
+
+  describe("BUG-39: a failed conversion is kept for a minute", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const pass = (ms: number) => vi.setSystemTime(Date.now() + ms);
+
+    it("says so on the miss, the hit and the 304", async () => {
+      origin = await startOrigin({ "/bad.png": { body: UNDECODABLE, contentType: "image/png" } });
+      const query = { image: `${origin.url}/bad.png`, width: "100" };
+
+      const miss = await get(query);
+      const hit = await get(query);
+      const fresh = await server().inject({
+        method: "GET",
+        url: "/cache",
+        query,
+        headers: { "if-none-match": String(miss.headers.etag) },
+      });
+
+      expect(fresh.statusCode).toBe(304);
+      for (const res of [miss, hit, fresh]) {
+        expect(res.headers["cache-control"]).toBe("public, max-age=60");
+      }
+    });
+
+    it("downloads and converts again after that, whichever variant asked last", async () => {
+      const route = { body: UNDECODABLE, contentType: "image/png" };
+      origin = await startOrigin({ "/late.png": route });
+      const image = `${origin.url}/late.png`;
+
+      await get({ image, width: "100" });
+      route.body = await makePng({ width: 400, height: 300 });
+      pass(59_000);
+      // another variant shares the held original, and must not prolong its stay
+      await get({ image, width: "200" });
+      expect((await get({ image, width: "100" })).rawPayload.equals(UNDECODABLE)).toBe(true);
+      expect(origin.hits["/late.png"]).toBe(1);
+
+      pass(1_000);
+      const res = await get({ image, width: "100" });
+
+      expect(origin.hits["/late.png"]).toBe(2);
+      expect((await sharp(res.rawPayload).metadata()).width).toBe(100);
+      expect(res.headers["cache-control"]).toContain("immutable");
+
+      // and the good answer stays
+      pass(3_600_000);
+      await get({ image, width: "100" });
+      await get({ image, width: "300" });
+      expect(origin.hits["/late.png"]).toBe(2);
+    });
+  });
+
   it("BUG-15: cache hits carry the same Cache-Control as misses", async () => {
     const jpeg = await makeJpeg({ width: 200, height: 200, quality: 80 });
     origin = await startOrigin({ "/cat.jpg": { body: jpeg, contentType: "image/jpeg" } });

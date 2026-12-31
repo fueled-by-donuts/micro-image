@@ -9,7 +9,7 @@ import {
   toCache,
   toSourceCache,
 } from "./cache";
-import { probeOnce } from "./is-animated";
+import { probeOnce, type Probe } from "./is-animated";
 import { coalesce } from "./coalesce";
 import { createDiskCache, type DiskCacheOptions } from "./disk-cache";
 import { etagFor, matchesEtag } from "./etag";
@@ -247,6 +247,16 @@ export function negotiateFormat(accept: string | undefined): string | undefined 
 export const cacheControl =
   "public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable";
 
+/**
+ * How long the original stands in after a failed conversion: in browsers and CDNs
+ * through `failedCacheControl`, and in memory. The cause may be gone a minute later,
+ * such as a server out of memory or an origin that sent a broken file. A shorter
+ * time would download and retry a permanently broken image more often.
+ */
+export const failedMaxAge = 60;
+
+export const failedCacheControl = `public, max-age=${failedMaxAge}`;
+
 export function isSupported(mime: string): boolean {
   return supportedMimes.includes(mime);
 }
@@ -279,6 +289,9 @@ export function resolveOutputMime(format: string | undefined, upstreamMime: stri
  * charset or boundary parameter on an image is meaningless and is dropped.
  * Anything else resolves to the neutral binary type, which is honest: the
  * proxy has bytes it will serve but no type it is prepared to vouch for.
+ *
+ * Bytes of the neutral type are relayed as they came, so an origin that sends no
+ * content type gets no resizing: `width` has no effect on its images.
  */
 export const fallbackMime = "application/octet-stream";
 
@@ -423,7 +436,7 @@ export function effectiveQuality(
  */
 export function pipelineVersionFor(chroma: AvifChroma): string {
   return [
-    2,
+    3,
     sharp.versions.sharp,
     sharp.versions.vips,
     sharp.versions.aom,
@@ -503,8 +516,28 @@ export function compress(buffer: Buffer, options: CompressOptions): Promise<Buff
   return image.toBuffer();
 }
 
-export function getSmallestImage(image1: Buffer, image2: Buffer): Buffer {
-  return image1.byteLength < image2.byteLength ? image1 : image2;
+/**
+ * Whether the original is itself a right answer, so it may be sent when it is
+ * smaller than the encoded output. It has to be in the format asked for, upright,
+ * inside the size box and with no blur wanted.
+ *
+ * The format is what the decoder found. The upstream's label can be wrong: an SVG
+ * labelled image/png would reach the browser as a PNG it cannot show.
+ */
+function originalAnswers(
+  { format, orientation, size }: Probe,
+  mime: string,
+  options: CacheOptions
+): boolean {
+  return (
+    format !== null &&
+    formatMimes[format] === (mime === "image/jpg" ? "image/jpeg" : mime) &&
+    orientation === 1 &&
+    size !== null &&
+    size.width <= (options.width ?? maxWidth) &&
+    size.height <= maxHeight &&
+    options.blur === undefined
+  );
 }
 
 /**
@@ -624,7 +657,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
     // `upstream.check` admits only http(s) urls, so no response id can collide
     return coalesce(`source:${url}`, async () => {
       const response = await upstream.fetch(url);
-      const record = {
+      const record: CacheRecord = {
         // axios types header values as `AxiosHeaderValue | undefined`
         contentType: (response.headers["content-type"] as string | undefined) ?? "",
         buffer: response.data,
@@ -678,9 +711,9 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
     // cannot drift between branches again. It previously lived on three of the
     // four exits, and the one it was missing from was the cache hit — the path
     // most real traffic takes.
-    const send = (contentType: string, body: Buffer) => {
+    const send = ({ contentType, buffer: body, expiresAt }: CacheRecord) => {
       reply.type(contentType).code(200);
-      reply.header("Cache-Control", cacheControl);
+      reply.header("Cache-Control", expiresAt === undefined ? cacheControl : failedCacheControl);
 
       // Set on every negotiated response, including the ones whose bytes turned
       // out not to depend on Accept (an SVG, an animation). The proxy only knows
@@ -706,13 +739,13 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
     // found in cache, use it and return
     if (cached) {
-      return send(cached.contentType, cached.buffer);
+      return send(cached);
     }
 
     // Concurrent requests that reach here for the same id share one download
     // and one transform. Everything inside runs once; every caller gets its
     // result and sets its own headers from it.
-    let result;
+    let result: CacheRecord;
 
     try {
       result = await coalesce(id, async () => {
@@ -720,7 +753,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
         if (stored) {
           toCache(id, stored);
-          return { contentType: stored.contentType, body: stored.buffer };
+          return stored;
         }
 
         const source = await fetchSource(request.query.image);
@@ -734,9 +767,9 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         // origin on every request is the same upstream load the cache exists to
         // remove.
         if (!isSupported(upstreamContentType)) {
-          const body = source.buffer;
-          store(id, { contentType: upstreamContentType, buffer: body });
-          return { contentType: upstreamContentType, body };
+          const relayed = { contentType: upstreamContentType, buffer: source.buffer };
+          store(id, relayed);
+          return relayed;
         }
 
         const imageBuffer = source.buffer;
@@ -753,12 +786,9 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         const probed = await probeOnce(imageBuffer, transform);
 
         if (probed.frames !== null && probed.frames > 1) {
-          store(id, {
-            contentType: upstreamContentType,
-            buffer: imageBuffer,
-          });
-
-          return { contentType: upstreamContentType, body: imageBuffer };
+          const relayed = { contentType: upstreamContentType, buffer: imageBuffer };
+          store(id, relayed);
+          return relayed;
         }
 
         const outputMime = resolveOutputMime(resolved.format, upstreamContentType);
@@ -778,21 +808,13 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
             })
           );
 
-          // Use the smallest of the two, but only when both are the same format.
-          // Handing back the original because it happens to be smaller would answer
-          // `?format=webp` with jpeg bytes labelled image/webp. An original that
-          // needs turning is never handed back: its size is not the one asked for.
-          const converted = outputMime !== upstreamContentType;
-          const buffer =
-            converted || probed.orientation !== 1
-              ? compressedBuffer
-              : getSmallestImage(compressedBuffer, imageBuffer);
+          const keepOriginal =
+            originalAnswers(probed, outputMime, resolved) &&
+            imageBuffer.byteLength <= compressedBuffer.byteLength;
 
-          // The original survives only on the un-converted path, so it is still the
-          // upstream mime; anything else is what we just encoded.
           return {
-            contentType: buffer === imageBuffer ? upstreamContentType : outputMime,
-            buffer,
+            contentType: outputMime,
+            buffer: keepOriginal ? imageBuffer : compressedBuffer,
           };
         };
 
@@ -811,7 +833,6 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
               sourceHeight: probed.size.height,
               maxHeight,
               mime: outputMime,
-              converted: outputMime !== upstreamContentType,
               quality: effectiveQuality(outputMime, resolved.quality, avifChroma),
               width: resolved.width ?? maxWidth,
               blur: resolved.blur,
@@ -830,27 +851,28 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
         } catch (error) {
           // The bytes are already here and the client wants an image, so serve
           // the original rather than turning one undecodable payload into a 500.
-          // Cached under the same id: the inputs are unchanged, so a repeat of
-          // this request would fail the same way, and not caching it would let a
-          // deterministically bad image re-fetch from the origin on every hit.
-          // Not on disk, where a failure that was only transient would outlive
-          // the process that had it.
+          // Cached under the same id, or a permanently bad image would re-fetch from
+          // the origin and fail again on every hit. Cached briefly and not on disk,
+          // because the next attempt may work.
           request.log.warn(
             { err: error, image: request.query.image, outputMime },
             "transform failed, serving the original bytes"
           );
 
-          toCache(id, {
-            contentType: upstreamContentType,
-            buffer: imageBuffer,
-          });
+          const expiresAt = Date.now() + failedMaxAge * 1000;
+          // The held original goes too, since its bytes, or the probe remembered for
+          // them, may be what failed. The first failure sets when, so requests for
+          // other variants cannot keep it longer.
+          source.expiresAt ??= expiresAt;
 
-          return { contentType: upstreamContentType, body: imageBuffer };
+          const fallback = { contentType: upstreamContentType, buffer: imageBuffer, expiresAt };
+          toCache(id, fallback);
+          return fallback;
         }
 
         store(id, output);
 
-        return { contentType: output.contentType, body: output.buffer };
+        return output;
       });
     } catch (error) {
       const failure = toUpstreamError(error);
@@ -864,7 +886,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
       return { error: failure.clientMessage };
     }
 
-    return send(result.contentType, result.body);
+    return send(result);
   });
 
   return fastify;

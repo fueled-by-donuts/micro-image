@@ -24,7 +24,7 @@ use std::{
     path::PathBuf,
     sync::{
         atomic::{AtomicU64, Ordering},
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
     },
     time::{Duration, Instant},
 };
@@ -33,8 +33,12 @@ use tokio::sync::{OnceCell, Semaphore};
 const CACHE_CONTROL: &str =
     "public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable";
 
+/// How long the original stands in after a failed conversion. See `failedMaxAge` in apps/cache.
+const FAILED_MAX_AGE: Duration = Duration::from_secs(60);
+const FAILED_CACHE_CONTROL: &str = "public, max-age=60";
+
 /// Raise when an output changes in a way the libvips version does not show.
-const PIPELINE: &str = "rust/2";
+const PIPELINE: &str = "rust/3";
 
 pub struct Config {
     pub trusted_origins: String,
@@ -54,6 +58,9 @@ pub struct Config {
 struct Source {
     record: Record,
     probe: OnceCell<Option<Probe>>,
+    /// Set by the first conversion that fails. Its bytes, or the probe kept above, may be what
+    /// failed, so a retry after this downloads and probes again.
+    expires: OnceLock<Instant>,
 }
 
 impl Held for Arc<Source> {
@@ -62,6 +69,9 @@ impl Held for Arc<Source> {
     }
     fn byte_len(&self) -> usize {
         self.record.byte_len()
+    }
+    fn expired(&self) -> bool {
+        self.expires.get().is_some_and(|at| Instant::now() >= *at)
     }
 }
 
@@ -152,6 +162,7 @@ impl App {
                 let source = Arc::new(Source {
                     record: Record::new(&content_type, body),
                     probe: OnceCell::new(),
+                    expires: OnceLock::new(),
                 });
                 self.sources.lock().unwrap().set(&key, source.clone());
                 Ok(source)
@@ -210,13 +221,13 @@ impl App {
         probe: Probe,
         options: Arc<Options>,
         mime: String,
-        upstream_mime: String,
         chroma: Chroma,
     ) -> Fallible<Record, String> {
         let load_shrink = probe.load_shrink(options.target_width());
         let decoded = self.decoded(&source, probe, load_shrink).await?;
         let body = source.record.body.clone();
         let encode_as = mime.clone();
+        let original_answers = probe.original_answers(&mime, options.target_width(), options.blur);
         let drop_scans = self.drop_jpeg_scans;
         let encoded = self
             .transform(move || {
@@ -244,11 +255,8 @@ impl App {
             .await
             .map_err(Arc::new)?;
 
-        // the smaller of the two, but only when both are the same format, and never an
-        // original that needs turning: its size is not the one asked for
-        let interchangeable = mime == upstream_mime && !probe.needs_turning;
-        if interchangeable && source.record.body.len() <= encoded.len() {
-            return Ok(source.record.relabelled(&upstream_mime));
+        if original_answers && source.record.body.len() <= encoded.len() {
+            return Ok(source.record.relabelled(&mime));
         }
         Ok(Record::new(&mime, encoded.into()))
     }
@@ -282,9 +290,7 @@ impl App {
                 &options,
                 &options.output_mime(&upstream_mime),
             );
-            let record = relay();
-            self.responses.lock().unwrap().set(&id, record.clone());
-            return Ok(record);
+            return Ok(self.stand_in(&id, &source, relay()));
         };
 
         // an animation is relayed whole: a resize would keep its first frame only
@@ -294,25 +300,16 @@ impl App {
 
         let mime = options.output_mime(&upstream_mime);
         let chroma = self.avif_chroma.resolve(&probe);
-        let output_id = options.output_id(
-            &source.record.etag,
-            &probe,
-            &mime,
-            mime != upstream_mime,
-            chroma,
-        );
+        let output_id = options.output_id(&source.record.etag, &probe, &mime, chroma);
         let held = self.responses.lock().unwrap().get(&output_id);
         let output = match held {
             Some(record) => Ok(record),
             None => {
                 let (source, options, mime) = (source.clone(), options.clone(), mime.clone());
-                let upstream_mime = upstream_mime.clone();
                 let key = output_id.clone();
                 self.encoding
                     .run(&output_id, move || async move {
-                        let record = self
-                            .encode(source, probe, options, mime, upstream_mime, chroma)
-                            .await?;
+                        let record = self.encode(source, probe, options, mime, chroma).await?;
                         self.responses.lock().unwrap().set(&key, record.clone());
                         Ok(record)
                     })
@@ -323,14 +320,25 @@ impl App {
         match output {
             Ok(record) => Ok(self.store(id, record)),
             Err(error) => {
-                // Serve what the origin sent, and remember it, but not on disk: a failure
-                // that was only transient must not outlive this process.
                 self.log_failure(&error, &options, &mime);
-                let record = relay();
-                self.responses.lock().unwrap().set(&id, record.clone());
-                Ok(record)
+                Ok(self.stand_in(&id, &source, relay()))
             }
         }
+    }
+
+    /// Serves what the origin sent after a failed conversion. Remembered, or a permanently bad
+    /// image would be downloaded and retried on every hit, but briefly and not on disk: the
+    /// next attempt may work.
+    fn stand_in(&self, id: &str, source: &Source, original: Record) -> Record {
+        let expires = Instant::now() + FAILED_MAX_AGE;
+        // the first failure sets it, so requests for other variants cannot keep it longer
+        let _ = source.expires.set(expires);
+        let record = Record {
+            expires: Some(expires),
+            ..original
+        };
+        self.responses.lock().unwrap().set(id, record.clone());
+        record
     }
 
     fn log_failure(&self, error: &str, options: &Options, mime: &str) {
@@ -442,7 +450,10 @@ async fn cache(State(app): State<&'static App>, uri: Uri, headers: HeaderMap) ->
     );
     out.insert(
         header::CACHE_CONTROL,
-        HeaderValue::from_static(CACHE_CONTROL),
+        HeaderValue::from_static(match record.expires {
+            None => CACHE_CONTROL,
+            Some(_) => FAILED_CACHE_CONTROL,
+        }),
     );
     if negotiated {
         out.insert(header::VARY, HeaderValue::from_static("Accept"));
