@@ -167,6 +167,13 @@ function localSource({ props }: Element): Attribute | undefined {
   return isLocalRaster(src.value.content) ? src : undefined;
 }
 
+/**
+ * A component, also under a query of a framework's, such as Nuxt's `?macro=true`. Vue's
+ * plugin keeps one parse per file, so every copy has to hold the same rewrite. The parts
+ * of a component (`?vue&type=style`) and its text (`?raw`) are something else.
+ */
+const componentId = /\.vue(?:\?(?!(?:.*&)?(?:vue|raw|url)(?:[&=]|$)).*)?$/;
+
 export const rewriteVue = (): Plugin => ({
   name: "@micro-image/vue:rewrite",
   enforce: "pre",
@@ -174,7 +181,7 @@ export const rewriteVue = (): Plugin => ({
     // Vue's own plugin compiles .vue files in a hook without an order.
     order: "pre",
     filter: {
-      id: { include: /\.vue$/, exclude: /[\\/]node_modules[\\/]/ },
+      id: { include: componentId, exclude: /[\\/]node_modules[\\/]/ },
       code: images[0].module,
     },
     handler: transformVue,

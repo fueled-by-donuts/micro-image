@@ -48,6 +48,17 @@ describe("the Vite plugin", () => {
     expect(code).not.toContain("./hero.jpg");
   });
 
+  it.each([
+    ["?macro=true", true],
+    ["?raw", false],
+    ["?vue&type=template", false],
+  ])("treats page.vue%s as a component: %s", (query, isComponent) => {
+    const { filter } = microImage().find(({ name }) => name === "@micro-image/vue:rewrite")!
+      .transform as { filter: { id: { include: RegExp } } };
+
+    expect(filter.id.include.test(`/app/page.vue${query}`)).toBe(isComponent);
+  });
+
   it("asks for an origin when a build has none", async () => {
     await expect(
       build({ ...config(), build: { rolldownOptions: { input: "page.vue" } } })
