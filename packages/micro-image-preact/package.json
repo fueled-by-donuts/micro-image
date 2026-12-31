@@ -3,12 +3,15 @@
   "version": "0.0.13",
   "description": "Responsive images for Preact, sized to their container and served by your own proxy",
   "keywords": [
+    "avif",
     "image",
+    "image-optimization",
     "preact",
     "responsive-images",
     "srcset",
     "vite",
-    "vite-plugin"
+    "vite-plugin",
+    "webp"
   ],
   "license": "MIT",
   "repository": {

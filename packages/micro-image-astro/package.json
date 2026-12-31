@@ -6,9 +6,12 @@
     "astro",
     "astro-component",
     "astro-integration",
+    "avif",
     "image",
+    "image-optimization",
     "responsive-images",
     "srcset",
+    "webp",
     "withastro"
   ],
   "license": "MIT",
