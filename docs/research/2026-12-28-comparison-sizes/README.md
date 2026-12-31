@@ -26,7 +26,7 @@ A lead of 1 or 2 ms, for the desktop thumbnail at 50 Mbps, is within the noise. 
 
 ## JavaScript
 
-`javascript.mjs` bundles each published package with one image, minified and without React. After gzip: `@micro-image/image` 0.0.6 is 2.2 KB, `next/image` 16.2.12 is 6.5 KB, `@unpic/react` 1.0.2 is 7.8 KB and its Next.js entry is 9.1 KB. The page said 1.8 KB for micro-image, measured before 0.0.6. The benchmark page loads the same JavaScript for every row, so the load times don't include these differences.
+`javascript.mjs` bundles each published package with one image, minified and without React. After gzip: `@micro-image/image` 0.0.6 and 0.0.7 are 2.2 KB, `next/image` 16.2.12 is 6.5 KB, `@unpic/react` 1.0.2 is 7.8 KB and its Next.js entry is 9.1 KB. The page said 1.8 KB for micro-image, measured before 0.0.6. The benchmark page loads the same JavaScript for every row, so the load times don't include these differences.
 
 To run it: `npm i @micro-image/image@0.0.6 @unpic/react@1.0.2 next@16.2.12 react@19 react-dom@19 rolldown@1.2.1`, then `node javascript.mjs`.
 

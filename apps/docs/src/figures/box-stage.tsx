@@ -20,7 +20,9 @@ const captionHeight = 28;
 const noteGap = 12;
 
 /**
- * The real `<Image>`, on the real proxy, in a box the reader resizes. The striped
+ * The real `<Image>`, on the real proxy, in a box the reader resizes. It is lazy, the
+ * default, so the browser reads the box's width itself. Eager would put the window's
+ * width in the server's HTML, and download what this figure says it saves. The striped
  * band is as wide as the reader's window, so the stripes are to scale: they are
  * the pixels `sizes="100vw"` would download for this photo and never show.
  */
@@ -86,17 +88,11 @@ export default function BoxStage() {
               style={{ width: `${share * 100}%`, minWidth: smallestBox }}
             >
               <Image
-                _micro={{
-                  src: photo.src,
-                  width: photo.width,
-                  height: photo.height,
-                  placeholder: photo.placeholder,
-                }}
+                src={photo.src}
                 width={ratio}
                 height={1}
                 alt="Sandstone towers in a desert at sunset"
                 objectFit="cover"
-                loading="eager"
               />
               <div className="absolute inset-x-0 top-full bg-panel py-1.5">
                 <Dimension tone="signal">

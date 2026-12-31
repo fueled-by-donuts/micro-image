@@ -1,4 +1,4 @@
-# First run, 15 loads each. These are the numbers in apps/docs/src/figures/data/load-timeline.json.
+# First run, 15 loads each. Superseded by the 2026-12-30 run below.
 eager-sizes {"html":{"start":0,"end":159,"bytes":958},"script":{"start":182,"end":765,"bytes":61547},"image":{"start":184,"end":587,"bytes":24270,"width":800},"firstPaint":236,"hydrated":863,"imagePainted":608} painted 604-620 ms
 lazy {"html":{"start":0,"end":156,"bytes":903},"script":{"start":180,"end":757,"bytes":61530},"image":{"start":227,"end":621,"bytes":24270,"width":800},"firstPaint":232,"hydrated":826,"imagePainted":648} painted 632-672 ms
 eager {"html":{"start":0,"end":160,"bytes":910},"script":{"start":185,"end":646,"bytes":61538},"image":{"start":777,"end":1083,"bytes":30454,"width":900},"firstPaint":244,"hydrated":754,"imagePainted":1116} painted 1092-1408 ms
@@ -7,3 +7,8 @@ eager {"html":{"start":0,"end":160,"bytes":910},"script":{"start":185,"end":646,
 eager-sizes {"html":{"start":0,"end":161,"bytes":958},"script":{"start":179,"end":755,"bytes":61547},"image":{"start":180,"end":575,"bytes":24270,"width":800},"firstPaint":220,"hydrated":824,"imagePainted":592} painted 588-720 ms
 lazy {"html":{"start":0,"end":161,"bytes":903},"script":{"start":177,"end":755,"bytes":61530},"image":{"start":222,"end":611,"bytes":24270,"width":800},"firstPaint":228,"hydrated":817,"imagePainted":628} painted 612-652 ms
 eager {"html":{"start":0,"end":158,"bytes":910},"script":{"start":175,"end":631,"bytes":61538},"image":{"start":719,"end":1025,"bytes":30454,"width":900},"firstPaint":216,"hydrated":702,"imagePainted":1056} painted 1020-1160 ms
+
+# 2026-12-30, @micro-image/image 0.0.7, 15 loads each. These are the numbers in apps/docs/src/figures/data/load-timeline.json.
+eager-sizes {"html":{"start":0,"end":161,"bytes":958},"script":{"start":170,"end":747,"bytes":61885},"image":{"start":170,"end":568,"bytes":24270,"width":800},"firstPaint":196,"hydrated":783,"imagePainted":576} painted 572-580 ms
+lazy {"html":{"start":0,"end":162,"bytes":903},"script":{"start":172,"end":748,"bytes":61868},"image":{"start":195,"end":584,"bytes":24270,"width":800},"firstPaint":200,"hydrated":782,"imagePainted":592} painted 584-604 ms
+in-browser {"html":{"start":0,"end":154,"bytes":478},"script":{"start":164,"end":619,"bytes":61820},"image":{"start":644,"end":919,"bytes":24270,"width":800},"firstPaint":684,"hydrated":681,"imagePainted":940} painted 928-952 ms

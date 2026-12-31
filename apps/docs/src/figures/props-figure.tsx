@@ -6,7 +6,7 @@ import Figure from "../components/figure.component";
 import ResizeHandle from "../components/resize-handle.component";
 import Scroll from "../components/scroll.component";
 import { widthOf } from "./download";
-import { formatBytes, photo } from "./ladder";
+import { formatBytes, photo, roundUp } from "./ladder";
 import { useFileSizes } from "./use-file-sizes";
 import { useImageLoad } from "./use-image-load";
 import { useElementWidth, useServedFormat } from "./use-screen";
@@ -74,6 +74,10 @@ export default function PropsFigure() {
   const sizes = useFileSizes(photo.src, currentSrc ?? undefined);
   const served = useServedFormat();
 
+  // an eager photo loads before the layout, so it needs its width written down
+  const boxWidth = Math.max(smallestBox, canvasWidth * share);
+  const writtenSizes = loading === "eager" ? `${roundUp(boxWidth)}px` : undefined;
+
   const [width, height] = shape.split(":").map(Number);
   const generatorOptions = {
     ...(quality > 0 && { quality }),
@@ -89,6 +93,7 @@ export default function PropsFigure() {
     `  height={${height}}`,
     objectFit !== "none" && `  objectFit="${objectFit}"`,
     loading !== "lazy" && `  loading="${loading}"`,
+    writtenSizes && `  sizes="${writtenSizes}"`,
     Object.keys(generatorOptions).length > 0 &&
       `  generatorOptions={{ ${Object.entries(generatorOptions)
         .map(([name, value]) => `${name}: ${JSON.stringify(value)}`)
@@ -116,12 +121,13 @@ export default function PropsFigure() {
                   alt="Sandstone towers in a desert"
                   objectFit={objectFit}
                   loading={loading}
+                  sizes={writtenSizes}
                   generatorOptions={generatorOptions}
                 />
               </div>
               <ResizeHandle
                 label="Width of the photo"
-                value={Math.max(smallestBox, canvasWidth * share)}
+                value={boxWidth}
                 min={smallestBox}
                 max={canvasWidth || smallestBox}
                 onChange={(next) => setShare(next / canvasWidth)}
