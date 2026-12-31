@@ -197,6 +197,20 @@ The docs site answers coding agents in Markdown. After `next build`, `apps/docs/
 turns every page in `nav` into `public/<page>.md` and writes `public/llms.txt`, both ignored by git.
 `next.config.js` sends a request with `Accept: text/markdown` to the `.md` file.
 
+### Moving the docs to another address
+
+`micro-image.sirois.xyz` is not the final address, so don't submit it to search engines or
+directories. `NEXT_PUBLIC_DOCS_URL` in `apps/docs/Dockerfile` sets the canonical links, the
+sitemap, the share image, `llms.txt`, the Markdown pages and the host the analytics count. To move:
+
+1. Add the new address to the `docs` app in Dokploy, and to `ALLOWED_IMAGE_ORIGINS` on `proxy`. Keep
+   the old one there until every page is rebuilt.
+2. Change `NEXT_PUBLIC_DOCS_URL`, then the links that `git grep micro-image.sirois.xyz` finds.
+3. Redirect each old page to the same path on the new address with a 301. Keep this for good:
+   npm versions already published link to the old address and can't be edited.
+4. Only then submit the new sitemap to search engines. If the old address was indexed, also use
+   Search Console's Change of Address, which needs both addresses verified.
+
 ## Known bugs
 
 `BUGS.md` is the ledger. Read it before fixing anything in the proxy or the component — every
