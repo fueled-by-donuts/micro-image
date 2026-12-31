@@ -61,6 +61,28 @@ Astro stops at twice the display width, so its phone thumbnail is 480px where th
 
 The change adds nothing on this page, because there is no script to get ahead of.
 
+## Vue, Svelte, Solid and Preact
+
+The same attribute in the other four packages, on commit `e85be8b`, in each package's example app
+over HTTP/2 in Chromium 161. Median of 15 loads, in ms, until the eager photo finished. The page also
+loads a script of 200 KB that has nothing to do with images, as a larger app would.
+
+| Package | Phone, without | Phone, with | Laptop, without | Laptop, with | Desktop, without | Desktop, with |
+| ------- | -------------: | ----------: | --------------: | -----------: | ---------------: | ------------: |
+| Vue     |            343 |         217 |             394 |          326 |              392 |           325 |
+| Svelte  |            322 |         209 |             372 |          304 |              371 |           304 |
+| Solid   |            327 |         214 |             376 |          310 |              375 |           310 |
+| Preact  |            305 |         190 |             352 |          287 |              353 |           286 |
+
+Without the extra script the change saves 15 ms in Vue on the phone and nothing measurable (2 ms or
+less) in the other 11 tests. Those apps have 31 to 74 KB of script, too little to hold the photo back.
+
+The PC was also running other work during the test, so each load without the attribute was paired with
+one that had it. The Svelte example has only lazy images, so its first one was made eager for the test.
+
+In Vue on the laptop, some loads fetched the lazy photo further down in a second width, with and
+without the change. The cause is not known.
+
 ## Hosted services
 
 Each service's own demo photos, at 400, 800 and 1200px, with the automatic settings its docs
@@ -97,4 +119,5 @@ node browsers.mjs chromium 3200                 # HTTP/1.1, 0.0.8
 H2=1 node browsers-fix.mjs chromium 5000        # HTTP/2, both versions
 node table.cjs out/final-chromium-h2.json
 node hosted.mjs                                 # needs ssimulacra2_rs 0.5.2
+SCRIPT_KB=200 node frameworks.mjs apps          # the four example apps; its header says how to build them
 ```
