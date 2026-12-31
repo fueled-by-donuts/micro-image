@@ -22,18 +22,24 @@ beforeEach(() => {
 
 describe("buildId", () => {
   it("appends each supplied option", () => {
-    expect(buildId(URL, { width: 100 })).toBe(`${URL}__width-100`);
+    expect(buildId(URL, { width: 100 })).toBe(`width-100|${URL}`);
   });
 
   it("omits undefined options rather than serialising them", () => {
     expect(buildId(URL, { width: 100, quality: undefined, blur: undefined })).toBe(
-      `${URL}__width-100`
+      `width-100|${URL}`
     );
   });
 
   it("returns the bare url when no option is supplied", () => {
-    expect(buildId(URL, {})).toBe(URL);
-    expect(buildId(URL)).toBe(URL);
+    expect(buildId(URL, {})).toBe(`|${URL}`);
+    expect(buildId(URL)).toBe(`|${URL}`);
+  });
+
+  it("gives a url that spells out options an id of its own", () => {
+    for (const forged of [`${URL}__width-100`, `width-100|${URL}`]) {
+      expect(buildId(forged)).not.toBe(buildId(URL, { width: 100 }));
+    }
   });
 
   it("is insensitive to the order the caller builds its object in", () => {

@@ -1,10 +1,12 @@
 import "dotenv/config";
+import { restrictDecoders } from "./decoders";
 import { assertLibvipsOverride } from "./libvips-override";
 import { createLogStream } from "./log-stream";
 import { buildServer } from "./server";
 import { allowedOnNetwork } from "./upstream-guard";
 
 assertLibvipsOverride(process.env.LIBVIPS_PATH);
+restrictDecoders();
 
 const onNetwork = "RENDER" in process.env;
 

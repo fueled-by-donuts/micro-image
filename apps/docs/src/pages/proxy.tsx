@@ -112,6 +112,16 @@ Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-erro
         ],
         ["`UPSTREAM_MAX_BYTES`", "32 MB", "The largest original the proxy downloads."],
         [
+          "`MAX_HELD_PIXELS`",
+          "50000000",
+          "The most pixels in a WebP, GIF, progressive JPEG or interlaced PNG. The proxy sends a larger one unchanged, because resizing it takes too much memory.",
+        ],
+        [
+          "`MISS_CONCURRENCY`",
+          "32",
+          "How many new images the proxy works on at once. Lower it if your server is short on memory.",
+        ],
+        [
           "`UPSTREAM_TIMEOUT_MS`",
           "10000",
           "How long the proxy waits for an original, in milliseconds.",
@@ -130,6 +140,10 @@ Cache-Control: public, max-age=2592000, stale-while-revalidate=60, stale-if-erro
       <li>
         Set <Code>ALLOWED_IMAGE_ORIGINS</Code> to your own sites. With <Code>*</Code>, anyone can
         use your proxy to resize images.
+      </li>
+      <li>
+        Put a reverse proxy or a CDN in front that limits how many requests one visitor can make.
+        The proxy has no limit of its own.
       </li>
       <li>
         Give the container about 800 MB of memory, or lower the three memory settings. With the

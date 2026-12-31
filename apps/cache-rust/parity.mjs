@@ -123,6 +123,9 @@ const files = {
   "animated.png": ["image/png", apng],
   "vector.svg": ["image/svg+xml", svg],
   "vector-as.png": ["image/png", svg],
+  "tiff-as.png": ["image/png", await pixels(60, 40, 3).tiff().toBuffer()],
+  "avif-as.png": ["image/png", await pixels(60, 40, 3).avif().toBuffer()],
+  "interlaced.png": ["image/png", await pixels(700, 500, 3).png({ progressive: true }).toBuffer()],
   "encoded.svg": ["image/svg+xml", gzipSync(svg), { "content-encoding": "gzip" }],
   "wrong-type.png": ["image/png", jpeg],
   "truncated.jpg": ["image/jpeg", jpeg.subarray(0, jpeg.length >> 1)],
@@ -200,7 +203,7 @@ const get = (port, path, headers = {}) =>
 const children = [];
 process.on("exit", () => children.forEach((child) => child.kill()));
 
-async function start(command, args, port, chroma, allowed) {
+async function start(command, args, port, chroma, allowed, heldPixels) {
   const env = {
     ...process.env,
     PORT: port,
@@ -209,6 +212,7 @@ async function start(command, args, port, chroma, allowed) {
     TRUSTED_ORIGINS: at,
     AVIF_CHROMA: chroma,
     ALLOWED_IMAGE_ORIGINS: allowed,
+    MAX_HELD_PIXELS: heldPixels,
     UPSTREAM_MAX_BYTES: String(files["photo.jpg"] ? 4_000_000 : 2_900_000),
   };
   const child = spawn(command, args, { env, stdio: ["ignore", "ignore", "inherit"] });
@@ -286,7 +290,14 @@ for (const query of [
   cases.push([query]);
 }
 
-const compared = ["content-type", "cache-control", "vary", "etag"];
+const compared = [
+  "content-type",
+  "cache-control",
+  "vary",
+  "etag",
+  "content-security-policy",
+  "x-content-type-options",
+];
 const digest = ({ status, headers, body }) =>
   [
     status,
@@ -314,10 +325,10 @@ async function freePorts(count) {
 let compares = 0;
 let different = 0;
 /** Starts one of each server, and sends every case to both at once, in order. */
-async function compare(ports, chroma, cases, allowed = "*") {
+async function compare(ports, chroma, cases, allowed = "*", heldPixels = "") {
   const [node, rust] = await Promise.all([
-    start("node", [`${here}../cache/dist/index.js`], ports[0], chroma, allowed),
-    start(binary, [], ports[1], chroma, allowed),
+    start("node", [`${here}../cache/dist/index.js`], ports[0], chroma, allowed, heldPixels),
+    start(binary, [], ports[1], chroma, allowed, heldPixels),
   ]);
   for (const [query, headers] of cases) {
     if (typeof query === "function") {
@@ -349,6 +360,9 @@ const allowlist = [
   "image=http://10.0.0.1/a.jpg",
   "image=not-a-url",
 ].map((query) => [query]);
+const tooLarge = ["interlaced.png", "alpha.webp", "progressive-444.jpg", "rgb.png", "444.jpg"].map(
+  (name) => [`${source(name)}&width=100&format=webp`]
+);
 // The photo's cases reuse decodes the server holds, so they stay together and in order. They are
 // also half of the work.
 const ofPhoto = ([query]) => query.startsWith(source("photo.jpg"));
@@ -377,6 +391,10 @@ const rounds = [
   ["4:4:4", avif],
   ["", allowlist, `${at}, https://a.example`],
   ["", recovery],
+  // 700x500 is over this limit, and only the formats decoded whole are held to it
+  ["", tooLarge, "*", "349999"],
+  // an animation is relayed, never decoded, so no limit makes it a failure
+  ["", [[`${source("animated.webp")}&width=100`]], "*", "1"],
 ];
 const ports = await freePorts(rounds.length * 2);
 await Promise.all(rounds.map((round, i) => compare(ports.slice(i * 2, i * 2 + 2), ...round)));

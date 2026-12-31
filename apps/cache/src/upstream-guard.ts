@@ -18,9 +18,11 @@ for (const [prefix, length] of [
   ["100.64.0.0", 10], // carrier-grade NAT
   ["127.0.0.0", 8], // loopback
   ["169.254.0.0", 16], // link-local, including cloud metadata at 169.254.169.254
+  ["168.63.129.16", 32], // Azure's platform services, on a public-looking address
   ["172.16.0.0", 12], // private
   ["192.0.0.0", 24], // IETF protocol assignments
   ["192.0.2.0", 24], // documentation
+  ["192.88.99.0", 24], // deprecated 6to4 relay
   ["192.168.0.0", 16], // private
   ["198.18.0.0", 15], // benchmarking
   ["198.51.100.0", 24], // documentation
@@ -30,10 +32,13 @@ for (const [prefix, length] of [
   ["::", 96], // unspecified, loopback, and deprecated IPv4-compatible
   ["64:ff9b::", 96], // NAT64, embeds IPv4
   ["64:ff9b:1::", 48], // local-use NAT64
-  ["100::", 64], // discard
-  ["2001::", 32], // Teredo, embeds IPv4
+  ["::ffff:0:0:0", 96], // IPv4-translated, embeds IPv4
+  ["100::", 32], // discard
+  ["2001::", 23], // IETF protocol assignments, including Teredo, which embeds IPv4
   ["2001:db8::", 32], // documentation
   ["2002::", 16], // 6to4, embeds IPv4
+  ["3fff::", 20], // documentation
+  ["5f00::", 16], // segment routing
   ["fc00::", 7], // unique local
   ["fe80::", 10], // link-local
   ["fec0::", 10], // deprecated site-local
@@ -226,7 +231,9 @@ export function toUpstreamError(error: unknown): UpstreamError {
   }
 
   const code = axios.isAxiosError(error) ? error.code : undefined;
-  const status = code === "ECONNABORTED" || code === "ETIMEDOUT" ? 504 : 502;
+  // ERR_CANCELED is the deadline's own signal: nothing else cancels a request
+  const timedOut = code === "ECONNABORTED" || code === "ETIMEDOUT" || code === "ERR_CANCELED";
+  const status = timedOut ? 504 : 502;
 
   return new UpstreamError(String(error), status, unreachable, { cause: error });
 }
@@ -256,10 +263,14 @@ export function createUpstream({
     let target = url;
 
     for (let redirects = 0; ; redirects++) {
+      const remaining = Math.max(1, deadline - Date.now());
       const response = await axios<T>(target, {
         ...config,
         ...agentsFor(target, trustedOrigins),
-        timeout: Math.max(1, deadline - Date.now()),
+        timeout: remaining,
+        // `timeout` restarts whenever bytes arrive, so an origin sending one byte a
+        // second would never reach it. The signal ends the body too.
+        signal: AbortSignal.timeout(remaining),
         // This loop follows redirects, so every hop goes back through agentsFor.
         maxRedirects: 0,
         // A forward proxy would resolve hostnames out of reach of the check.

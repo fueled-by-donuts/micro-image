@@ -189,7 +189,8 @@ impl Options {
     }
 }
 
-/// Defined options sorted by name, so the order in the query cannot split the cache.
+/// Defined options sorted by name, so the order in the query cannot split the cache. The
+/// source comes last, so a url that spells out options cannot take another request's id.
 fn build_id(
     source: &str,
     blur: Option<i64>,
@@ -199,7 +200,6 @@ fn build_id(
 ) -> String {
     use std::fmt::Write;
     let mut id = String::with_capacity(source.len() + 48);
-    id.push_str(source);
     if let Some(blur) = blur {
         write!(id, "__blur-{blur}").unwrap();
     }
@@ -212,6 +212,8 @@ fn build_id(
     if let Some(width) = width {
         write!(id, "__width-{width}").unwrap();
     }
+    id.push('|');
+    id.push_str(source);
     id
 }
 
@@ -367,6 +369,15 @@ mod tests {
             Options::parse("format=WebP").format.as_deref(),
             Some("webp")
         );
+    }
+
+    #[test]
+    fn gives_a_url_that_spells_out_options_an_id_of_its_own() {
+        let id = |query: &str| Options::parse(query).request_id();
+        let real = id("image=http://a/b.jpg&width=100");
+        for forged in ["http://a/b.jpg__width-100", "__width-100|http://a/b.jpg"] {
+            assert_ne!(id(&format!("image={forged}")), real);
+        }
     }
 
     #[test]

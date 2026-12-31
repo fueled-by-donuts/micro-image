@@ -77,6 +77,8 @@ async fn run(cores: f64) -> Result<(), String> {
         drop_jpeg_scans: env::var("JPEG_DROP_SCANS").as_deref() != Ok("0"),
         avif_chroma: options::ChromaMode::parse(&env::var("AVIF_CHROMA").unwrap_or_default())?,
         transforms: number("TRANSFORM_CONCURRENCY", cores, positive_integer) as usize,
+        misses: number("MISS_CONCURRENCY", 32.0, positive).ceil() as usize,
+        max_held_pixels: number("MAX_HELD_PIXELS", 50e6, positive),
         disk: env::var("CACHE_DIR")
             .ok()
             .filter(|dir| !dir.is_empty())
