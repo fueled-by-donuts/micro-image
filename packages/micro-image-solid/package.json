@@ -1,6 +1,6 @@
 {
   "name": "@micro-image/solid",
-  "version": "0.0.0",
+  "version": "0.0.11",
   "description": "Responsive images for Solid, sized to their container and served by your own proxy",
   "keywords": [
     "image",
