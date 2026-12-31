@@ -28,7 +28,7 @@ export default function LadderChart({ format, picked, shown, viewportPick }: Lad
 
   return (
     <ol
-      className="flex h-44 items-end gap-px sm:gap-1"
+      className="flex h-44 items-end pin:h-36 gap-px sm:gap-1"
       aria-label={`The photo's 19 widths and their size as ${format.toUpperCase()}`}
     >
       {ladder.map((width) => {

@@ -12,6 +12,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
+ * The home page's figure stays on screen while the reader scrolls through its widths, when
+ * all of it fits. `use-pinned-scroll.ts` asks the same question.
+ */
+@custom-variant pin (@media (width >= 64rem) and (height >= 44rem) and (prefers-reduced-motion: no-preference));
+
+/*
  * Every colour and font on the site, in one place: a rebrand edits this file.
  *
  * Two of them mean something in the figures. `signal` is what micro-image
