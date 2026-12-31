@@ -6,6 +6,7 @@ description: An image component for Next.js, Astro and React, and a proxy you ho
 code:
   - apps/docs/src/globals.css
   - apps/docs/src/**/*.tsx
+  - apps/docs/public/favicon.svg
 # The names are the same in every project, the values are this project's own. Add names it needs.
 # A product with one theme keeps one of light and dark. A color that differs per theme, such as primary, goes under both.
 # The first twelve names of each theme are the site's own: `bg-paper` in Tailwind, `var(--paper)` in CSS.
@@ -19,6 +20,8 @@ colors:
     ink: "#21201C"
     muted: "#63635E"
     signal: "#EF5F00"
+    logo-tile: "#FF5600"
+    logo-dot: "#FFFFFF"
     on-signal: "#111110"
     signal-soft: "#FFDFB5"
     signal-ink: "#AE4612"
@@ -47,6 +50,8 @@ colors:
     ink: "#EEEEEC"
     muted: "#CECDC9"
     signal: "#F76B15"
+    logo-tile: "#FF5600"
+    logo-dot: "#FFFFFF"
     on-signal: "{colors.dark.paper}"
     signal-soft: "#562800"
     signal-ink: "#FFB47A"
@@ -256,7 +261,12 @@ This file is about the docs site in `apps/docs`. The published component ships n
 
 ## Logo
 
-None: no logo is picked yet. Until there is one, the name is set in `wordmark` at `font-stretch: 112%`, in `ink`, as in `@apps/docs/src/layouts/site.tsx`.
+- **Files:** the mark with the name, `@.github/logo-light.svg` for a light page and `@.github/logo-dark.svg` for a dark one. The icon, `@apps/docs/public/favicon.svg`, from which `favicon.ico` and `apple-touch-icon.png` are made.
+- **Shows:** an arrow made of dots that go from small to big, because micro-image sends the size that fits. In the header the mark is 24px high, with the name after it in `wordmark` at `font-stretch: 112%`, both in `ink`, as in `@apps/docs/src/layouts/site.tsx`. The icon is seven dots in `logo-dot` on `logo-tile`.
+
+- **Below 24px, use the icon and not the mark.** [review]
+  Why: at 16px, the smallest of the mark's 19 dots is thinner than a pixel.
+  <!-- 2026-12-31: logo B -->
 
 - **Every app icon and favicon has its own background.** [review]
   Why: it sits on white tabs and on dark sidebars, and a bare mark disappears on one of them.
@@ -271,6 +281,7 @@ None: no logo is picked yet. Until there is one, the name is set in `wordmark` a
 - `ink`, `on-surface`, `on-surface-link`, `on-primary`, `on-disabled`: every word, a link and a button included.
 - `muted`, `on-surface-muted`: the words that support them: the paragraph under a page's title, a caption, a label.
 - `signal`, `on-signal`: the bytes micro-image downloads and the work its proxy does, the handle you drag, the line under a link; and the two grip lines on that handle.
+- `logo-tile`, `logo-dot`: the square of the icon and the dots on it, and nothing else.
 - `signal-ink`, `focus`: orange as text, and the ring around the focused control.
 - `signal-soft`, `primary-hover`: behind the piece of code a figure is about, the text you select, and a `button-primary` under the pointer.
 - `alert-ink`, `on-surface-error`: what went wrong.
@@ -429,8 +440,6 @@ None: no logo is picked yet. Until there is one, the name is set in `wordmark` a
 
 - Which look the site keeps: this one, or one of three others drawn on 2026-12-26, called Ladder (black and gray), Fit (orange on white) and Resolve (teal, with a serif).
   Default: this one, because it is the one that is built.
-- The logo. It is being chosen now.
-  Default: no mark and no favicon.
 - The GitHub icon in the header leaves the site without a ↗.
   Default: none, because the arrow follows words and the icon has none.
 - `Compare` on the showcase page hatches the part of the original that was not downloaded.
