@@ -30,5 +30,11 @@
     "jsx-a11y/role-supports-aria-props": "warn",
     "vitest/require-mock-type-parameters": "off"
   },
+  "overrides": [
+    {
+      "files": ["examples/tanstack-start/**"],
+      "rules": { "nextjs/no-head-element": "off" }
+    }
+  ],
   "ignorePatterns": ["**/dist/**", "**/.next/**", "**/node_modules/**", "**/*.d.ts"]
 }
