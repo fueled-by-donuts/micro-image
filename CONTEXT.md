@@ -16,6 +16,7 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | `packages/micro-image-next`         | `@micro-image/next`         | Next.js: `<Image>`, and `withMicroImage()` for the config. | **yes**     |
 | `packages/micro-image-astro`        | `@micro-image/astro`        | Astro: the integration, and `<Image>` for `.astro`.        | **yes**     |
 | `packages/micro-image-react`        | `@micro-image/react`        | React on Vite: `<Image>`, and the Vite plugin.             | when named  |
+| `packages/micro-image-svelte`       | `@micro-image/svelte`       | Svelte on Vite and SvelteKit: `<Image>`, and the plugin.   | when named  |
 | `packages/micro-image-markup`       | `@micro-image/markup`       | `srcset`, `sizes`, the box, the providers. No framework.   | no, bundled |
 | `packages/micro-image-unplugin`     | `@micro-image/unplugin`     | The build core: reads a file, writes its `?micro` module.  | no, bundled |
 | `packages/micro-image-plugin-react` | `@micro-image/plugin-react` | Finds `<Image>` in JSX and points it at `?micro`.          | no, bundled |
@@ -29,7 +30,7 @@ share one version (`fixed` in that config), so a changeset for one releases them
 `0013`). "Bundled" means its code ships inside the published ones, so a change to it needs a changeset
 for them.
 
-`examples/next`, `examples/astro` and `examples/react` are apps outside the workspaces.
+`examples/next`, `examples/astro`, `examples/react`, `examples/svelte` (SvelteKit) and `examples/svelte-vite` are apps outside the workspaces.
 `node examples/run.mjs next` installs one from packed tarballs, builds it and checks the HTML, the
 way a user would meet it.
 
@@ -85,6 +86,10 @@ Every dependency is pinned to an explicit range. Nothing resolves `latest`.
   `packages/micro-image-plugin-react`. It is the bundler tsdown already runs; it is declared
   explicitly there because their tests and `scripts/provider-size.mjs` import it directly rather
   than relying on hoisting.
+- **Svelte** 5. `packages/micro-image-svelte` has its own TypeScript 7.1, the first that
+  `svelte-check` reads `.svelte` files with, through `@sveltejs/ts-content-mapper`. It ships its two
+  components as `.svelte` source, because the app compiles them once for the server and once for the
+  browser.
 
 ### Installing
 

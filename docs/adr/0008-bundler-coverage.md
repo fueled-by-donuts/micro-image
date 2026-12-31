@@ -24,12 +24,12 @@ invisible until someone measures.
 Claim a bundler only once an integration test builds a real project under it and checks the HTML
 that comes out. Untested bundlers are documented as untested, not as broken and not as working.
 
-| Bundler          | Through               | Checked by                             |
-| ---------------- | --------------------- | -------------------------------------- |
-| Vite             | `unplugin`            | `node examples/run.mjs react`, `astro` |
-| Turbopack        | two loaders           | `node examples/run.mjs next`           |
-| webpack, in Next | the same two loaders  | `node examples/run.mjs next --webpack` |
-| The others       | `unplugin`, in theory | nothing yet                            |
+| Bundler          | Through               | Checked by                                        |
+| ---------------- | --------------------- | ------------------------------------------------- |
+| Vite             | `unplugin`            | `run.mjs react`, `astro`, `svelte`, `svelte-vite` |
+| Turbopack        | two loaders           | `node examples/run.mjs next`                      |
+| webpack, in Next | the same two loaders  | `node examples/run.mjs next --webpack`            |
+| The others       | `unplugin`, in theory | nothing yet                                       |
 
 ## Consequences
 

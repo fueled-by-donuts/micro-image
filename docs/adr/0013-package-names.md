@@ -28,12 +28,13 @@ So the package root has to be the integration, as its default export.
 **`@micro-image/<framework>`**, where the framework is the one the `<Image>` is written in. One
 install per framework. The bundler, when there is a choice of one, is a subpath.
 
-| You use                             | Install               | In the config                                               | In a page                                               |
-| ----------------------------------- | --------------------- | ----------------------------------------------------------- | ------------------------------------------------------- |
-| Astro                               | `@micro-image/astro`  | `import microImage from "@micro-image/astro"`               | `import { Image } from "@micro-image/astro/components"` |
-| Next.js                             | `@micro-image/next`   | `import { withMicroImage } from "@micro-image/next/plugin"` | `import Image from "@micro-image/next"`                 |
-| Vite + React                        | `@micro-image/react`  | `import microImage from "@micro-image/react/vite"`          | `import Image from "@micro-image/react"`                |
-| Vue, Svelte, Solid, Preact, planned | `@micro-image/vue`, … | `import microImage from "@micro-image/vue/vite"`            | `import Image from "@micro-image/vue"`                  |
+| You use                     | Install               | In the config                                               | In a page                                               |
+| --------------------------- | --------------------- | ----------------------------------------------------------- | ------------------------------------------------------- |
+| Astro                       | `@micro-image/astro`  | `import microImage from "@micro-image/astro"`               | `import { Image } from "@micro-image/astro/components"` |
+| Next.js                     | `@micro-image/next`   | `import { withMicroImage } from "@micro-image/next/plugin"` | `import Image from "@micro-image/next"`                 |
+| Vite + React                | `@micro-image/react`  | `import microImage from "@micro-image/react/vite"`          | `import Image from "@micro-image/react"`                |
+| Svelte                      | `@micro-image/svelte` | `import microImage from "@micro-image/svelte/vite"`         | `import Image from "@micro-image/svelte"`               |
+| Vue, Solid, Preact, planned | `@micro-image/vue`, … | `import microImage from "@micro-image/vue/vite"`            | `import Image from "@micro-image/vue"`                  |
 
 - **The root is the component**, except in Astro, where `astro add` needs the integration there.
   `/components` is where Astro's own packages put theirs.
