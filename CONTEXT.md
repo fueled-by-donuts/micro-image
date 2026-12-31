@@ -78,13 +78,16 @@ Lint and format are single repo-wide binaries, not per-package turbo tasks. Ther
 Every dependency is pinned to an explicit range. Nothing resolves `latest`.
 
 - **node** 24.18.0 (`.nvmrc`, `engines`), npm 11.16.0 (`packageManager`).
-- **turbo** 2.10.8. `turbo.json` uses the v2 `tasks` key; v1 called it `pipeline`. v2 also
+- **turbo** 2.11.18. `turbo.json` uses the v2 `tasks` key; v1 called it `pipeline`. v2 also
   dropped `globalDotEnv`, so `.env` is listed under `globalDependencies`.
-- **TypeScript** 7.0.2, the native port. It removed `baseUrl` and `moduleResolution: node10`
+- **TypeScript** 7.1.2, the native port. It removed `baseUrl` and `moduleResolution: node10`
   and requires an explicit `rootDir` when emitting. Next.js cannot use its compiler API, so
   `apps/docs` sets `experimental.useTypeScriptCli`.
-- **oxlint** 1.88 (`.oxlintrc.json`) and **oxfmt** 0.73 (`.oxfmtrc.json`), replacing eslint
-  and prettier. `turbo/no-undeclared-env-vars` has no oxlint equivalent and is simply gone;
+- **oxlint** 1.100 (`.oxlintrc.json`) and **oxfmt** 0.85 (`.oxfmtrc.json`), replacing eslint
+  and prettier. oxfmt skips `.astro` and `.svelte` files, because it adds whitespace to
+  the HTML they render. oxlint's `react/immutability` is off for the Preact package: it doesn't
+  recognize `useRef` from `preact/hooks`. `turbo/no-undeclared-env-vars` has no oxlint equivalent
+  and is simply gone;
   `turbo.json` `globalEnv` remains the only declaration of those vars.
 - **Tailwind** v4 in `apps/docs`, configured CSS-first in `src/globals.css`. There is no
   `tailwind.config.js`. PostCSS loads `@tailwindcss/postcss`; autoprefixer is built in.
@@ -94,7 +97,7 @@ Every dependency is pinned to an explicit range. Nothing resolves `latest`.
   dual ESM/CJS behind an `exports` map and declares `"type": "module"`.
 - **vitest** 4 on Vite 8. `apps/cache` and `apps/docs` name their configs `vitest.config.mts`
   because neither package is `"type": "module"` and Vite will not load an ESM `.ts` config.
-- **rolldown** 1.2, a devDependency of `packages/micro-image-image` and
+- **rolldown** 1.6, a devDependency of `packages/micro-image-image` and
   `packages/micro-image-plugin-react`. It is the bundler tsdown already runs; it is declared
   explicitly there because their tests and `scripts/provider-size.mjs` import it directly rather
   than relying on hoisting.
