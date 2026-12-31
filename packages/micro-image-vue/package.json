@@ -62,7 +62,7 @@
     "@micro-image/unplugin": "*",
     "@types/node": "^24.19.5",
     "@vitejs/plugin-vue": "^6.1.2",
-    "tsdown": "^0.22.14",
+    "tsdown": "^0.23.13",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vue": "^3.5.48"

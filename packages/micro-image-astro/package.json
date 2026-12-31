@@ -61,7 +61,7 @@
     "@micro-image/unplugin": "*",
     "@types/node": "^24.19.5",
     "astro": "7.5.5",
-    "tsdown": "^0.22.14",
+    "tsdown": "^0.23.13",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
