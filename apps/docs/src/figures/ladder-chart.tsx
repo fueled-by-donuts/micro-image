@@ -4,24 +4,20 @@ import { formatBytes, ladder, variantBytes, type Format } from "./ladder";
 
 interface LadderChartProps {
   format: Format;
-  /** The width on screen. */
+  /** The width the box needs. */
   picked?: number;
-  /** Widths downloaded before it. */
-  earlier?: readonly number[];
+  /** The width on screen. It is wider when the browser had that file already. */
+  shown?: number;
   /** What a viewport-wide `sizes` picks instead. */
   viewportPick?: number;
 }
 
 /**
  * Every width the proxy can send for the docs photo, each as tall as its bytes.
- * The picked one is solid; the one `100vw` would pick is striped.
+ * The picked one is solid, a wider one on screen is tinted, and the one `100vw` would
+ * pick is striped.
  */
-export default function LadderChart({
-  format,
-  picked,
-  earlier = [],
-  viewportPick,
-}: LadderChartProps) {
+export default function LadderChart({ format, picked, shown, viewportPick }: LadderChartProps) {
   const tallest = variantBytes(ladder.at(-1)!, format);
 
   const named = [picked, viewportPick].filter((width) => width !== undefined);
@@ -40,6 +36,8 @@ export default function LadderChart({
         const isPicked = width === picked;
         const isViewportPick = width === viewportPick && !isPicked;
         const isNamed = isPicked || isViewportPick;
+        // a narrower one is on its way out: the picked file is still loading
+        const isReused = width === shown && picked !== undefined && width > picked;
         return (
           <li
             key={width}
@@ -47,7 +45,8 @@ export default function LadderChart({
           >
             <span className="sr-only">
               {width}w, {formatBytes(bytes)}
-              {isPicked && ", downloaded"}
+              {isPicked && ", for this box"}
+              {isReused && ", on screen"}
             </span>
             <span
               aria-hidden="true"
@@ -59,9 +58,11 @@ export default function LadderChart({
               className={cx(
                 "block min-h-0.5 border-x border-t",
                 isPicked && "border-signal bg-signal",
-                isViewportPick && "hatch border-line-strong",
-                !isNamed && earlier.includes(width) && "border-signal bg-signal-soft",
-                !isNamed && !earlier.includes(width) && "border-line-strong group-hover:bg-well"
+                isViewportPick && "hatch",
+                isReused && "border-signal",
+                isReused && !isViewportPick && "bg-signal-soft",
+                !isPicked && !isReused && "border-line-strong",
+                !isNamed && !isReused && "group-hover:bg-well"
               )}
               style={{ height: `${(bytes / tallest) * 78}%` }}
             />

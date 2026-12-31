@@ -38,17 +38,17 @@ export default function BoxStage() {
   // CSS stops the box there too, when the window gets narrower
   const boxWidth = canvasWidth && Math.max(smallestBox, Math.round(canvasWidth * share));
 
-  /** Widths read off the photo itself, in the order they arrived. */
-  const [downloads, setDownloads] = React.useState<number[]>([]);
-  const [failed, setFailed] = React.useState(false);
-  const picked = downloads.at(-1);
-  useImageLoad(canvas, (image, loaded) => {
-    setFailed(!loaded);
-    const width = loaded ? widthOf(image.currentSrc) : undefined;
-    if (width) setDownloads((all) => (all.includes(width) ? all : [...all, width]));
-  });
-
+  /**
+   * The file this box needs. It is worked out, not read off the photo: Chrome shows a
+   * wider file it has cached, even after a reload, and that is not what the box costs.
+   */
+  const picked =
+    boxWidth > 0 && screen.density > 0 ? pickWidth(boxWidth * screen.density) : undefined;
   const viewportPick = screen.width ? pickWidth(screen.width * screen.density) : undefined;
+
+  /** The width read off the photo itself. Null if it did not load. */
+  const [shown, setShown] = React.useState<number | null>();
+  useImageLoad(canvas, (image, loaded) => setShown(loaded ? widthOf(image.currentSrc) : null));
 
   // a wide photo reaches the note, and would cut its text in half
   const box = React.useRef<HTMLDivElement>(null);
@@ -140,14 +140,12 @@ export default function BoxStage() {
           />
           <Readout
             mark="signal"
-            label="micro-image downloaded"
-            value={picked ? formatBytes(variantBytes(picked, format)) : failed ? "Nothing" : "…"}
+            label="micro-image downloads"
+            value={picked ? formatBytes(variantBytes(picked, format)) : "…"}
             note={
               picked
                 ? `the ${picked}px file, ${Math.round(photo.bytes / variantBytes(picked, format))}× smaller than the original`
-                : failed
-                  ? "the photo did not load"
-                  : " "
+                : " "
             }
           />
           <Readout
@@ -164,14 +162,17 @@ export default function BoxStage() {
           <p className="max-w-[64ch] text-sm leading-relaxed text-muted">
             These are the {ladder.length} files the proxy can send for this photo, from{" "}
             {formatBytes(variantBytes(ladder[0], format))} to{" "}
-            {formatBytes(variantBytes(ladder.at(-1)!, format))}. If you make the photo wider, the
-            browser downloads a wider file. If you make it narrower, the browser keeps the file it
-            has.
+            {formatBytes(variantBytes(ladder.at(-1)!, format))}. The orange one is the file this box
+            needs.
+          </p>
+          {/* two lines on a phone, so a longer sentence never moves the chart */}
+          <p className="mt-1 min-h-[2lh] max-w-[64ch] text-sm leading-relaxed text-muted sm:min-h-[1lh]">
+            {picked && shown !== undefined ? shownNote(shown, picked) : " "}
           </p>
           <LadderChart
             format={format}
             picked={picked}
-            earlier={downloads.slice(0, -1)}
+            shown={shown ?? undefined}
             viewportPick={viewportPick}
           />
         </div>
@@ -180,14 +181,22 @@ export default function BoxStage() {
   );
 }
 
-/** How the file `sizes="100vw"` picks compares with the one that is here. */
+/** Which file is on screen. It can differ from the one the box needs. */
+function shownNote(shown: number | null, picked: number): string {
+  if (shown === null) return "The photo did not load.";
+  if (shown > picked) {
+    return `Your browser already has the ${shown}px file, so it shows that one instead.`;
+  }
+  if (shown < picked) return `Your browser is loading the ${picked}px file.`;
+  return `Your browser is showing the ${picked}px file.`;
+}
+
+/** How the file `sizes="100vw"` picks compares with the one the box needs. */
 function viewportNote(viewportPick: number, picked: number, format: Format): string {
   if (viewportPick > picked) {
     const extraBytes = variantBytes(viewportPick, format) - variantBytes(picked, format);
     return `the ${viewportPick}px file, ${formatBytes(extraBytes)} this box can't show`;
   }
-  // the reader made the window narrower after the photo loaded
-  if (viewportPick < picked) return `the ${viewportPick}px file, narrower than the one you have`;
   return picked === ladder.at(-1)
     ? "the same file, the widest there is"
     : "the same file: the box nearly fills the window";
