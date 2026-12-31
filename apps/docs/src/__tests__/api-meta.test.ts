@@ -35,8 +35,8 @@ function makeReq(method: string, query: Record<string, string> = {}): NextApiReq
 
 /** Requests each server received, as "METHOD /path". */
 let received: string[] = [];
-/** Bodies the client hung up on before they finished. */
-let abandoned = 0;
+/** Paths whose bodies the client hung up on before they finished. */
+let abandoned: string[] = [];
 
 /**
  * `/size/<n>` sends that content-length and never finishes the body, so a handler
@@ -53,8 +53,10 @@ function listen(): Promise<http.Server> {
     }
 
     const size = url.pathname.split("/")[2]!;
+    // the hang-up can land after the next test has started, so it counts for the test that asked
+    const abandonedByThisTest = abandoned;
     res.on("close", () => {
-      if (!res.writableFinished) abandoned++;
+      if (!res.writableFinished) abandonedByThisTest.push(url.pathname);
     });
     res.writeHead(200, size === "none" ? {} : { "content-length": size });
     res.write("x");
@@ -90,7 +92,7 @@ afterAll(() => {
 
 beforeEach(() => {
   received = [];
-  abandoned = 0;
+  abandoned = [];
 });
 
 describe("/api/meta — happy path", () => {
@@ -111,7 +113,7 @@ describe("/api/meta — happy path", () => {
 
     await handler(makeReq("GET", { originalSrc: ORIGINAL, currentSrc: PROCESSED }), res);
 
-    await vi.waitFor(() => expect(abandoned).toBe(2));
+    await vi.waitFor(() => expect(abandoned).toHaveLength(2));
   });
 
   it("follows a redirect", async () => {
