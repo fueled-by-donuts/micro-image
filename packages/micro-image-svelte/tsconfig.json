@@ -1,0 +1,17 @@
+{
+  "extends": "@micro-image/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "target": "ES2023",
+    "types": ["node"],
+    "noEmit": true,
+    // `typecheck` runs before this package is built.
+    "paths": { "#markup": ["./src/markup.ts"] }
+  },
+  // How TypeScript 7 reads .svelte files.
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+  "include": ["src", "components", "client.d.ts", "tsdown.config.ts", "vitest.config.ts"],
+  "exclude": ["dist", "node_modules"]
+}

@@ -1,0 +1,80 @@
+{
+  "name": "@micro-image/svelte",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Responsive images for Svelte, sized to their container and served by your own proxy",
+  "keywords": [
+    "image",
+    "responsive-images",
+    "srcset",
+    "svelte",
+    "sveltekit",
+    "vite",
+    "vite-plugin"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fueled-by-donuts/micro-image.git",
+    "directory": "packages/micro-image-svelte"
+  },
+  "files": [
+    "dist/**",
+    "components/**",
+    "client.d.ts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#markup": "./dist/markup.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./components/index.d.ts",
+      "svelte": "./components/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.mts",
+      "default": "./dist/vite.mjs"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.mts",
+      "default": "./dist/providers.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "svelte-check --fail-on-warnings",
+    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "magic-string": "^0.30.21",
+    "sharp": "^0.35.3",
+    "unplugin": "^3.7.0"
+  },
+  "devDependencies": {
+    "@micro-image/markup": "*",
+    "@micro-image/plugin-react": "*",
+    "@micro-image/tsconfig": "*",
+    "@micro-image/unplugin": "*",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.13.3",
+    "svelte": "^5.64.0",
+    "svelte-check": "^4.8.2",
+    "tsdown": "^0.22.14",
+    "typescript": "^7.1.2",
+    "vite": "^8.2.0"
+  },
+  "peerDependencies": {
+    "svelte": "^5.20.0",
+    "vite": "^7.0.0 || ^8.0.0"
+  }
+}
