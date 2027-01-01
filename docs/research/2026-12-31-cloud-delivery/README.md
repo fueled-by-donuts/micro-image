@@ -57,7 +57,7 @@ The Worker's 4.8 ms includes the local stand-ins for R2 and Durable Objects, whi
 - **Not checked: Cloudflare's cache.** The local runtime does not have it. Hit rate, the shared tier, and purging by tag need a deployment.
 - **Not checked: speed for visitors.** A proxy on its own domain costs the first image a new connection, 82 to 91 ms in [an earlier run](../2026-12-31-browsers-http2-hosted/). A customer's hostname on Cloudflare pays that too, unless the browser can reuse the page's connection.
 - **Not settled: one clause.** [Cloudflare's terms](https://www.cloudflare.com/terms/) bar "a virtual private network or other similar proxy services". A service that returns only resized images of listed sites does not look like one. Cloudflare has not been asked.
-- **Known gap: a stranger can use up a site's new images** by asking for widths nobody uses, since every width is its own image. The monthly limit caps what that costs. Serving only the widths `<Image>` asks for would end it.
+- **Known gap: strangers can use up a site's new images.** Every width, and every query string on the source url, is a new image. One visitor is held to about 120 a minute in each Cloudflare location, which would take 7 hours to use up 50,000, and many addresses at once would take less. Allowing only the widths `<Image>` asks for would not end it, because of the query strings. Signed urls would, and a page without a server cannot sign. The monthly limit caps the cost.
 
 ## Reproduce
 

@@ -19,6 +19,12 @@
   "r2_buckets": [{ "binding": "STORE", "bucket_name": "micro-image-cloud" }],
   "durable_objects": { "bindings": [{ "name": "USAGE", "class_name": "Usage" }] },
 
+  // What one visitor may have made in a minute, per site. A picture takes 5 and a size lookup 1, so
+  // that is 120 pictures, or the lookups of a build that asks for 600 images.
+  "ratelimits": [
+    { "name": "NEW_IMAGES", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } },
+  ],
+
   // ADMIN_TOKEN guards this Worker. The other two are the proxy's ACCESS_TOKEN and CLEAR_TOKEN.
   "secrets": { "required": ["ADMIN_TOKEN", "PROXY_ACCESS_TOKEN", "PROXY_CLEAR_TOKEN"] },
 

@@ -8,7 +8,7 @@ import {
   securityHeaders,
   unsupportedFormat,
 } from "../../cache/src/contract";
-import { meter, refuse, sendToOriginal } from "./answers";
+import { meter, refuse, sendToOriginal, visitorHeader } from "./answers";
 import { readSource, siteByHost, type Site } from "./sites";
 
 export { Images } from "./images";
@@ -120,9 +120,10 @@ async function answerImage(
 
   canonical.searchParams.set("image", source.url);
 
-  const made = await ctx.exports
-    .Images({ props: { site: site.id } })
-    .fetch(canonical, { redirect: "manual" });
+  const made = await ctx.exports.Images({ props: { site: site.id } }).fetch(canonical, {
+    redirect: "manual",
+    headers: { [visitorHeader]: request.headers.get(visitorHeader) ?? "" },
+  });
 
   const headers = new Headers(made.headers);
   headers.delete("Cache-Tag");

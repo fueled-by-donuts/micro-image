@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { cacheControl } from "../../cache/src/contract";
-import { meter, refuse, sendToOriginal } from "./answers";
+import { meter, refuse, sendToOriginal, visitorHeader } from "./answers";
 import { siteById } from "./sites";
 
 /** After this an image is made again, as it would be when a browser's copy runs out. */
@@ -30,7 +30,8 @@ interface Props {
 /**
  * Answers a canonical url from the store, or from the proxy on the first request. Cloudflare
  * keeps what this returns and answers the next request without running it, so it must depend on
- * nothing but the url and `props`. `index.ts` has already checked both.
+ * nothing but the url and `props`. `index.ts` has already checked both. The visitor's address only
+ * decides whether an image is made, and a refusal is never kept for the next visitor.
  */
 export class Images extends WorkerEntrypoint<Env, Props> {
   async fetch(request: Request): Promise<Response> {
@@ -68,6 +69,10 @@ export class Images extends WorkerEntrypoint<Env, Props> {
 
     if (meter.isOver(site, "newImages")) {
       return standIn(429, "this site has made all its new images for this month");
+    }
+
+    if (!(await this.#mayMake(request, wantsMeta))) {
+      return standIn(429, "too many new images at once, so try again in a minute");
     }
 
     const made = await this.#askProxy(`/cache${url.search}`, "GET", this.env.PROXY_ACCESS_TOKEN);
@@ -160,6 +165,25 @@ export class Images extends WorkerEntrypoint<Env, Props> {
     }
   }
 
+  /**
+   * Any address on a site's origins is a new image, with a made-up width or query string. This
+   * keeps one visitor from using up the site's month in minutes. Nothing already made is limited.
+   */
+  async #mayMake(request: Request, wantsMeta: boolean): Promise<boolean> {
+    const visitor = request.headers.get(visitorHeader);
+
+    if (!visitor) {
+      return true;
+    }
+
+    const { success } = await this.env.NEW_IMAGES.limit({
+      key: `${this.ctx.props.site}/${networkOf(visitor)}`,
+      delta: wantsMeta ? 1 : 5,
+    });
+
+    return success;
+  }
+
   async #folder(image: string): Promise<string> {
     return `${this.ctx.props.site}/${await sha256(image)}/`;
   }
@@ -208,6 +232,10 @@ function cacheable(
 ): Response {
   return new Response(body, { status, headers: { ...headers, "Cache-Tag": tagOf(folder) } });
 }
+
+/** One home or phone holds a whole IPv6 /64, so its addresses count as one visitor. */
+const networkOf = (ip: string) =>
+  ip.includes(":") ? ip.split("::")[0]!.split(":").slice(0, 4).join(":") : ip;
 
 const tagOf = (folder: string) => folder.slice(0, -1).replace("/", "-");
 

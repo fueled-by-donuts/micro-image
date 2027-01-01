@@ -2,6 +2,8 @@ interface Env {
   /** Every image made so far, by site, image and variant. */
   STORE: R2Bucket;
   USAGE: DurableObjectNamespace<import("./index").Usage>;
+  /** What one visitor may have made in a minute. */
+  NEW_IMAGES: RateLimit;
   SITES: import("./sites").Site[];
   /** The micro-image proxy that makes the images. */
   PROXY_URL: string;

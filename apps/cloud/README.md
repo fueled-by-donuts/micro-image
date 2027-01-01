@@ -36,6 +36,8 @@ It prints an address to use as the component's `url`, for images from the origin
 | `monthlyLoads`     | Images delivered per calendar month (UTC). Past it, browsers get the original        |
 | `monthlyNewImages` | Images made per month. Past it, images already made are served, and new ones are not |
 
+One visitor can also have 120 new images made per minute on each site, or 600 sizes looked up (`NEW_IMAGES` in `wrangler.jsonc`). Past that they get the originals, and everything already made as usual.
+
 Limits are not exact. Each running copy of the Worker reports its counts every 10 seconds, so a site can pass its limit by what all copies serve in between.
 
 ## Operate it

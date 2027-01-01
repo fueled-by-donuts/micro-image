@@ -49,6 +49,7 @@ const names = [
   "stale",
   "unstored",
   "unkept",
+  "crowd",
 ];
 const limits: Record<string, Partial<Site>> = {
   loads: { monthlyLoads: 1 },
@@ -455,6 +456,31 @@ describe("limits", () => {
       await get("unkept", "/broken.jpg", { width: "50" });
     }
     expect((await get("unkept", "/cat.jpg", { width: "60" })).status).toBe(200);
+  });
+
+  it("slows one visitor who keeps asking for new images, and nobody else", async () => {
+    const ask = (ip: string, width: number, options = {}) =>
+      get(
+        "crowd",
+        "/cat.jpg",
+        { width: String(width), ...options },
+        {
+          headers: { "CF-Connecting-IP": ip },
+        }
+      );
+    const statuses = new Set<number>();
+    let width = 1;
+    for (; width <= 250 && !statuses.has(302); width++) {
+      const response = await ask(`2001:db8:1:2::${width}`, width);
+      statuses.add(response.status);
+      await response.arrayBuffer();
+    }
+
+    expect([...statuses]).toEqual([200, 302]);
+    // one already made, then another visitor
+    expect((await ask("2001:db8:1:2::1", 1)).status).toBe(200);
+    expect((await ask("2001:db8:1:3::1", width)).status).toBe(200);
+    expect((await ask("203.0.113.7", width + 1)).status).toBe(200);
   });
 
   it("serves images already made once the month's new images are used", async () => {

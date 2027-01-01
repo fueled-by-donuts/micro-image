@@ -6,6 +6,9 @@ export const meter = new Meter((site, month, counts) =>
   env.USAGE.getByName(site).add(month, counts)
 );
 
+/** Cloudflare sets it on every request, so a visitor cannot choose it. */
+export const visitorHeader = "CF-Connecting-IP";
+
 /** Errors are never cached: without the header Cloudflare would keep a 404 for three minutes. */
 export function refuse(status: number, body: object, headers: HeadersInit = {}): Response {
   return Response.json(body, {
