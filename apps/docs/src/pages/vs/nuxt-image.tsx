@@ -4,7 +4,7 @@ import { A, Code, H2, List, P, PageHeader } from "../../components/prose.compone
 import VersusFigure from "../../figures/versus-figure";
 import VersusLiveFigure from "../../figures/versus-live-figure";
 import docsLayout, { type Sections } from "../../layouts/docs";
-import { aboutScores, EveryNumber, Method } from "../../versus/parts";
+import { aboutScores, atQuality50, EveryNumber, Method } from "../../versus/parts";
 import { wordsOf, type Tool } from "../../versus/results";
 
 const tools: readonly Tool[] = [
@@ -30,10 +30,10 @@ const NuxtImage: PageWithLayout = () => (
     <PageHeader title="micro-image vs Nuxt Image">
       <p>
         micro-image loads a photo as fast as Nuxt Image&apos;s <Code>{`<NuxtPicture>`}</Code> set to
-        AVIF on a laptop, and a little faster on a phone. <Code>{`<NuxtImg>`}</Code> is slower than
-        both, because it keeps a JPEG as a JPEG. On a phone, micro-image takes {own.ms("Phone")},{" "}
-        <Code>{`<NuxtPicture>`}</Code> {picture.ms("Phone")} and <Code>{`<NuxtImg>`}</Code>{" "}
-        {image.ms("Phone")}.
+        AVIF on a phone, in {own.ms("Phone")} and {picture.ms("Phone")}. On a laptop,{" "}
+        <Code>{`<NuxtPicture>`}</Code> is slightly faster, with {picture.ms()} against {own.ms()}.{" "}
+        <Code>{`<NuxtImg>`}</Code> is slower than both, because it keeps a JPEG as a JPEG. It takes{" "}
+        {image.ms("Phone")} on the phone and {image.ms()} on the laptop.
       </p>
       <p>
         Nuxt Image makes the photos inside your Nuxt server, so there is nothing else to run.
@@ -58,8 +58,8 @@ const NuxtImage: PageWithLayout = () => (
     </P>
     <P>
       {aboutScores} micro-image&apos;s file scores {own.score()} and the{" "}
-      <Code>{`<NuxtPicture>`}</Code> file {picture.score()}, so Nuxt Image makes the slightly better
-      file on this photo. Both are AVIF at quality 50.
+      <Code>{`<NuxtPicture>`}</Code> file {picture.score()}. Both are AVIF, at quality 56 and 50.{" "}
+      {atQuality50}
     </P>
     <P>
       The phone needs a photo 1029px wide. micro-image has a file every 100px, so it sends one of{" "}
@@ -135,7 +135,7 @@ import Image from "@micro-image/vue";
     <Method id="method" title={sections.method}>
       <li>
         micro-image: a build from just after 0.0.12, with the proxy&apos;s defaults, AVIF at quality
-        50. The large photo is <Code>loading=&quot;eager&quot;</Code>. Use a later version than
+        56. The large photo is <Code>loading=&quot;eager&quot;</Code>. Use a later version than
         0.0.12 with Nuxt: up to that one, the page also downloaded every original photo in the
         background once it had loaded.
       </li>

@@ -4,7 +4,7 @@ import { A, Code, H2, List, P, PageHeader } from "../../components/prose.compone
 import VersusFigure from "../../figures/versus-figure";
 import VersusLiveFigure from "../../figures/versus-live-figure";
 import docsLayout, { type Sections } from "../../layouts/docs";
-import { aboutScores, EveryNumber, Method } from "../../versus/parts";
+import { aboutScores, atQuality50, EveryNumber, Method } from "../../versus/parts";
 import { wordsOf, type Tool } from "../../versus/results";
 
 const tools: readonly Tool[] = [
@@ -16,7 +16,7 @@ const imagetools = wordsOf("vite-imagetools");
 
 const sections = {
   live: "Load Both Pages Yourself",
-  size: "The Photos Are About the Same Size",
+  size: "vite-imagetools Sends a Smaller Large Photo",
   build: "micro-image Makes Photos on Request, Not in the Build",
   code: "What You Write",
   choose: "When to Use vite-imagetools",
@@ -27,9 +27,9 @@ const ViteImagetools: PageWithLayout = () => (
   <>
     <PageHeader title="micro-image vs vite-imagetools">
       <p>
-        micro-image and vite-imagetools load a photo equally fast on a laptop, in {own.ms()} and{" "}
-        {imagetools.ms()}. On a phone, micro-image takes {own.ms("Phone")} and vite-imagetools{" "}
-        {imagetools.ms("Phone")}, because micro-image has more widths to pick from.
+        On a laptop, micro-image loads a photo in {own.ms()} and vite-imagetools in{" "}
+        {imagetools.ms()}. On a phone, they take {own.ms("Phone")} and {imagetools.ms("Phone")}.
+        vite-imagetools has a lower default quality, so its large photo is smaller on the laptop.
       </p>
       <p>
         micro-image makes photos on a server when a browser asks for them. vite-imagetools makes
@@ -49,8 +49,9 @@ const ViteImagetools: PageWithLayout = () => (
     <H2 id="size">{sections.size}</H2>
     <P>
       On the laptop, micro-image&apos;s large photo is {own.kb()} and vite-imagetools&apos;s is{" "}
-      {imagetools.kb()}. Both are {own.width()} wide and AVIF at quality 50. {aboutScores}{" "}
-      micro-image&apos;s file scores {own.score()} and vite-imagetools&apos;s {imagetools.score()}.
+      {imagetools.kb()}. Both are {own.width()} wide and AVIF, at quality 56 and 50. {aboutScores}{" "}
+      micro-image&apos;s file scores {own.score()} and vite-imagetools&apos;s {imagetools.score()}.{" "}
+      {atQuality50}
     </P>
     <P>
       On the phone, micro-image downloads {own.all("Phone")} for all four photos and vite-imagetools{" "}
@@ -110,8 +111,7 @@ const ViteImagetools: PageWithLayout = () => (
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
-        the proxy&apos;s defaults at the time, AVIF at quality 50. The large photo is{" "}
+        micro-image: 0.0.12 with the proxy&apos;s defaults, AVIF at quality 56. The large photo is{" "}
         <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>

@@ -58,7 +58,7 @@ const Imgproxy: PageWithLayout = () => (
     <H2 id="size">{sections.size}</H2>
     <P>
       On the laptop, micro-image&apos;s large photo is {own.kb()} and imgproxy&apos;s {rival.kb()}.
-      Both are {own.width()} wide and AVIF, at quality 50 and 63. {aboutScores} micro-image&apos;s
+      Both are {own.width()} wide and AVIF, at quality 56 and 63. {aboutScores} micro-image&apos;s
       file scores {own.score()} and imgproxy&apos;s {rival.score()}. You can change the quality in
       both. At the same quality, the files are about the same size, as the next tables show.
     </P>
@@ -119,9 +119,7 @@ import { imgproxy } from "@micro-image/image/providers";
     </List>
 
     <Method id="method" title={sections.method}>
-      <li>
-        micro-image: the proxy&apos;s container with its defaults at the time, AVIF at quality 50.
-      </li>
+      <li>micro-image: the proxy&apos;s container with its defaults, AVIF at quality 56.</li>
       <li>
         imgproxy: 4.0.28 with its defaults, plus <Code>IMGPROXY_AUTO_AVIF</Code> and{" "}
         <Code>IMGPROXY_AUTO_WEBP</Code>. Its default AVIF quality is 63.

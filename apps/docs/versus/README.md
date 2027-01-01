@@ -55,7 +55,8 @@ To add a tool to the recordings without a new run of the others, start its serve
 For the load times, in the same container:
 
 ```sh
-npm install --prefix / playwright-core && npx playwright-core install --with-deps chromium firefox webkit
+npm install --prefix /opt/browsers playwright-core && ln -s /opt/browsers/node_modules /node_modules
+npx --prefix /opt/browsers playwright-core install --with-deps chromium firefox webkit
 openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 30 -subj /CN=localhost
 KEY=key.pem CERT=cert.pem node measure.mjs chromium # then firefox, then webkit
 ```

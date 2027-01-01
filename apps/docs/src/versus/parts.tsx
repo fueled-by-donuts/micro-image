@@ -20,12 +20,6 @@ export function EveryNumber({ tools }: { tools: readonly Tool[] }) {
   const hasScripts = tools.some(({ recording }) => resultOf(recording).jsKb > 0);
   return (
     <>
-      <P>
-        micro-image&apos;s photos here are AVIF at quality 50, its default when they were recorded.
-        The default is now 56, so its files are about a quarter larger than these, and they score
-        about 5 points higher on SSIMULACRA2. The load times will change too, and they haven&apos;t
-        been measured again yet.
-      </P>
       <Fold title="See Every Number as a Table">
         <TableTitle>Until the large photo has arrived: the median, and the range</TableTitle>
         <Table
@@ -74,6 +68,12 @@ export function EveryNumber({ tools }: { tools: readonly Tool[] }) {
 /** What SSIMULACRA2 is, in the sentence before a page's first score. */
 export const aboutScores =
   "SSIMULACRA2 rates how close a file is to the original photo. Its scores go up to 100, and higher is better.";
+
+/**
+ * The laptop's large photo at the quality that sharp, ipx and Astro default to. Recorded on
+ * 2026-12-31, when 50 was the proxy's default too.
+ */
+export const atQuality50 = "At quality 50, micro-image's file is 84 KB and scores 65.1.";
 
 /** How the numbers were made. `children` is a list of the settings of this page's tools. */
 export function Method({
@@ -157,9 +157,10 @@ export function ServerCosts({ rival }: { rival: Server }) {
 export const ServerMethod = () => (
   <li>
     CPU: both servers ran on the same three cores of an Intel i9-13900KS, with 3 requests at a time.
-    Every request was for a photo the server had not seen. Quality was 50 for AVIF and 75 for WebP
-    and JPEG, and AVIF speed was 6 on every server that has the setting. The servers took turns, and
-    each number comes from the median of {proxies.rounds} rounds. The machine was busy with another
-    job, which slows every server, so the table shows ratios and no times.
+    Every request was for a photo the server had not seen. Every server made AVIF at quality 50,
+    below micro-image&apos;s default of 56, and WebP and JPEG at 75. AVIF speed was 6 on every
+    server that has the setting. The servers took turns, and each number comes from the median of{" "}
+    {proxies.rounds} rounds. The machine was busy with another job, which slows every server, so the
+    table shows ratios and no times.
   </li>
 );

@@ -60,8 +60,8 @@ const Openimg: PageWithLayout = () => (
     <P>
       Setting <Code>width</Code> to 1536, twice the photo&apos;s width on the page, brings
       openimg&apos;s file down to {sized.kb()} on every screen. On the laptop, that is smaller than
-      micro-image&apos;s, and it loads slightly sooner in Chromium and Firefox. On the phone and the
-      desktop, micro-image downloads less and loads sooner, because it picks a narrower file there.
+      micro-image&apos;s, and it loads sooner in Chromium and Firefox. On the phone and the desktop,
+      micro-image downloads less and loads sooner, because it picks a narrower file there.
     </P>
     <P>
       {aboutScores} On the laptop, micro-image&apos;s file scores {own.score()} and openimg&apos;s
@@ -104,8 +104,7 @@ const Openimg: PageWithLayout = () => (
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
-        the proxy&apos;s defaults at the time, AVIF at quality 50. The large photo is{" "}
+        micro-image: 0.0.12 with the proxy&apos;s defaults, AVIF at quality 56. The large photo is{" "}
         <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>
