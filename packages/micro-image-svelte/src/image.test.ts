@@ -59,6 +59,13 @@ describe("the server's HTML", () => {
     expect(attribute(body, "srcset")).toMatch(/ 2600w, \S+ 2730w$/);
   });
 
+  it("puts a class on the outer element, and writes none without one", () => {
+    expect(html({ class: ["hero", { wide: true }] })).toMatch(
+      /<div class="hero wide" style="--ratio:/
+    );
+    expect(html({})).not.toContain("class");
+  });
+
   it("does not cap the srcset at a written width, which only sets the ratio", () => {
     const body = html({ _micro: undefined, src: "x", width: 183, height: 90 });
 

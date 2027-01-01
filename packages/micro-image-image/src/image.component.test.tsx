@@ -85,6 +85,17 @@ describe("Image — first paint", () => {
     );
   });
 
+  it("puts a class on the outer element, and writes none without one", () => {
+    const markup = (className?: string) => {
+      const image = <Image src={SRC} width={800} height={600} className={className} />;
+      return renderToString(image);
+    };
+
+    expect(markup("hero")).toMatch(/^<div class="hero" style="--ratio:/);
+    expect(markup()).toMatch(/^<div style="--ratio:/);
+    expect(markup()).not.toContain("class");
+  });
+
   const widths = (srcset: string) => srcset.split(", ").map((c) => c.split(" ")[1]);
 
   /** The build's intrinsic width, which is the only width that caps the ladder. */

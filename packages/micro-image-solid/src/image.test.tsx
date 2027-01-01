@@ -69,6 +69,19 @@ const frame = () => container.firstElementChild as HTMLElement;
 const micro = (width = 850) => ({ src: HERO, width, height: 425, placeholder: PLACEHOLDER });
 
 describe("in the browser", () => {
+  it("puts a class on the outer element, and writes none without one", () => {
+    mount(() => (
+      <>
+        <Image _micro={micro()} class="hero" />
+        <Image _micro={micro()} />
+      </>
+    ));
+
+    expect(frame().className).toBe("hero");
+    expect(container.lastElementChild!.hasAttribute("class")).toBe(false);
+    expect(container.querySelectorAll("[class]")).toHaveLength(1);
+  });
+
   it("offers files above 1900px, up to where the proxy would narrow a tall photo", () => {
     mount(() => <Image _micro={{ src: HERO, width: 4000, height: 6000 }} />);
 

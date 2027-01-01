@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { imageMarkup, sizeProps, type ComponentConfig } from "./markup";
+import {
+  frameAttributes,
+  imageMarkup,
+  sizeProps,
+  type ComponentConfig,
+  type ImageProps,
+} from "./markup";
 import { ipx, microImage } from "./providers";
 
 const config: ComponentConfig = {
@@ -57,6 +63,19 @@ describe("imageMarkup", () => {
     const { image } = imageMarkup({ _micro }, { ...config, provider: ipx });
 
     expect(image.srcset).not.toContain("?image=");
+  });
+});
+
+describe("frameAttributes", () => {
+  it("adds nothing without a class, even on a page with scoped styles", () => {
+    expect(frameAttributes({ _micro })).toEqual({});
+    expect(frameAttributes({ _micro, "data-astro-cid-abc": true } as ImageProps)).toEqual({});
+  });
+
+  it("carries the page's scope with a class, and no other prop", () => {
+    const props = { _micro, class: "hero", "data-astro-cid-abc": true, title: "x" } as ImageProps;
+
+    expect(frameAttributes(props)).toEqual({ class: "hero", "data-astro-cid-abc": true });
   });
 });
 

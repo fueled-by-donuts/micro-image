@@ -85,6 +85,18 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+it.each(["class", "className"])(
+  "puts %s on the outer element, and writes none without one",
+  (name) => {
+    const markup = (props: { class?: string; className?: string }) =>
+      renderToString(<Image src={SRC} width={800} height={600} {...props} />);
+
+    expect(markup({ [name]: "hero" })).toMatch(/^<div class="hero" style="--ratio:/);
+    expect(markup({})).toMatch(/^<div style="--ratio:/);
+    expect(markup({})).not.toContain("class");
+  }
+);
+
 describe("a lazy image", () => {
   it("ships srcset, auto sizes and a blurred src in the first render", async () => {
     await showImage({ objectFit: "cover" });

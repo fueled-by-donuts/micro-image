@@ -11,6 +11,7 @@ import {
   type SourceProps,
 } from "@micro-image/markup";
 import { getContext, setContext, type Snippet } from "svelte";
+import type { ClassValue } from "svelte/elements";
 
 export { boxStyle, frameStyle, imageStyle, resolveImage } from "@micro-image/markup";
 export type { MicroImage } from "@micro-image/markup";
@@ -19,7 +20,14 @@ export type { MicroImage } from "@micro-image/markup";
  * Either the caller writes `src`, `width` and `height`, or the build supplies
  * them: a relative `src` becomes `_micro`, and a `?micro` import is `_micro`.
  */
-export type ImageProps = SharedImageProps & SourceProps;
+export type ImageProps = SharedImageProps &
+  SourceProps & {
+    /**
+     * Goes on the outer element. That element's inline styles win over the class: `position`,
+     * `width`, `height` and `padding-bottom`, which reserve the space.
+     */
+    class?: ClassValue;
+  };
 
 export type ImageCacheProviderProps = Partial<ImageCacheConfig> & { children?: Snippet };
 

@@ -22,7 +22,16 @@ export type { MicroImage } from "@micro-image/markup";
  * them: a relative `src` becomes `_micro`, and a `?micro` import is `_micro`.
  */
 export type IImageProps<GeneratorOptions extends IProviderOptions = IProviderOptions> =
-  SharedImageProps<GeneratorOptions> & SourceProps;
+  SharedImageProps<GeneratorOptions> &
+    SourceProps & {
+      /**
+       * Goes on the outer element. That element's inline styles win over the class: `position`,
+       * `width`, `height` and `padding-bottom`, which reserve the space.
+       */
+      class?: string;
+      /** The same as `class`. */
+      className?: string;
+    };
 
 /**
  * Read on every render rather than fixed by the bundler, because a prerendered
@@ -37,6 +46,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   const { cacheProxyUrl, defaultGeneratorOptions, urlBuilder } = useImageCacheConfig();
   const { src, width, height } = resolveImage(props);
   const { alt, objectFit, sizes } = props;
+  const className = props.class ?? props.className;
   // Compared by value below: callers write `generatorOptions` inline, so the
   // object itself is new on every render.
   const { format, quality, blur } = { ...defaultGeneratorOptions, ...props.generatorOptions };
@@ -186,7 +196,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     }
 
     return (
-      <div style={frameStyle(ratio)}>
+      <div class={className} style={frameStyle(ratio)}>
         <div
           style={{
             ...boxStyle,
@@ -229,6 +239,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     alt,
     blur,
     cacheProxyUrl,
+    className,
     failed,
     format,
     intrinsicHeight,
