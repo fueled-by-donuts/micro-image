@@ -89,9 +89,9 @@ function clampedInteger(value: string | undefined, min: number, max: number): nu
  * integer: `width=10.5` used to throw, and the failure path cached the full
  * original under that key.
  *
- * `<Image>` asks for at most 1900. 4096 leaves room to raise that ceiling (ADR
- * 0003) and covers a 2048px slot at 2x. Wider requests get the 4096 variant,
- * which `withoutEnlargement` already caps at the source width.
+ * `<Image>` asks for at most 3840. 4096 covers a 2048px slot at 2x. Wider
+ * requests get the 4096 variant, which `withoutEnlargement` already caps at the
+ * source width.
  */
 export const maxWidth = 4096;
 

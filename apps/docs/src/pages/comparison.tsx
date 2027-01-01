@@ -118,8 +118,9 @@ const Comparison: PageWithLayout = () => (
       gaps are a few milliseconds.
     </P>
     <P>
-      At full width on the laptop, part of the lead comes from a narrower file. micro-image's widest
-      file is 1900px and next/image downloads 3840px, for a box that needs 2560px.
+      At full width on the laptop, part of the lead comes from a narrower file. Without its build
+      plugin, as in this test, micro-image's widest file is 1900px. next/image downloads 3840px, for
+      a box that needs 2560px.
     </P>
     <P>
       With imgproxy, micro-image is the slowest of the six rows in every test (221–868 ms). The
@@ -251,8 +252,9 @@ const Comparison: PageWithLayout = () => (
     </P>
     <P>
       At full width on the laptop, part of micro-image's saving comes from a file that is too
-      narrow. The box needs 2560px, and micro-image's widest file is 1900px. next/image downloads
-      3840px. Everywhere else, micro-image picks a file at most 25% wider than the box.
+      narrow. The box needs 2560px, and micro-image's widest file is 1900px without its build
+      plugin. next/image downloads 3840px. Everywhere else, micro-image picks a file at most 25%
+      wider than the box.
     </P>
     <P>
       On the phone, micro-image downloads a 500px file for the grid cell. @unpic/react downloads

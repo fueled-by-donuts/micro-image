@@ -3,9 +3,10 @@
 A Flutter widget that loads each image from a micro-image proxy at the width its box needs.
 
 Flutter lays the widget out before anything is fetched, so the widget knows the box's width in
-physical pixels. It rounds that up to the proxy's width ladder (100 px steps, up to 1900 px) and
-requests one WebP. A 5272 px, 3.5 MB photo shown full-width on a phone arrives as a 75 KB image,
-and decodes to 4.1 MB instead of 79 MB.
+physical pixels. It rounds that up to the proxy's width ladder and requests one WebP. The ladder has
+100 px steps up to 1900 px. With `intrinsicWidth`, a wider source also gets wider steps up to
+3840 px. A 5272 px, 3.5 MB photo shown full-width on a phone arrives as a 75 KB image, and decodes to
+4.1 MB instead of 79 MB.
 
 On a simulated 4G link, that image was ready to paint in 261 ms, against 3,573 ms for
 `Image.network` on the original. The benchmark and its limits are in

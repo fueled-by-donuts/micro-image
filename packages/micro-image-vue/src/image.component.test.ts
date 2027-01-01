@@ -60,6 +60,13 @@ describe("a lazy image", () => {
     expect(FakeResizeObserver.instances).toHaveLength(0);
   });
 
+  it("offers files above 1900px, up to where the proxy would narrow a tall photo", async () => {
+    const tall = { src: SRC, width: 4000, height: 6000 };
+    const { img } = await mount(Image, { _micro: tall });
+
+    expect(widths(img()!.getAttribute("srcset")!).slice(-2)).toEqual(["2600w", "2730w"]);
+  });
+
   it("does not cap the srcset at a written width, which only sets the ratio", async () => {
     const { img } = await mount(Image, { ...written, width: 183, height: 137 });
 

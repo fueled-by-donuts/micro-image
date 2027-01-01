@@ -92,27 +92,57 @@ export const viewportSizes = (intrinsicWidth: number | undefined) =>
 export const defaultSizes = (intrinsicWidth: number | undefined) =>
   `auto, ${viewportSizes(intrinsicWidth)}`;
 
-/** The ladder steps by 100px and stops here, whatever the source width. */
+/** The ladder steps by 100px up to 1900px. */
 export const ladderStep = 100;
 const ladderCeiling = 1900;
+
+/**
+ * Widths for a wide box on a 2x screen, offered only when the source's size is known. 3840 is a
+ * 1920px window at 2x. Steps of 200px cost 52 to 60 compressed bytes per image and waste about
+ * 18 KB of photo, against 37 KB with steps of 400px. See
+ * docs/research/2026-12-31-widths-above-1900.
+ */
+const wideWidths = [2000, 2200, 2400, 2600, 2800, 3000, 3200, 3400, 3600, 3840];
+
+/** `maxHeight` in apps/cache. A taller output comes back narrower than the width asked for. */
+const proxyMaxHeight = 4096;
 
 /**
  * Candidate widths, closed by the intrinsic width when it is known. A wider
  * candidate adds no pixels, only another encode and cache entry in the proxy.
  *
+ * Every wide candidate must come back as wide as it says. A browser works out the image's own
+ * size from that number, so with the default `object-fit: none` a narrower file is painted
+ * smaller than its box. That is why an image of unknown size stops at 1900px, and why a tall
+ * one stops where the proxy's height cap would shrink it.
+ *
  * Exported for `vectors.test.ts`, which pins it against the Flutter package.
  * `index.ts` does not re-export it.
  */
-export const ladderWidths = (intrinsicWidth: number | undefined) => {
-  const top = Math.min(intrinsicWidth ?? ladderCeiling, ladderCeiling);
+export const ladderWidths = (
+  intrinsicWidth: number | undefined,
+  intrinsicHeight?: number | undefined
+) => {
   const widths: number[] = [];
-  for (let width = ladderStep; width < top; width += ladderStep) widths.push(width);
-  widths.push(top);
-  return widths;
+  for (let width = ladderStep; width <= ladderCeiling; width += ladderStep) widths.push(width);
+  if (intrinsicWidth === undefined) return widths;
+
+  const fullWidth = intrinsicHeight
+    ? Math.floor((proxyMaxHeight * intrinsicWidth) / intrinsicHeight)
+    : Infinity;
+  const top = Math.min(
+    intrinsicWidth,
+    Math.max(ladderCeiling, Math.min(fullWidth, wideWidths.at(-1)!))
+  );
+  return [...[...widths, ...wideWidths].filter((width) => width < top), top];
 };
 
-export const generateSrcSet = (intrinsicWidth: number | undefined, urlForWidth: UrlForWidth) =>
-  ladderWidths(intrinsicWidth)
+export const generateSrcSet = (
+  intrinsicWidth: number | undefined,
+  intrinsicHeight: number | undefined,
+  urlForWidth: UrlForWidth
+) =>
+  ladderWidths(intrinsicWidth, intrinsicHeight)
     .map((width) => `${urlForWidth(width)} ${width}w`)
     .join(", ");
 

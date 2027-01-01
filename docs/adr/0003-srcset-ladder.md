@@ -77,8 +77,10 @@ without waiting for ratification:
   advertised up to 1900w, so a dense display requested widths the proxy could not fill, each a
   separate encode and cache entry. The component now clamps to `_micro.width`. It does not
   clamp to a written `width`, which sets the aspect ratio and is often the display size.
-- **The ceiling is 1900w.** A 2× display with a 1200px container needs 2400 and is offered
-  nothing.
+- **The ceiling is 1900w.** Fixed for images the build describes: they also get 2000 to 3600w
+  every 200px, and 3840w ([measurements](../research/2026-12-31-widths-above-1900/README.md)). An
+  image of unknown size still stops at 1900w, because a file narrower than its `w` label is painted
+  smaller than its box. The spacing up to 1900w is unchanged and still undecided.
 - **The component should not own the ladder at all.** `srcset` is a field on `ImageMeta`; the
   contract says every path produces it and the component consumes it. A component that
   manufactures its own ladder contradicts `.claude/skills/image-meta-contract/`. The ladder

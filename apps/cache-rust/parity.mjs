@@ -263,6 +263,11 @@ if (files["photo.jpg"]) {
       cases.push([`${source("photo.jpg")}&width=${Math.round(5272 / factor) + offset}`]);
     }
   }
+  // the widths `<Image>` offers above 1900px
+  for (const width of [2000, 2200, 2400, 2600, 2800, 3000, 3200, 3400, 3600, 3840]) {
+    cases.push([`${source("photo.jpg")}&width=${width}&format=webp`]);
+  }
+  cases.push([`${source("photo.jpg")}&width=3840&format=avif`]);
 }
 for (const accept of [
   "image/avif,image/webp,*/*",

@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 
-/// The ladder steps by 100px and stops at [_ladderCeiling], whatever the
-/// source width. Same values as the web component's `srcset` ladder.
+/// The ladder steps by 100px up to [_ladderCeiling]. Same values as the web
+/// component's `srcset` ladder.
 const _ladderStep = 100;
 
-/// The widest width the ladder offers.
+/// The widest width offered for a source of unknown size.
 const _ladderCeiling = 1900;
+
+/// The widths above [_ladderCeiling], for a source known to be that wide.
+const _wideWidths = [2000, 2200, 2400, 2600, 2800, 3000, 3200, 3400, 3600, 3840];
 
 /// Candidate widths, closed by the intrinsic width when it is known.
 ///
@@ -14,8 +17,14 @@ const _ladderCeiling = 1900;
 /// same widths means a Flutter app asks the proxy for widths the web already
 /// asks for, instead of minting a cache entry per device size.
 List<int> ladderWidths(int? intrinsicWidth) {
-  final top = math.min(intrinsicWidth ?? _ladderCeiling, _ladderCeiling);
-  return [for (var width = _ladderStep; width < top; width += _ladderStep) width, top];
+  final top = math.min(intrinsicWidth ?? _ladderCeiling, _wideWidths.last);
+  return [
+    for (var width = _ladderStep; width <= _ladderCeiling; width += _ladderStep)
+      if (width < top) width,
+    for (final width in _wideWidths)
+      if (width < top) width,
+    top,
+  ];
 }
 
 /// The narrowest ladder width that covers [physicalWidth] pixels, or the

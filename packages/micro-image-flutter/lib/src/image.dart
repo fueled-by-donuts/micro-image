@@ -41,9 +41,9 @@ class MicroImage extends StatefulWidget {
   final double aspectRatio;
 
   /// The source's width in pixels, when known. Caps the widths requested, so
-  /// a 900px source is never asked for at 1000. Optional: the proxy never
-  /// upscales, so leaving it out costs at most one redundant cache entry. Zero
-  /// or less counts as unknown, since a CMS often stores a missing width as 0.
+  /// a 900px source is never asked for at 1000, and allows files wider than
+  /// 1900px, up to 3840px. Optional. Zero or less counts as unknown, since a
+  /// CMS often stores a missing width as 0.
   final int? intrinsicWidth;
 
   /// Overrides [MicroImageConfig.format] for this image.

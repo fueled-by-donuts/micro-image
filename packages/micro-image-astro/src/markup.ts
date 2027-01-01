@@ -62,7 +62,7 @@ export function imageMarkup(props: SharedImageProps & SourceProps, config: Image
     box: boxStyle,
     image: {
       src: config.provider({ ...options, blur: 5 })(500),
-      srcset: generateSrcSet(intrinsicWidth, urlForWidth),
+      srcset: generateSrcSet(intrinsicWidth, props._micro?.height, urlForWidth),
       // Nobody knows the width of an eager image's box yet, so it gets the viewport,
       // capped at the image's own width.
       sizes: sizes ?? (loading === "lazy" ? defaultSizes : viewportSizes)(intrinsicWidth),

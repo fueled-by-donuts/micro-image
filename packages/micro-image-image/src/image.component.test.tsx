@@ -118,12 +118,16 @@ describe("Image — first paint", () => {
     expect(widths(img()!.srcset)).toEqual(["64w"]);
   });
 
-  it("still stops the srcset at 1900w for a wider source", () => {
+  it("offers files up to 3840w for a wider source", () => {
     const { img } = renderImage(micro(4000));
 
-    const candidates = widths(img()!.srcset);
-    expect(candidates).toHaveLength(19);
-    expect(candidates.at(-1)).toBe("1900w");
+    expect(widths(img()!.srcset).slice(-3)).toEqual(["3400w", "3600w", "3840w"]);
+  });
+
+  it("stops a tall photo where the proxy would send a narrower file", () => {
+    const { img } = renderImage({ _micro: { src: SRC, width: 4000, height: 6000 } });
+
+    expect(widths(img()!.srcset).at(-1)).toBe("2730w");
   });
 
   it("does not cap the srcset at a written width, which only sets the ratio", () => {

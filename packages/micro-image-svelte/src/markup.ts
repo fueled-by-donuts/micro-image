@@ -65,7 +65,7 @@ export function imageSources(
   const urlBuilder = config.provider;
   // A written width is often the display size, so only the build's caps the ladder.
   const intrinsicWidth = props._micro?.width;
-  const srcset = generateSrcSet(intrinsicWidth, urlBuilder(options));
+  const srcset = generateSrcSet(intrinsicWidth, props._micro?.height, urlBuilder(options));
   if (measuredWidth !== undefined) return { srcset, sizes: `${measuredWidth}px` };
 
   return {

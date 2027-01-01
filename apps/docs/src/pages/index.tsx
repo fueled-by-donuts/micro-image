@@ -75,7 +75,7 @@ const written = `<Image src="./towers.jpg" alt="Sandstone towers" />`;
 const rendered = `<img
   srcset="https://images.example.com/cache?image=…&width=100 100w,
           https://images.example.com/cache?image=…&width=200 200w,
-          … and 17 more, up to 1900w"
+          … and 27 more, up to 3840w"
   sizes="auto, …"
   loading="lazy"
   alt="Sandstone towers"

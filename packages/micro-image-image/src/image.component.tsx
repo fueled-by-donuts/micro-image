@@ -67,6 +67,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
    * photo), so capping at it would serve a blurry image.
    */
   const intrinsicWidth = props._micro?.width;
+  const intrinsicHeight = props._micro?.height;
 
   const loading = props.loading ?? "lazy";
 
@@ -155,6 +156,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   return useMemo(() => {
     const srcSet = generateSrcSet(
       intrinsicWidth,
+      intrinsicHeight,
       urlBuilder({ url: cacheProxyUrl, src, format, quality, blur })
     );
 
@@ -218,6 +220,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     cacheProxyUrl,
     failed,
     format,
+    intrinsicHeight,
     intrinsicWidth,
     loading,
     measured,
