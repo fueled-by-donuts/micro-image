@@ -1,5 +1,13 @@
 # @micro-image/preact
 
+## 0.0.14
+
+### Patch Changes
+
+- 8d9e665: `<Image>` takes a class: `className` in React and Next.js, `class` in Astro, Svelte and Solid, and either in Preact. It goes on the outer element, as it already did in Vue, and works with Astro's scoped styles. It can't change `position`, `width`, `height` or `padding-bottom` there, because inline styles set them to keep the photo's space. Without a class, the HTML is the same as before.
+- f45f60d: Add npm keywords for image optimization, AVIF and WebP, and a description for `@micro-image/image`.
+- 701f2a7: Wide photos are sharp on 2x screens. When micro-image knows that a photo is wider than 1900px, from the build plugin or from asking the proxy, its `srcset` now also offers 2000 to 3600px every 200px, and 3840px, never wider than the photo. Before, it stopped at 1900px and the browser enlarged that file. Images whose real size is unknown still stop at 1900px.
+
 ## 0.0.13
 
 ### Patch Changes
