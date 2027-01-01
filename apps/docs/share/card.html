@@ -24,8 +24,8 @@
     width: 1200px;
     height: 630px;
     display: grid;
-    grid-template-columns: 1fr 480px;
-    gap: 40px;
+    grid-template-columns: 1fr 520px;
+    gap: 36px;
     padding: 64px;
     background: #f9f9f8;
     color: #21201c;
@@ -46,7 +46,7 @@
     letter-spacing: -0.03em;
   }
   h1 {
-    font-size: 84px;
+    font-size: 78px;
     font-weight: 740;
     font-stretch: 112%;
     letter-spacing: -0.028em;
@@ -65,17 +65,11 @@
   }
   .code {
     position: absolute;
-    inset: auto 12px 12px;
-    padding: 10px 17px;
-    border: 1px solid #dad9d6;
-    border-radius: 12px;
-    background: #fdfdfc;
-    font: 400 25px / 1.5 "Martian Mono";
+    top: 16px;
+    left: 20px;
+    font: 400 28px / 1.35 "Martian Mono";
     font-stretch: 75%;
     white-space: nowrap;
-  }
-  .code span {
-    color: #63635e;
   }
   .length {
     display: flex;
@@ -97,8 +91,8 @@
   }
   img {
     display: block;
-    width: 480px;
-    height: 360px;
+    width: 520px;
+    height: 390px;
   }
   .bytes {
     display: flex;
@@ -130,9 +124,7 @@
   <div class="length">300px on a 2× screen</div>
   <div class="photo">
     <img src="../public/neom-bA32w6lebJg-unsplash.jpg" alt="" />
-    <div class="code">
-      &lt;Image src="./desert.jpg" /&gt;<br /><span>&lt;!-- full size! --&gt;</span>
-    </div>
+    <div class="code">&lt;Image src="./desert.jpg" /&gt;<br />&lt;!-- full size! --&gt;</div>
   </div>
   <div class="bytes"><strong>15 KB</strong> original: 3,580 KB</div>
 </div>
