@@ -128,12 +128,28 @@ describe("createDiskCache", () => {
     expect(cache.heldBytes()).toBeGreaterThan(0);
   });
 
+  it("forgets one image, including entries an earlier process wrote", async () => {
+    const cat = "https://a.example/cat.jpg";
+    for (const id of [`width-100|${cat}`, `|${cat}`, `meta:${cat}`, `|${cat}?v=2`]) {
+      await write(id);
+    }
+    await fs.writeFile(path.join(dir, "broken.img"), "x");
+    const cache = open();
+    await cache.forgetImage(cat);
+
+    expect(await cache.get(`width-100|${cat}`)).toBeUndefined();
+    expect(await cache.get(`|${cat}`)).toBeUndefined();
+    expect(await cache.get(`meta:${cat}`)).toBeUndefined();
+    expect(await cache.get(`|${cat}?v=2`)).toEqual(record(100));
+  });
+
   it("never throws when the directory cannot be used", async () => {
     const file = path.join(dir, "not-a-directory");
     await fs.writeFile(file, "");
     const cache = createDiskCache({ dir: file, maxBytes: 1_000, version: "v1" });
     cache.set("a", record(10));
     await cache.settled();
+    await cache.forgetImage("a");
 
     expect(await cache.get("a")).toBeUndefined();
   });

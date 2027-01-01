@@ -80,6 +80,19 @@ impl<V: Held> ByteLru<V> {
         self.entries.insert(key, (self.clock, value));
     }
 
+    /// Drops every entry whose key `matches`.
+    pub fn remove_where(&mut self, matches: impl Fn(&str) -> bool) {
+        let found: Vec<Arc<str>> = self
+            .entries
+            .keys()
+            .filter(|key| matches(key))
+            .cloned()
+            .collect();
+        for key in found {
+            self.remove(&key);
+        }
+    }
+
     fn cost(&self, value: &V) -> usize {
         if self.holders.contains_key(&value.address()) {
             ALIAS_BYTES
@@ -117,6 +130,17 @@ mod tests {
 
     fn bytes(len: usize) -> Arc<Vec<u8>> {
         Arc::new(vec![0; len])
+    }
+
+    #[test]
+    fn removes_what_matches_and_gives_its_bytes_back() {
+        let mut lru = ByteLru::new(1000);
+        lru.set("a1", bytes(300));
+        lru.set("a2", bytes(300));
+        lru.set("b", bytes(300));
+        lru.remove_where(|key| key.starts_with('a'));
+        assert!(lru.get("a1").is_none() && lru.get("a2").is_none() && lru.get("b").is_some());
+        assert_eq!(lru.held(), 300);
     }
 
     #[test]

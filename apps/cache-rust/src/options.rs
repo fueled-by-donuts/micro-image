@@ -229,6 +229,12 @@ fn build_id(
     id
 }
 
+/// Whether an id from `request_id` answers a request for `image`. See `isIdOf` in apps/cache.
+pub fn is_id_of(id: &str, image: &str) -> bool {
+    id.strip_suffix(image)
+        .is_some_and(|start| start.ends_with('|') || start == "meta:")
+}
+
 /// `Number(value)` in JavaScript, for the strings a query can hold.
 pub fn js_number(value: &str) -> f64 {
     let value = value.trim();
@@ -328,6 +334,17 @@ pub fn matches_etag(if_none_match: Option<&str>, etag: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn matches_every_id_of_one_image() {
+        let image = "https://a.example/cat.jpg";
+        for query in ["", "&width=100&format=webp", "&meta=1"] {
+            let id = Options::parse(&format!("image={image}{query}")).request_id();
+            assert!(is_id_of(&id, image), "{id}");
+            assert!(!is_id_of(&id, "https://a.example/dog.jpg"), "{id}");
+            assert!(!is_id_of(&id, "cat.jpg"), "{id}");
+        }
+    }
 
     #[test]
     fn parses_numbers_as_the_node_server_does() {

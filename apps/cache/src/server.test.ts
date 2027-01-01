@@ -1,5 +1,8 @@
+import { mkdtemp, writeFile } from "node:fs/promises";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import sharp from "sharp";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
@@ -1367,6 +1370,123 @@ describe("GET /cache — ALLOWED_IMAGE_ORIGINS", () => {
     } finally {
       await elsewhere.close();
     }
+  });
+});
+
+describe("ACCESS_TOKEN", () => {
+  it("serves images only to requests that carry it", async () => {
+    origin = await startOrigin({
+      "/cat.jpg": { body: await makeJpeg(), contentType: "image/jpeg" },
+    });
+    app = buildServer({ logger: false, trustedOrigins: [origin.url], accessToken: "s3cret" });
+    const ask = (authorization?: string) =>
+      app!.inject({
+        url: "/cache",
+        query: { image: `${origin!.url}/cat.jpg` },
+        headers: authorization === undefined ? {} : { authorization },
+      });
+
+    for (const wrong of [undefined, "", "s3cret", "Bearer s3cre", "Bearer s3cret2"]) {
+      const res = await ask(wrong);
+      expect(res.statusCode).toBe(401);
+      expect(res.headers["www-authenticate"]).toBe("Bearer");
+    }
+    expect(origin.totalHits()).toBe(0);
+    expect((await ask("Bearer s3cret")).statusCode).toBe(200);
+    // a health check carries no token
+    expect((await app.inject({ url: "/" })).statusCode).toBe(200);
+  });
+});
+
+describe("DELETE /cache", () => {
+  const clear = (image: string, token = "s3cret") =>
+    app!.inject({
+      method: "DELETE",
+      url: "/cache",
+      query: { image },
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+  it("forgets every answer made from one image, and nothing else", async () => {
+    const body = await makeJpeg({ width: 400, height: 300 });
+    origin = await startOrigin({
+      "/cat.jpg": { body, contentType: "image/jpeg" },
+      "/dog.jpg": { body, contentType: "image/jpeg" },
+    });
+    app = buildServer({ logger: false, trustedOrigins: [origin.url], clearToken: "s3cret" });
+    const cat = `${origin.url}/cat.jpg`;
+    const dog = `${origin.url}/dog.jpg`;
+    const ask = async () => {
+      await get({ image: cat, width: "100" });
+      await get({ image: cat, width: "200" });
+      await get({ image: cat, meta: "1" });
+      await get({ image: dog, width: "100" });
+    };
+
+    await ask();
+    await ask();
+    expect(origin.hits["/cat.jpg"]).toBe(1);
+    expect((await clear(cat)).statusCode).toBe(204);
+    await ask();
+
+    expect(origin.hits["/cat.jpg"]).toBe(2);
+    expect(origin.hits["/dog.jpg"]).toBe(1);
+  });
+
+  it("serves the new image after one is replaced under the same url", async () => {
+    const files = {
+      "/cat.jpg": { body: await makeJpeg({ width: 400, height: 300 }), contentType: "image/jpeg" },
+    };
+    origin = await startOrigin(files);
+    app = buildServer({ logger: false, trustedOrigins: [origin.url], clearToken: "s3cret" });
+    const image = `${origin.url}/cat.jpg`;
+    const width = async () => (await get({ image, meta: "1" })).json().width;
+
+    expect(await width()).toBe(400);
+    files["/cat.jpg"].body = await makeJpeg({ width: 200, height: 300 });
+    expect(await width()).toBe(400);
+    await clear(image);
+    expect(await width()).toBe(200);
+  });
+
+  it("does not bring the old image back for a request that arrives while the disk is read", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "micro-image-clear-"));
+    const files = { "/cat.jpg": { body: await makeJpeg({ width: 400, height: 300 }) } };
+    origin = await startOrigin(files);
+    app = buildServer({
+      logger: false,
+      trustedOrigins: [origin.url],
+      clearToken: "s3cret",
+      diskCache: { dir, maxBytes: 10_000_000 },
+    });
+    const image = `${origin.url}/cat.jpg`;
+    const width = async () => (await get({ image, meta: "1" })).json().width;
+
+    await width();
+    // enough other files for the read to take a while
+    await Promise.all(
+      Array.from({ length: 500 }, (_, i) => writeFile(path.join(dir, `other-${i}.img`), "x"))
+    );
+    files["/cat.jpg"].body = await makeJpeg({ width: 200, height: 300 });
+
+    let cleared = false;
+    const clearing = clear(image).then(() => (cleared = true));
+    while (!cleared) {
+      await width();
+      // answers from memory never yield to the disk
+      await new Promise(setImmediate);
+    }
+    await clearing;
+
+    expect(await width()).toBe(200);
+  });
+
+  it("refuses a wrong token, and does not exist without one configured", async () => {
+    app = buildServer({ logger: false, clearToken: "s3cret" });
+    expect((await clear("https://example.com/a.jpg", "wrong")).statusCode).toBe(401);
+    await app.close();
+    app = buildServer({ logger: false });
+    expect((await clear("https://example.com/a.jpg", "")).statusCode).toBe(404);
   });
 });
 

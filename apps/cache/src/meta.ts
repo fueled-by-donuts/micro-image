@@ -17,9 +17,6 @@ export interface ImageMeta {
 const placeholderWidth = 16;
 const placeholderQuality = 50;
 
-/** A picture's id starts with its options or with `|`, so a lookup never shares an id with a picture. */
-export const metaId = (url: string) => `meta:${url}`;
-
 /** The encode a placeholder needs. The server supplies its own, with its own settings. */
 export type Encode = (options: {
   contentType: string;
