@@ -1,0 +1,22 @@
+name: cdn timing
+on:
+  push:
+    branches: [chore/cdn-cache-timing]
+permissions: {}
+jobs:
+  time:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        n: [1, 2, 3]
+        exclude:
+          - { os: macos-latest, n: 2 }
+          - { os: macos-latest, n: 3 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node -v
+          node timing.mjs https://images-cache-test.sirois.xyz 20
+          node formats.mjs https://images-cache-test.sirois.xyz | grep -v "^ok" || true
