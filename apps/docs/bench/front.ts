@@ -127,11 +127,12 @@ function fetchFrom(
         answer.on("data", (chunk: Buffer) => chunks.push(chunk));
         answer.on("error", reject);
         answer.on("end", () => {
+          const body = Buffer.concat(chunks);
           const kept = Object.entries(answer.headers).filter(([name]) => !hopByHop.has(name));
           resolve({
             status: answer.statusCode ?? 502,
-            headers: Object.fromEntries(kept),
-            body: Buffer.concat(chunks),
+            headers: { ...Object.fromEntries(kept), "content-length": body.length },
+            body,
           });
         });
       }

@@ -395,6 +395,7 @@ async function measure(
 }
 
 interface Fetch extends ImageFetch {
+  /** The image alone. HTTP/2 compresses headers, so their size varies between loads. */
   bytes: number;
   /** ms from the document request until the response finished. */
   finishedMs: number | undefined;
@@ -440,6 +441,7 @@ async function load(
   let navigationStart = 0;
   let scrolled = false;
   const fetches = new Map<string, Fetch>();
+  const lengths = new Map<string, number>();
   cdp.on("Network.requestWillBeSent", ({ requestId, request, timestamp, type, initiator }) => {
     if (type === "Document" && navigationStart === 0) navigationStart = timestamp;
     const parsed = parseImageFetch(request.url);
@@ -464,14 +466,14 @@ async function load(
   cdp.on("Network.responseReceived", ({ requestId, response }) => {
     const fetch = fetches.get(requestId);
     if (!fetch) return;
-    fetch.cacheControl = Object.keys(response.headers).some(
-      (name) => name.toLowerCase() === "cache-control"
-    );
+    // HTTP/2 header names are always lowercase
+    fetch.cacheControl = "cache-control" in response.headers;
+    lengths.set(requestId, Number(response.headers["content-length"]));
   });
-  cdp.on("Network.loadingFinished", ({ requestId, encodedDataLength, timestamp }) => {
+  cdp.on("Network.loadingFinished", ({ requestId, timestamp }) => {
     const fetch = fetches.get(requestId);
     if (!fetch) return;
-    fetch.bytes = encodedDataLength;
+    fetch.bytes = lengths.get(requestId) ?? 0;
     fetch.finishedMs = Math.round((timestamp - navigationStart) * 1000);
   });
 
