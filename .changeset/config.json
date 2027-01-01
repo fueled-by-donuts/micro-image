@@ -21,6 +21,7 @@
   "ignore": [
     "micro-image-cache",
     "micro-image-cache-rust",
+    "micro-image-cloud",
     "@micro-image/docs",
     "@micro-image/tsconfig",
     "@micro-image/unplugin",
