@@ -172,7 +172,9 @@ function StrategyImage({
         width={fixture.width}
         height={fixture.height}
         sizes={strategy === "next-image+sizes" ? (lazy ? "auto" : layout.exactSizes) : "100vw"}
-        preload={!lazy}
+        // what the Next.js docs recommend for the largest photo of a page
+        loading={lazy ? "lazy" : "eager"}
+        fetchPriority={lazy ? undefined : "high"}
         style={imgStyle}
       />
     );

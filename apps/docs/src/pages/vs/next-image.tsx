@@ -144,10 +144,6 @@ import towers from "./towers.jpg";
         <Code>loading=&quot;eager&quot;</Code> and <Code>fetchPriority=&quot;high&quot;</Code>, as
         the Next.js docs recommend.
       </li>
-      <li>
-        <A href="/comparison">The Comparison page</A> has an older test over HTTP/1.1, where
-        next/image had <Code>preload</Code> instead. Its times are longer for both.
-      </li>
     </Method>
   </>
 );

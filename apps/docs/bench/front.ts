@@ -58,7 +58,7 @@ export async function serveFront(
       closed
     );
     if (limits) {
-      const wait = limits.latency - (performance.now() - arrived);
+      const wait = Math.max(0, limits.latency - (performance.now() - arrived));
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
     if (closed.signal.aborted) return;

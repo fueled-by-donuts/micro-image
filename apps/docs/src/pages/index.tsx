@@ -165,13 +165,13 @@ const Home: PageWithLayout = () => (
       </p>
     </Section>
 
-    <Section title="The First Photo Loads Sooner">
+    <Section title="The First Photo in 176 ms, Not 229">
       <div className="grid gap-x-16 lg:grid-cols-[1fr_1.15fr]">
         <div>
           <Lead>
             This is a 768px photo in an article, on a laptop with a 2× screen. Every tool is told
             how wide the photo is. micro-image downloads 107 KB and next/image downloads 175 KB, so
-            the photo is there sooner.
+            the photo is there sooner. With AVIF turned on, next/image takes the same time.
           </Lead>
           <p className="mt-3 text-[0.9375rem]">
             <A alone href="/comparison">
