@@ -116,6 +116,13 @@ class ByteLru {
     this.heldBytes -= this.costOf(record.buffer);
   }
 
+  /** Drops every entry whose id `matches`. */
+  deleteWhere(matches: (id: string) => boolean): void {
+    for (const id of [...this.entries.keys()].filter(matches)) {
+      this.delete(id);
+    }
+  }
+
   clear(): void {
     this.entries.clear();
     this.holders.clear();
@@ -197,6 +204,15 @@ export function buildId(url: string, options: CacheKeyOptions = {}): string {
   return `${parts.join("__")}|${url}`;
 }
 
+/** A picture's id starts with its options or with `|`, so a lookup never shares an id with a picture. */
+export const metaId = (url: string) => `meta:${url}`;
+
+/**
+ * Whether an id answers a request for `url`. A url that itself ends in `|` and another url
+ * matches that one too, so clearing can drop one entry more than asked and never one less.
+ */
+export const isIdOf = (url: string) => (id: string) => id === metaId(url) || id.endsWith(`|${url}`);
+
 /** What the source and the encoder make of a request, once both are known. */
 export interface OutputOptions {
   sourceWidth: number;
@@ -251,6 +267,15 @@ export function fromSourceCache(url: string): CacheRecord | undefined {
 
 export function toSourceCache(url: string, record: CacheRecord): void {
   sources.set(url, record);
+}
+
+/**
+ * Drops an original and every response made from it. Encoded outputs stay: their ids name
+ * the original's content, so a replaced image never reaches them.
+ */
+export function forgetImage(url: string): void {
+  sources.deleteWhere((id) => id === url);
+  cache.deleteWhere(isIdOf(url));
 }
 
 /** Test/benchmark affordance: the module-level caches are singletons, so suites

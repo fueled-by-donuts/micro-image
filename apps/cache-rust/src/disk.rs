@@ -1,13 +1,13 @@
 //! Responses on disk, so a restart costs a file read. The same design and file layout as
 //! apps/cache's disk-cache.ts: a 4-byte header length, a JSON header, the body.
-use crate::record::Record;
+use crate::{options::is_id_of, record::Record};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, HashMap},
     fs,
-    io::Write,
-    path::PathBuf,
+    io::{Read, Write},
+    path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU64, Ordering},
         Mutex,
@@ -45,6 +45,21 @@ impl Index {
         self.order.insert(self.clock, name.to_string());
         self.held += size;
     }
+}
+
+/// The id in an entry's header, without reading its body.
+fn read_id(path: &Path) -> Option<String> {
+    let mut file = fs::File::open(path).ok()?;
+    let mut length = [0; 4];
+    file.read_exact(&mut length).ok()?;
+    let length = u32::from_be_bytes(length) as u64;
+    if length > file.metadata().ok()?.len() {
+        return None;
+    }
+    let mut header = vec![0; length as usize];
+    file.read_exact(&mut header).ok()?;
+    let header: Value = serde_json::from_slice(&header).ok()?;
+    header["id"].as_str().map(str::to_string)
 }
 
 /// Every method blocks on the disk; call them from a blocking thread.
@@ -163,6 +178,25 @@ impl DiskCache {
         intact.then_some(record)
     }
 
+    /// Removes every response made from one image. A file is named by a hash, so this reads the
+    /// header of each one.
+    pub fn forget_image(&self, image: &str) {
+        let Ok(entries) = fs::read_dir(&self.dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let Ok(name) = entry.file_name().into_string() else {
+                continue;
+            };
+            if name.ends_with(EXTENSION)
+                && read_id(&entry.path()).is_some_and(|id| is_id_of(&id, image))
+            {
+                self.index.lock().unwrap().forget(&name);
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+
     pub fn set(&self, id: &str, record: &Record) {
         static WRITES: AtomicU64 = AtomicU64::new(0);
         let header = json!({
@@ -227,6 +261,23 @@ mod tests {
         assert_eq!((&*read.content_type, read.body.len()), ("image/webp", 100));
         assert!(open(&dir, 10_000, "v2").get("a").is_none());
         assert!(open(&dir, 10_000, "v1").get("b").is_none());
+    }
+
+    #[test]
+    fn forgets_one_image_including_what_an_earlier_process_wrote() {
+        let dir = tempfile::tempdir().unwrap();
+        let cat = "https://a.example/cat.jpg";
+        let ids = ["__width-100|", "|", "meta:"].map(|start| format!("{start}{cat}"));
+        let other = format!("|{cat}?v=2");
+        let earlier = open(&dir, 10_000, "v1");
+        for id in ids.iter().chain([&other]) {
+            earlier.set(id, &record(100));
+        }
+        fs::write(dir.path().join("broken.img"), "x").unwrap();
+        let cache = open(&dir, 10_000, "v1");
+        cache.forget_image(cat);
+        assert!(ids.iter().all(|id| cache.get(id).is_none()));
+        assert!(cache.get(&other).is_some());
     }
 
     #[test]

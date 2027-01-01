@@ -127,6 +127,8 @@ async fn run(cores: f64) -> Result<(), String> {
         transforms: number("TRANSFORM_CONCURRENCY", cores, positive_integer) as usize,
         misses: number("MISS_CONCURRENCY", 32.0, positive).ceil() as usize,
         max_held_pixels: number("MAX_HELD_PIXELS", 50e6, positive),
+        access_token: env::var("ACCESS_TOKEN").unwrap_or_default(),
+        clear_token: env::var("CLEAR_TOKEN").unwrap_or_default(),
         disk: env::var("CACHE_DIR")
             .ok()
             .filter(|dir| !dir.is_empty())

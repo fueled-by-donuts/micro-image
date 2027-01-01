@@ -4,8 +4,9 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import http from "node:http";
+import { tmpdir } from "node:os";
 import { gzipSync } from "node:zlib";
 import sharp from "sharp";
 
@@ -187,10 +188,10 @@ await once(origin, "listening");
 const at = `http://127.0.0.1:${origin.address().port}`;
 
 const agent = new http.Agent({ keepAlive: true });
-const get = (port, path, headers = {}) =>
+const get = (port, path, headers = {}, method = "GET") =>
   new Promise((resolve, reject) => {
     http
-      .get({ host: "127.0.0.1", port, path, headers, agent }, (response) => {
+      .request({ host: "127.0.0.1", port, path, headers, method, agent }, (response) => {
         const parts = [];
         response.on("data", (part) => parts.push(part));
         response.on("end", () =>
@@ -201,13 +202,14 @@ const get = (port, path, headers = {}) =>
           })
         );
       })
-      .on("error", reject);
+      .on("error", reject)
+      .end();
   });
 
 const children = [];
 process.on("exit", () => children.forEach((child) => child.kill()));
 
-async function start(command, args, port, chroma, allowed, heldPixels) {
+async function start(command, args, port, chroma, allowed, heldPixels, tokens) {
   const env = {
     ...process.env,
     PORT: port,
@@ -218,6 +220,8 @@ async function start(command, args, port, chroma, allowed, heldPixels) {
     ALLOWED_IMAGE_ORIGINS: allowed,
     MAX_HELD_PIXELS: heldPixels,
     UPSTREAM_MAX_BYTES: String(files["photo.jpg"] ? 4_000_000 : 2_900_000),
+    ...tokens,
+    ...(tokens?.CACHE_DIR && { CACHE_DIR: `${tokens.CACHE_DIR}/${port}` }),
   };
   const child = spawn(command, args, { env, stdio: ["ignore", "ignore", "inherit"] });
   children.push(child);
@@ -290,6 +294,7 @@ for (const query of [
   "image=http://0x7f.1/a.jpg",
   "image=http://localhost:1/a.jpg",
   `${source("rgb.png")}&format=bmp`,
+  `${source("rgb.png")}&format=constructor`,
   `${source("missing.png")}`,
   `${source("missing.png")}&meta=1`,
   `${source("rgb.png")}&meta`,
@@ -315,6 +320,7 @@ const compared = [
   "etag",
   "content-security-policy",
   "x-content-type-options",
+  "www-authenticate",
 ];
 const digest = ({ status, headers, body }) =>
   [
@@ -323,9 +329,9 @@ const digest = ({ status, headers, body }) =>
     createHash("sha1").update(body).digest("hex"),
   ].join(" | ");
 
-async function answer(port, path, headers) {
-  const first = await get(port, path, headers);
-  const again = await get(port, path, headers);
+async function answer(port, path, headers, method) {
+  const first = await get(port, path, headers, method);
+  const again = await get(port, path, headers, method);
   const tag = first.headers.etag;
   const fresh = tag && (await get(port, path, { ...headers, "if-none-match": tag }));
   return [digest(first), digest(again), fresh && digest(fresh)].join("\n   ");
@@ -343,18 +349,18 @@ async function freePorts(count) {
 let compares = 0;
 let different = 0;
 /** Starts one of each server, and sends every case to both at once, in order. */
-async function compare(ports, chroma, cases, allowed = "*", heldPixels = "") {
+async function compare(ports, chroma, cases, allowed = "*", heldPixels = "", tokens = {}) {
   const [node, rust] = await Promise.all([
-    start("node", [`${here}../cache/dist/index.js`], ports[0], chroma, allowed, heldPixels),
-    start(binary, [], ports[1], chroma, allowed, heldPixels),
+    start("node", [`${here}../cache/dist/index.js`], ports[0], chroma, allowed, heldPixels, tokens),
+    start(binary, [], ports[1], chroma, allowed, heldPixels, tokens),
   ]);
-  for (const [query, headers] of cases) {
+  for (const [query, headers, method] of cases) {
     if (typeof query === "function") {
       await query();
       continue;
     }
     const path = `/cache?${query}`;
-    const answers = await Promise.all(ports.map((port) => answer(port, path, headers)));
+    const answers = await Promise.all(ports.map((port) => answer(port, path, headers, method)));
     compares++;
     if (answers[0] !== answers[1]) {
       different++;
@@ -409,6 +415,39 @@ const recovery = [
   lateMeta,
 ];
 
+// A private proxy, whose images can be cleared. The file changes under its url.
+files["replaced.png"] = files["rgb.png"];
+const replaced = `${source("replaced.png")}&width=100`;
+const reader = { authorization: "Bearer read" };
+const cleaner = { authorization: "Bearer clear" };
+const tokens = { ACCESS_TOKEN: "read", CLEAR_TOKEN: "clear" };
+const guarded = [
+  [replaced],
+  [replaced, cleaner],
+  [replaced, { authorization: "read" }],
+  [replaced, reader],
+  [`${source("replaced.png")}&meta=1`, reader],
+  [() => void (files["replaced.png"] = files["rgba.png"])],
+  [replaced, reader],
+  [replaced, {}, "DELETE"],
+  [replaced, reader, "DELETE"],
+  [replaced, reader],
+  [replaced, cleaner, "DELETE"],
+  [replaced, reader],
+  [`${source("replaced.png")}&meta=1`, reader],
+  ["", cleaner, "DELETE"],
+];
+
+// the same with a disk cache, which a clear sent right after an answer must empty too
+files["stored.png"] = files["rgb.png"];
+const onDisk = `${source("stored.png")}&width=100`;
+const clearedOnDisk = [
+  [onDisk, reader],
+  [() => void (files["stored.png"] = files["rgba.png"])],
+  [onDisk, cleaner, "DELETE"],
+  [onDisk, reader],
+];
+
 // each round has servers of its own, so none can change what another one tests
 const rounds = [
   ["4:2:0", cases.filter(ofPhoto)],
@@ -421,6 +460,8 @@ const rounds = [
   ["", tooLarge, "*", "349999"],
   // an animation is relayed, never decoded, so no limit makes it a failure
   ["", [[`${source("animated.webp")}&width=100`]], "*", "1"],
+  ["", guarded, "*", "", tokens],
+  ["", clearedOnDisk, "*", "", { ...tokens, CACHE_DIR: mkdtempSync(`${tmpdir()}/parity-`) }],
 ];
 const ports = await freePorts(rounds.length * 2);
 await Promise.all(rounds.map((round, i) => compare(ports.slice(i * 2, i * 2 + 2), ...round)));

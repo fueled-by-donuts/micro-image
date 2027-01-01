@@ -4,6 +4,7 @@ import http from "http";
 import https from "https";
 import net from "net";
 import { Readable } from "stream";
+import { notAnImageUrl, originNotAllowed } from "./contract";
 
 /**
  * The IANA special-purpose ranges (RFC 6890): nothing globally routable, plus
@@ -200,7 +201,7 @@ function agentsFor(target: string, trustedOrigins: ReadonlySet<string>) {
   const url = parseHttpUrl(target);
 
   if (!url) {
-    throw new UpstreamError("image is not an absolute http(s) URL", 400);
+    throw new UpstreamError(notAnImageUrl, 400);
   }
 
   if (trustedOrigins.has(url.origin)) {
@@ -314,7 +315,7 @@ export function createUpstream({
       const { origin } = new URL(url);
 
       if (allowedOrigins.size > 0 && !allowedOrigins.has(origin)) {
-        throw new UpstreamError(`images from ${origin} are not allowed`, 403);
+        throw new UpstreamError(originNotAllowed(origin), 403);
       }
     },
 

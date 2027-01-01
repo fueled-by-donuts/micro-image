@@ -1,7 +1,7 @@
 import { hash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { CacheRecord } from "./cache";
+import { type CacheRecord, isIdOf } from "./cache";
 
 export interface DiskCacheOptions {
   dir: string;
@@ -27,6 +27,24 @@ interface Header {
   contentType: string;
   /** SHA-1 of the body, so a damaged file reads as a miss. */
   sha1: string;
+}
+
+/** The id in an entry's header, without reading its body. Undefined for anything unreadable. */
+async function readId(file: string): Promise<string | undefined> {
+  try {
+    await using handle = await fs.open(file);
+    const length = Buffer.alloc(4);
+    await handle.read(length, 0, 4, 0);
+    const size = length.readUInt32BE(0);
+    if (size > (await handle.stat()).size) {
+      return undefined;
+    }
+    const header = Buffer.alloc(size);
+    await handle.read(header, 0, size, 4);
+    return (JSON.parse(header.toString("utf8")) as Header).id;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -189,6 +207,21 @@ export function createDiskCache({
 
       writes.add(write);
       void write.finally(() => writes.delete(write));
+    },
+
+    /**
+     * Removes every response made from one image. A file is named by a hash, so this reads
+     * the header of each one.
+     */
+    async forgetImage(url: string): Promise<void> {
+      await this.settled();
+      const matches = isIdOf(url);
+
+      for (const name of await fs.readdir(dir).catch(() => [])) {
+        if (name.endsWith(extension) && matches((await readId(path.join(dir, name))) ?? "")) {
+          await remove(name);
+        }
+      }
     },
 
     /** Resolves once the directory is counted and every write so far has landed. */

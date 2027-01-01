@@ -8,6 +8,7 @@ node_modules
 .output
 dist
 dist-ssr
+.wrangler
 *.local
 .env
 .cache

@@ -10,6 +10,7 @@ npm workspaces (`apps/*`, `packages/*`) orchestrated by turbo.
 | ----------------------------------- | --------------------------- | ---------------------------------------------------------- | ----------- |
 | `apps/cache`                        | `micro-image-cache`         | Fastify + sharp image proxy. Downloads, resizes, caches.   | no          |
 | `apps/cache-rust`                   | `micro-image-cache-rust`    | `apps/cache` in Rust, as a container. The production one.  | no          |
+| `apps/cloud`                        | `micro-image-cloud`         | Cloudflare Worker that delivers a hosted proxy. Not live.  | no          |
 | `apps/docs`                         | `@micro-image/docs`         | Next.js docs site (pages router, Tailwind).                | no          |
 | `apps/imgproxy`                     | `imgproxy`                  | Dockerfile only. The imgproxy the docs showcase uses.      | no          |
 | `packages/micro-image-image`        | `@micro-image/image`        | The React `<Image>` + `ImageCacheProvider`.                | **yes**     |
@@ -131,6 +132,11 @@ or link-local space is refused, so local docs development needs its own origin l
 images from. `*` transforms any public image for anyone. Redirects are not held to it.
 Unset, a proxy on `localhost` takes every site. One that listens on every interface (`RENDER`, set
 in the container) takes only `TRUSTED_ORIGINS`, and does not start when that is unset too.
+
+Two tokens are off until set. With `ACCESS_TOKEN`, `GET /cache` answers only requests that carry
+it as `Authorization: Bearer`, for a proxy behind another server. `CLEAR_TOKEN` turns on
+`DELETE /cache?image=<url>`, which forgets every variant of that image in memory and on disk. Both
+are for servers: never put either in a page.
 
 The proxy also reads two optional settings for keeping responses on disk, so that a restart does
 not encode everything again. `CACHE_DIR` is the directory, and without it nothing is written.

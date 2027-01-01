@@ -4,19 +4,37 @@ import {
   buildId,
   buildOutputId,
   type CacheRecord,
+  forgetImage,
   fromCache,
   fromSourceCache,
+  metaId,
   toCache,
   toSourceCache,
 } from "./cache";
 import { probeOnce, type Probe } from "./is-animated";
+import { bearerCheck } from "./bearer";
 import { coalesce } from "./coalesce";
+import {
+  cacheControl,
+  type CacheOptions,
+  type CacheQuerystring,
+  formatMimes,
+  gifMime,
+  isSupportedFormat,
+  matchesEtag,
+  maxWidth,
+  negotiateFormat,
+  parseCacheOptions,
+  passthroughFormat,
+  securityHeaders,
+  unsupportedFormat,
+} from "./contract";
 import { createDiskCache, type DiskCacheOptions } from "./disk-cache";
-import { etagFor, matchesEtag } from "./etag";
+import { etagFor } from "./etag";
 import { dropUnusedScans } from "./jpeg-scans";
 import { overrideIdentity } from "./libvips-override";
 import { createLimit, createSlots, transformConcurrency } from "./limit";
-import { metaId, readMeta } from "./meta";
+import { readMeta } from "./meta";
 import {
   createUpstream,
   parseAllowedOrigins,
@@ -34,66 +52,9 @@ import {
  */
 sharp.cache(false);
 
-export interface CacheQuerystring {
-  image: string;
-  width?: string;
-  quality?: string;
-  format?: string;
-  blur?: string;
-  /** Present, whatever its value: answer with the size and a placeholder as JSON. */
-  meta?: string;
-}
+export * from "./contract";
 
 export type CacheRequest = FastifyRequest<{ Querystring: CacheQuerystring }>;
-
-/**
- * The radius the proxy has always applied when a client asked for `blur=true`.
- * The published client still sends the boolean, so the parser maps it onto the
- * historical radius rather than inventing a new default.
- */
-export const legacyBlurRadius = 10;
-
-/** A parsed, normalised query string. */
-export interface CacheOptions {
-  width?: number;
-  quality?: number;
-  format?: string;
-  blur?: number;
-}
-
-/**
- * Every numeric option is clamped to a whole number in a range rather than
- * refused. A value the encoder would treat the same as another collapses onto it
- * here, before `buildId`, so `width=200.4` and `width=200` share one cache entry,
- * and the range bounds how many entries one source can mint.
- *
- * Anything that is not a positive number becomes undefined, which `buildId`
- * omits, so `?width=abc` keys and behaves exactly like no width at all.
- */
-function clampedInteger(value: string | undefined, min: number, max: number): number | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-
-  const parsed = Number(value);
-
-  if (!Number.isFinite(parsed) || parsed <= 0) {
-    return undefined;
-  }
-
-  return Math.min(max, Math.max(min, Math.round(parsed)));
-}
-
-/**
- * The widest variant the proxy will produce. sharp's `resize` also needs an
- * integer: `width=10.5` used to throw, and the failure path cached the full
- * original under that key.
- *
- * `<Image>` asks for at most 3840. 4096 covers a 2048px slot at 2x. Wider
- * requests get the 4096 variant, which `withoutEnlargement` already caps at the
- * source width.
- */
-export const maxWidth = 4096;
 
 /**
  * Every output fits inside `maxWidth` x `maxHeight`, whatever the request.
@@ -108,51 +69,6 @@ export const maxWidth = 4096;
  * 4096x4096 noise source at 4.9 s; a sigma-50 blur at that size takes 1.6 s.
  */
 export const maxHeight = 4096;
-
-/** Encoder quality is a hint, so out-of-range values clamp rather than fail. */
-export const minQuality = 1;
-export const maxQuality = 100;
-
-/**
- * Blur sigma. libvips' Gaussian kernel grows with sigma, so cost does too, and
- * not linearly. On a 2000x1500 JPEG (linux-x64, one thread): sigma 50 takes
- * 0.25 s of CPU, 200 takes 1.0 s, 300 takes 31 s and 1000 takes 154 s. The old
- * cap was sharp's own 1000, which let one GET pin the CPU for minutes.
- *
- * `<Image>` sends 5 for its placeholder and the legacy boolean maps to 10, so
- * 50 is far above any real use and far below the cliff.
- */
-export const minBlur = 1;
-export const maxBlur = 50;
-
-function parseBlur(value?: string): number | undefined {
-  // The published client still sends the legacy boolean.
-  if (value === "true") {
-    return legacyBlurRadius;
-  }
-
-  return clampedInteger(value, minBlur, maxBlur);
-}
-
-/**
- * Parses the query string once, so the cache key and the transform cannot
- * disagree about what was asked for. That disagreement was the actual defect
- * behind BUG-17: `buildId` includes any key handed to it, and the route only
- * ever handed it two.
- *
- * Values are normalised to what will actually be applied — clamped, rounded,
- * lowercased — so two requests that differ only in a value the encoder would
- * treat identically share one cache entry.
- */
-export function parseCacheOptions(query: CacheQuerystring): CacheOptions {
-  return {
-    width: clampedInteger(query.width, 1, maxWidth),
-    quality: clampedInteger(query.quality, minQuality, maxQuality),
-    // a repeated key arrives as an array, which reads as "a,b" and is refused as a format
-    format: query.format ? String(query.format).toLowerCase() : undefined,
-    blur: parseBlur(query.blur),
-  };
-}
 
 export interface CompressOptions {
   /** The mime to encode **to**, not the mime that came from upstream. */
@@ -177,79 +93,7 @@ export interface CompressOptions {
   avifChroma?: "4:2:0" | "4:4:4";
 }
 
-export const gifMime = "image/gif";
-
 export const supportedMimes = ["image/png", "image/webp", gifMime, "image/jpg", "image/jpeg"];
-
-/**
- * Formats `?format=` accepts, mapped to the mime each produces.
- *
- * `auto` is deliberately absent. An absent format already means "negotiate on
- * `Accept`" (see `negotiateFormat`), so a second spelling would only split the
- * cache. `original` is the way to opt out of negotiation.
- */
-export const formatMimes: Record<string, string> = {
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  png: "image/png",
-  webp: "image/webp",
-  avif: "image/avif",
-  gif: gifMime,
-};
-
-/** An explicit request for whatever the source already is. */
-export const passthroughFormat = "original";
-
-/**
- * What `Accept` negotiation may pick, in the order a tie on q breaks. AVIF goes
- * first because it is the smaller of the two at the quality this proxy encodes.
- */
-const negotiableFormats = ["avif", "webp"] as const;
-
-/**
- * The format to encode to when the request named none, read from `Accept`.
- * Undefined means the client named neither, so the source format stands.
- *
- * Only an exact `image/avif` or `image/webp` entry counts. Every engine ends its
- * image `Accept` with an `image/*` or full wildcard, which formally matches AVIF too
- * (RFC 9110 §12.5.1), but a wildcard is how curl and old browsers say "anything".
- * Reading it as a request for AVIF would convert for clients that never asked.
- * An exact entry is also the most specific range for its type, so its q is the
- * one §12.5.1 says applies, and `q=0` correctly refuses it.
- */
-export function negotiateFormat(accept: string | undefined): string | undefined {
-  if (!accept) {
-    return undefined;
-  }
-
-  let best: { rank: number; q: number } | undefined;
-
-  for (const range of accept.split(",")) {
-    const [type, ...params] = range.split(";").map((part) => part.trim().toLowerCase());
-    const rank = negotiableFormats.findIndex((format) => type === `image/${format}`);
-
-    if (rank === -1) {
-      continue;
-    }
-
-    const qParam = params.find((param) => param.startsWith("q="));
-    const q = qParam === undefined ? 1 : Number(qParam.slice(2));
-
-    // q=0 refuses the type, and a malformed q is not a preference at all.
-    if (!(q > 0 && q <= 1)) {
-      continue;
-    }
-
-    if (best === undefined || q > best.q || (q === best.q && rank < best.rank)) {
-      best = { rank, q };
-    }
-  }
-
-  return best === undefined ? undefined : negotiableFormats[best.rank];
-}
-
-export const cacheControl =
-  "public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable";
 
 /**
  * How long the original stands in after a failed conversion: in browsers and CDNs
@@ -271,10 +115,6 @@ const failedUntil = (source: CacheRecord): number =>
 
 export function isSupported(mime: string): boolean {
   return supportedMimes.includes(mime);
-}
-
-export function isSupportedFormat(format: string): boolean {
-  return format === passthroughFormat || format in formatMimes;
 }
 
 /**
@@ -580,17 +420,6 @@ export const DEFAULT_MAX_HELD_PIXELS = 50_000_000;
  */
 export const DEFAULT_MISS_CONCURRENCY = 32;
 
-/**
- * On every response. An SVG is relayed with whatever script it carries, which a
- * browser runs when the url is opened as a page. This stops it, and leaves `<img>`
- * alone. `nosniff` keeps other relayed bytes from being read as HTML.
- */
-export const securityHeaders = {
-  "Content-Security-Policy":
-    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox",
-  "X-Content-Type-Options": "nosniff",
-};
-
 /** What the disk cache may hold. Override with CACHE_DISK_MAX_BYTES. */
 export const DEFAULT_DISK_MAX_BYTES = 1024 * 1024 * 1024;
 
@@ -622,6 +451,13 @@ export interface BuildServerOptions {
   dropJpegScans?: boolean;
   /** See `AvifChroma`. Overrides `AVIF_CHROMA`. */
   avifChroma?: AvifChroma;
+  /**
+   * Images are served only to requests that carry it as a bearer token, for a proxy whose
+   * only client is a server in front of it. Overrides `ACCESS_TOKEN`.
+   */
+  accessToken?: string;
+  /** Turns on `DELETE /cache` for requests that carry it. Overrides `CLEAR_TOKEN`. */
+  clearToken?: string;
 }
 
 /**
@@ -663,6 +499,9 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
     options.maxHeldPixels ?? readPositiveEnv("MAX_HELD_PIXELS", DEFAULT_MAX_HELD_PIXELS);
   const dropJpegScans = options.dropJpegScans ?? process.env.JPEG_DROP_SCANS !== "0";
   const avifChromaMode = options.avifChroma ?? parseAvifChroma(process.env.AVIF_CHROMA);
+
+  const mayRead = bearerCheck(options.accessToken ?? process.env.ACCESS_TOKEN);
+  const mayClear = bearerCheck(options.clearToken ?? process.env.CLEAR_TOKEN);
 
   // Off unless a directory is configured: a container's own disk may not outlive
   // it, and filling it uninvited would be worse than a cold start.
@@ -724,17 +563,40 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
     return { hello: "world" };
   });
 
+  // Forgets every answer made from one image, for an image replaced under the same url.
+  if (mayClear) {
+    fastify.delete("/cache", async (request: CacheRequest, reply) => {
+      if (!mayClear(request.headers.authorization)) {
+        reply.code(401).header("WWW-Authenticate", "Bearer");
+        return { error: "a valid token is required" };
+      }
+
+      const image = String(request.query.image ?? "");
+      // Before the disk, so a request made meanwhile downloads the image again. And after it,
+      // because one may have read the old answer from the disk back into memory.
+      forgetImage(image);
+      if (disk) {
+        await disk.forgetImage(image);
+        forgetImage(image);
+      }
+      reply.code(204);
+      return null;
+    });
+  }
+
   fastify.get("/cache", async (request: CacheRequest, reply) => {
+    if (mayRead && !mayRead(request.headers.authorization)) {
+      reply.code(401).header("WWW-Authenticate", "Bearer");
+      return { error: "a valid token is required" };
+    }
+
     const requested = parseCacheOptions(request.query);
 
     // Refuse an unencodable format before doing any work, so a typo cannot mint
     // a cache entry or cost an upstream fetch.
     if (requested.format !== undefined && !isSupportedFormat(requested.format)) {
       reply.code(400);
-      return {
-        error: `unsupported format "${requested.format}"`,
-        supported: [...Object.keys(formatMimes), passthroughFormat],
-      };
+      return unsupportedFormat(requested.format);
     }
 
     const image = String(request.query.image);

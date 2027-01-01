@@ -42,6 +42,7 @@ micro-image is free, under the MIT license.
 
 - `apps/cache-rust`: the image proxy, in Rust. This is the one the container runs
 - `apps/cache`: the same proxy on [Fastify](https://fastify.dev/), which the tests compare with it
+- `apps/cloud`: a Cloudflare Worker that stores and delivers the proxy's images for a hosted version. Not live yet
 - `apps/docs`: the documentation site, on [Next.js](https://nextjs.org/)
 - `@micro-image/image`: React image component
 - `@micro-image/astro`: the component and build plugin for Astro

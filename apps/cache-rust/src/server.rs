@@ -19,6 +19,7 @@ use axum::{
     Router,
 };
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::{
     net::SocketAddr,
     path::PathBuf,
@@ -54,6 +55,9 @@ pub struct Config {
     pub misses: usize,
     pub max_held_pixels: f64,
     pub disk: Option<(PathBuf, u64)>,
+    /// See `BuildServerOptions.accessToken` and `clearToken` in apps/cache. Empty means unset.
+    pub access_token: String,
+    pub clear_token: String,
 }
 
 /// An upstream original, and what is learnt from it once.
@@ -95,7 +99,29 @@ impl Held for Arc<Decoded> {
 
 pub(crate) type Fallible<T, E> = Result<T, Arc<E>>;
 
+/// Checks an `Authorization` header against a token. Digests are compared, so the time taken says
+/// nothing about the token or its length.
+struct Bearer([u8; 32]);
+
+impl Bearer {
+    fn new(token: &str) -> Option<Self> {
+        (!token.is_empty()).then(|| Self(Sha256::digest(format!("Bearer {token}")).into()))
+    }
+
+    fn admits(&self, headers: &HeaderMap) -> bool {
+        let given = text(headers, header::AUTHORIZATION).unwrap_or_default();
+        let given: [u8; 32] = Sha256::digest(given).into();
+        let differing = given
+            .iter()
+            .zip(&self.0)
+            .fold(0, |all, (a, b)| all | (a ^ b));
+        std::hint::black_box(differing) == 0
+    }
+}
+
 pub struct App {
+    access: Option<Bearer>,
+    clear: Option<Bearer>,
     upstream: Upstream,
     drop_jpeg_scans: bool,
     avif_chroma: ChromaMode,
@@ -110,6 +136,8 @@ pub struct App {
     /// four scales, so a ladder of 19 widths needs about three decodes.
     decoded: Mutex<ByteLru<Arc<Decoded>>>,
     disk: Option<Arc<DiskCache>>,
+    /// Writes not known to have finished. A clear waits for them, or one could land after it.
+    disk_writes: Mutex<tokio::task::JoinSet<()>>,
     fetching: Coalescer<Fallible<Arc<Source>, UpstreamError>>,
     decoding: Coalescer<Fallible<Arc<Decoded>, String>>,
     encoding: Coalescer<Fallible<Record, String>>,
@@ -131,6 +159,8 @@ impl App {
             std::thread::spawn(move || disk.scan());
         }
         Ok(Box::leak(Box::new(Self {
+            access: Bearer::new(&config.access_token),
+            clear: Bearer::new(&config.clear_token),
             upstream: Upstream::new(
                 &config.trusted_origins,
                 &config.allowed_origins,
@@ -146,6 +176,7 @@ impl App {
             sources: Mutex::new(ByteLru::new(config.source_cache_max_bytes)),
             decoded: Mutex::new(ByteLru::new(config.decoded_cache_max_bytes)),
             disk,
+            disk_writes: Mutex::default(),
             fetching: Coalescer::new(),
             decoding: Coalescer::new(),
             encoding: Coalescer::new(),
@@ -390,9 +421,23 @@ impl App {
         self.responses.lock().unwrap().set(&id, record.clone());
         if let Some(disk) = self.disk.clone() {
             let record = record.clone();
-            tokio::task::spawn_blocking(move || disk.set(&id, &record));
+            let mut writes = self.disk_writes.lock().unwrap();
+            while writes.try_join_next().is_some() {}
+            writes.spawn_blocking(move || disk.set(&id, &record));
         }
         record
+    }
+
+    /// Drops an original and every response made from it from memory.
+    fn forget_image(&self, image: &str) {
+        self.sources
+            .lock()
+            .unwrap()
+            .remove_where(|url| url == image);
+        self.responses
+            .lock()
+            .unwrap()
+            .remove_where(|id| options::is_id_of(id, image));
     }
 }
 
@@ -402,11 +447,52 @@ fn json_reply(status: u16, body: Value) -> Response {
     (status, headers, body.to_string()).into_response()
 }
 
+fn unauthorized() -> Response {
+    let mut response = json_reply(401, json!({ "error": "a valid token is required" }));
+    let scheme = HeaderValue::from_static("Bearer");
+    response
+        .headers_mut()
+        .insert(header::WWW_AUTHENTICATE, scheme);
+    response
+}
+
+/// Forgets every answer made from one image, for an image replaced under the same url. Encoded
+/// outputs stay: their ids name the original's content, so a replaced image never reaches them.
+async fn clear(State(app): State<&'static App>, request: Request) -> Response {
+    let Some(token) = &app.clear else {
+        return not_found(request).await;
+    };
+    if !token.admits(request.headers()) {
+        return unauthorized();
+    }
+    let image: Arc<str> = Options::parse(request.uri().query().unwrap_or_default())
+        .image
+        .into();
+    // Before the disk, so a request made meanwhile downloads the image again. And after it,
+    // because one may have read the old answer from the disk back into memory.
+    app.forget_image(&image);
+    if let Some(disk) = app.disk.clone() {
+        let writes = std::mem::take(&mut *app.disk_writes.lock().unwrap());
+        writes.join_all().await;
+        let cleared = image.clone();
+        let _ = tokio::task::spawn_blocking(move || disk.forget_image(&cleared)).await;
+        app.forget_image(&image);
+    }
+    StatusCode::NO_CONTENT.into_response()
+}
+
 fn text(headers: &HeaderMap, name: header::HeaderName) -> Option<&str> {
     headers.get(name).and_then(|value| value.to_str().ok())
 }
 
 async fn cache(State(app): State<&'static App>, uri: Uri, headers: HeaderMap) -> Response {
+    if app
+        .access
+        .as_ref()
+        .is_some_and(|token| !token.admits(&headers))
+    {
+        return unauthorized();
+    }
     let mut options = Options::parse(uri.query().unwrap_or_default());
 
     if let Some(format) = options
@@ -556,7 +642,7 @@ pub fn router(app: &'static App) -> Router {
     };
     Router::new()
         .route("/", get(hello))
-        .route("/cache", get(cache))
+        .route("/cache", get(cache).delete(clear))
         .fallback(not_found)
         .layer(middleware::from_fn(log_requests))
         .layer(middleware::map_response(secure))
