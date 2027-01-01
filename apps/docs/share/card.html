@@ -10,12 +10,6 @@
     font-weight: 400 800;
     font-stretch: 100% 115%;
   }
-  @font-face {
-    font-family: "Martian Mono";
-    src: url("../src/fonts/martian-mono.woff2");
-    font-weight: 300 600;
-    font-stretch: 75% 100%;
-  }
   * {
     box-sizing: border-box;
     margin: 0;
@@ -24,8 +18,8 @@
     width: 1200px;
     height: 630px;
     display: grid;
-    grid-template-columns: 1fr 520px;
-    gap: 36px;
+    grid-template-columns: 1fr 440px;
+    gap: 56px;
     padding: 64px;
     background: #f9f9f8;
     color: #21201c;
@@ -46,7 +40,7 @@
     letter-spacing: -0.03em;
   }
   h1 {
-    font-size: 78px;
+    font-size: 84px;
     font-weight: 740;
     font-stretch: 112%;
     letter-spacing: -0.028em;
@@ -59,17 +53,6 @@
   }
   .drawing {
     align-self: center;
-  }
-  .photo {
-    position: relative;
-  }
-  .code {
-    position: absolute;
-    top: 16px;
-    left: 20px;
-    font: 400 28px / 1.35 "Martian Mono";
-    font-stretch: 75%;
-    white-space: nowrap;
   }
   .length {
     display: flex;
@@ -91,8 +74,8 @@
   }
   img {
     display: block;
-    width: 520px;
-    height: 390px;
+    width: 440px;
+    height: 330px;
   }
   .bytes {
     display: flex;
@@ -122,9 +105,6 @@
 </div>
 <div class="drawing">
   <div class="length">300px on a 2× screen</div>
-  <div class="photo">
-    <img src="../public/neom-bA32w6lebJg-unsplash.jpg" alt="" />
-    <div class="code">&lt;Image src="./desert.jpg" /&gt;<br />&lt;!-- full size! --&gt;</div>
-  </div>
+  <img src="../public/neom-bA32w6lebJg-unsplash.jpg" alt="" />
   <div class="bytes"><strong>19 KB</strong> original: 3,580 KB</div>
 </div>
