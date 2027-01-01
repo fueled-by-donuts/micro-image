@@ -1,11 +1,12 @@
 // Does one URL ever answer with a format the client can't open, and is a repeat a HIT?
-// node formats.mjs https://host [https://allowed-site]
+// node formats.mjs https://host [https://allowed-site]     NO_CACHE=1 for a host with no cache rule
 import https from "node:https";
 
 const host = process.argv[2];
 const site = process.argv[3] ?? "https://micro-image.sirois.xyz";
 const run = Date.now();
 let bad = 0;
+const cached = !process.env.NO_CACHE;
 
 const get = (path, accept, method = "GET", extra = {}) =>
   new Promise((resolve, reject) => {
@@ -58,7 +59,9 @@ for (const order of orders) {
       const [accept, want] = clients[name];
       const r = await get(path, accept);
       check(
-        r.kind === want && r.headers["content-type"] === `image/${want}`,
+        r.kind === want &&
+          r.headers["content-type"] === `image/${want}` &&
+          (!cached || round < 3 || r.headers["cf-cache-status"] === "HIT"),
         `${order.join(">")} round ${round} ${name}: ${r.status} ${r.kind} ${r.headers["cf-cache-status"]}`,
       );
     }
