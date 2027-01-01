@@ -17,9 +17,9 @@ import docsLayout, { type Sections } from "../layouts/docs";
 import { nav } from "../layouts/nav";
 
 const sections = {
-  time: "Time: micro-image Leads WebP, and Is Close to next/image With AVIF",
-  bytes: "Bytes: micro-image Downloads Less Than WebP in Most Layouts",
-  javascript: "JavaScript: micro-image Adds 2.2 KB gzip",
+  time: "Time: micro-image Leads WebP, and Trails next/image With AVIF",
+  bytes: "Bytes: micro-image Downloads Less Than WebP, but Often More Than next/image's AVIF",
+  javascript: "JavaScript: micro-image Adds 2.1 KB gzip",
   cpu: "Proxy CPU: micro-image Makes a Whole srcset with 31–42% of imgproxy's",
   method: "How This Was Measured",
   missing: "Not Measured",
@@ -51,24 +51,22 @@ const Comparison: PageWithLayout = () => (
   <>
     <PageHeader title="Comparison">
       <p>
-        micro-image loads the first photo faster than next/image with its default WebP in 11 of the
-        12 tests here. For a 768px photo in an article on a laptop, micro-image takes 306 ms and
-        next/image takes 363 ms.
+        micro-image loads the first photo faster than next/image with its default WebP in nine of
+        the 12 tests here, and within 3 ms of it in the other three. For a 768px photo in an article
+        on a laptop, micro-image takes 176 ms and next/image takes 229 ms.
       </p>
       <p>
-        With AVIF turned on, next/image is close. micro-image is 5–338 ms faster in six of the 12
-        tests, the two are within 1 ms in two, and next/image is 7–13 ms faster in four.
-      </p>
-      <p>
-        These load times favor micro-image. next/image had <Code>preload</Code> here, without the
-        high fetch priority that the Next.js docs now recommend.{" "}
-        <A href="/vs/next-image">Another test</A> sets it.
+        With AVIF turned on, next/image is faster more often. It finishes 5–34 ms before micro-image
+        in six of the 12 tests, and the two are within 2 ms in four. micro-image is ahead in two, by
+        25 and 204 ms. In the second of those, micro-image&apos;s photo is too narrow for the
+        screen.
       </p>
       <p>
         The size of the file decides most of these times. At the default settings,
-        micro-image&apos;s AVIF files are about as large as next/image&apos;s, and score 1.2 points
-        higher at the median of 46 quality tests. micro-image adds 2.2 KB of JavaScript to the page,
-        and next/image adds 6.5 KB. Its proxy uses 1.7× the memory of imgproxy.
+        micro-image&apos;s AVIF is 1.32× the size of next/image&apos;s at the median of 46 quality
+        tests, and scores 6.0 points higher on SSIMULACRA2, where 100 is the best. At the same
+        score, both need the same bytes. micro-image adds 2.1 KB of JavaScript to the page, and
+        next/image adds 6.6 KB. Its proxy uses 1.7× the memory of imgproxy.
       </p>
     </PageHeader>
     <ThreeNumbersFigure />
@@ -94,49 +92,51 @@ const Comparison: PageWithLayout = () => (
       ))}
     </Fold>
     <P>
-      On the laptop, micro-image finishes 25–431 ms before next/image, and 19–338 ms before
-      next/image with AVIF. On the phone, micro-image finishes 7–26 ms before next/image. Against
-      AVIF there, micro-image is 18 ms ahead in the grid cell, within 1 ms in the two large layouts
-      and 13 ms behind for the thumbnail.
+      Against next/image&apos;s WebP, micro-image gains the most on the laptop, where it finishes
+      9–400 ms earlier. On the phone it finishes 3–18 ms earlier. On desktop it finishes 18 ms
+      earlier at full width and 7 ms earlier in the 768px column. In the two smaller desktop
+      layouts, the two are within 3 ms.
     </P>
     <P>
-      On desktop, micro-image finishes up to 19 ms before next/image, and 4 ms after it for the
-      thumbnail, where every file is about 6 KB. next/image with AVIF is 7–8 ms ahead in three of
-      the four desktop layouts, and micro-image is 5 ms ahead in the 768px column. Two more runs of
-      the same tests put the same tool first in every case where the gap is over 2 ms.
+      Against next/image with AVIF, micro-image is behind on desktop and in most phone layouts. On
+      desktop, next/image finishes 34 ms earlier at full width and 2–8 ms earlier in the other
+      layouts. On the phone, it finishes 7–14 ms earlier in three layouts, and 1 ms later in the
+      grid cell. On the laptop, micro-image is 25 ms ahead in the grid cell, because next/image
+      picks a 1920px file where the cell needs 1232px. The column and the thumbnail are ties there.
     </P>
     <P>
-      All tools request the image at the same moment, while the browser reads the HTML. The time
-      after that depends on the size of the file, so next/image, @unpic/react and the plain img
-      finish within 9 ms of each other when they download the same file.
+      At full width on the laptop, micro-image finishes 204 ms before next/image&apos;s AVIF, but it
+      sends a narrower file than the screen can show. The box needs 2560px. Without its build
+      plugin, as in this test, micro-image&apos;s widest file is 1900px, and next/image downloads
+      3840px. The plugin adds files up to 3840px. They take longer to download, and this test
+      didn&apos;t time them.
+    </P>
+    <P>
+      Every tool asks for the image at the same moment and at a high priority, so the server sends
+      it before the page&apos;s scripts. The time after that depends on the size of the file.
+      next/image, @unpic/react and the plain img finish within 9 ms of each other when they download
+      the same file. In two more runs without imgproxy, every gap over 3 ms between micro-image and
+      another tool pointed the same way.
     </P>
     <P>
       The gaps grow on a slower connection, in both directions. On slow 4G (1.6 Mbps), a 768px photo
-      on the laptop takes 1.63 s with micro-image, 1.96 s with next/image and 1.84 s with its AVIF.
-      The desktop grid cell takes 0.89 s with micro-image and 0.84 s with next/image&apos;s AVIF. On
-      Wi-Fi (50 Mbps), the photo on the laptop takes 95 ms, 114 ms and 104 ms, and most of the other
+      on the laptop takes 0.87 s with micro-image, 1.20 s with next/image and 0.87 s with its AVIF.
+      The desktop grid cell takes 0.46 s with micro-image and 0.42 s with next/image&apos;s AVIF. On
+      Wi-Fi (50 Mbps), the photo on the laptop takes 64 ms, 75 ms and 64 ms, and most of the other
       gaps are a few milliseconds.
     </P>
     <P>
-      At full width on the laptop, part of the lead comes from a narrower file. Without its build
-      plugin, as in this test, micro-image's widest file is 1900px. next/image downloads 3840px, for
-      a box that needs 2560px.
-    </P>
-    <P>
-      With imgproxy, micro-image is the slowest of the six rows in every test (221–868 ms). The
-      open-source imgproxy doesn't cache its results, so it makes a new AVIF from the 5272px photo
-      for every load. A CDN in front of it would cache them, and this benchmark had none. The times
-      in this row are from 2026-12-28, when both proxies made AVIF at quality 50. On 2026-12-31,
-      other work on the machine slowed down imgproxy&apos;s encoding.
+      With imgproxy, micro-image is the slowest of the six rows in every test (225–930 ms). The
+      open-source imgproxy doesn&apos;t cache its results, so it makes a new AVIF from the 5272px
+      photo for every load. A CDN in front of it would cache them, and this benchmark had none.
     </P>
 
     <H2 id="bytes">{sections.bytes}</H2>
     <P>
       micro-image downloads less than next/image&apos;s WebP, @unpic/react and a plain img in 11 of
       the 12 tests, and the same 6 KB for the desktop thumbnail. Against next/image with AVIF,
-      micro-image downloads less in eight tests, and 1–2 KB more in the other four. On the laptop
-      and in the phone&apos;s grid cell, it saves by picking a file closer to the image&apos;s
-      width.
+      micro-image downloads more in eight tests, by only 1 KB in the laptop&apos;s 768px column, and
+      less in four. In those four, it picks a file closer to the image&apos;s width.
     </P>
     <P>
       The tables show the kilobytes downloaded for the first image on the page. Every tool gets the
@@ -153,10 +153,11 @@ const Comparison: PageWithLayout = () => (
         with <Code>IMGPROXY_AUTO_AVIF</Code> and <Code>IMGPROXY_AUTO_WEBP</Code> on.
       </li>
       <li>
-        next/image: the same <Code>sizes</Code> as micro-image, and <Code>preload</Code>. The first
-        row uses the default format, WebP at quality 75. The AVIF row adds AVIF to{" "}
-        <Code>images.formats</Code>, and Next.js encodes it at quality 55 and effort 3, with
-        full-resolution color (4:4:4).
+        next/image: the same <Code>sizes</Code> as micro-image, with{" "}
+        <Code>loading=&quot;eager&quot;</Code> and <Code>fetchPriority=&quot;high&quot;</Code>, as
+        the Next.js docs recommend. The first row uses the default format, WebP at quality 75. The
+        AVIF row adds AVIF to <Code>images.formats</Code>. Next.js 16.5.3 then encodes it at quality
+        47 and effort 3, with full-resolution color (4:4:4).
       </li>
       <li>
         Plain img: HTML with a <Code>srcset</Code>, and the same <Code>sizes</Code>. It gets WebP at
@@ -175,10 +176,11 @@ const Comparison: PageWithLayout = () => (
       ))}
     </Fold>
     <P>
-      At full width on desktop, micro-image downloads 151 KB, and next/image with AVIF downloads 150
-      KB. Both files are about 1900px wide. micro-image&apos;s looks closer to the original: at
-      1920px, it scores 69.1 on SSIMULACRA2 and next/image&apos;s scores 64.5. SSIMULACRA2 rates how
-      close an image is to its original. Its scores go up to 100, and higher is better.
+      At full width on desktop, micro-image downloads 151 KB, and next/image with AVIF downloads 106
+      KB. Both files are about 1900px wide. micro-image&apos;s is larger because it is encoded at a
+      higher quality: at 1920px, it scores 69.1 on SSIMULACRA2 and next/image&apos;s scores 62.0.
+      SSIMULACRA2 rates how close an image is to its original. Its scores go up to 100, and higher
+      is better.
     </P>
     <P>
       The tables below compare micro-image's AVIF with next/image's files on the same photo, first
@@ -197,11 +199,11 @@ const Comparison: PageWithLayout = () => (
           "micro-image AVIF",
         ]}
         rows={[
-          ["1920w", "149.2 KB at 64.5", "119.7 KB (0.80×)", "174.7 KB at 63.3", "113.6 KB (0.65×)"],
-          ["1200w", "65.1 KB at 66.7", "53.4 KB (0.82×)", "75.0 KB at 64.9", "49.0 KB (0.65×)"],
-          ["828w", "33.7 KB at 69.2", "29.3 KB (0.87×)", "38.1 KB at 66.5", "25.7 KB (0.67×)"],
-          ["640w", "22.0 KB at 70.8", "19.8 KB (0.90×)", "24.8 KB at 67.9", "17.4 KB (0.70×)"],
-          ["256w", "5.5 KB at 76.0", "5.2 KB (0.95×)", "5.7 KB at 73.3", "4.4 KB (0.78×)"],
+          ["1920w", "106.5 KB at 62.0", "107.4 KB (1.01×)", "174.7 KB at 63.3", "113.6 KB (0.65×)"],
+          ["1200w", "45.7 KB at 63.7", "46.6 KB (1.02×)", "75.0 KB at 64.9", "49.1 KB (0.65×)"],
+          ["828w", "23.1 KB at 64.6", "23.4 KB (1.01×)", "38.1 KB at 66.5", "25.7 KB (0.67×)"],
+          ["640w", "14.7 KB at 64.8", "15.0 KB (1.02×)", "24.8 KB at 67.9", "17.4 KB (0.70×)"],
+          ["256w", "3.5 KB at 68.3", "3.5 KB (1.00×)", "5.7 KB at 73.3", "4.5 KB (0.79×)"],
         ]}
       />
       <TableTitle>
@@ -219,42 +221,37 @@ const Comparison: PageWithLayout = () => (
           "micro-image AVIF",
         ]}
         rows={[
-          ["1920w", "149.2 KB", "64.5", "68.6", "174.7 KB", "63.3", "71.4"],
-          ["1200w", "65.1 KB", "66.7", "70.7", "75.0 KB", "64.9", "73.3"],
-          ["828w", "33.7 KB", "69.2", "71.9", "38.1 KB", "66.5", "74.3"],
-          ["640w", "22.0 KB", "70.8", "72.6", "24.8 KB", "67.9", "75.0"],
-          ["256w", "5.5 KB", "76.0", "77.5", "5.7 KB", "73.3", "77.8"],
+          ["1920w", "106.5 KB", "62.0", "61.8", "174.7 KB", "63.3", "71.4"],
+          ["1200w", "45.7 KB", "63.7", "63.2", "75.0 KB", "64.9", "73.2"],
+          ["828w", "23.1 KB", "64.6", "64.4", "38.1 KB", "66.5", "74.2"],
+          ["640w", "14.7 KB", "64.8", "64.5", "24.8 KB", "67.9", "74.9"],
+          ["256w", "3.5 KB", "68.3", "68.3", "5.7 KB", "73.3", "77.8"],
         ]}
       />
     </Fold>
     <P>
-      On other images, micro-image's lead over next/image's AVIF is smaller. Across 10 images at
-      widths from 256px to 1920px, 46 cases in all, micro-image needs 0.93× the bytes for the same
-      score at the median. At the same size, micro-image scores 1.3 points higher. Against
-      next/image's WebP, micro-image needs 0.72× the bytes, or scores 7.3 points higher.
+      Other images give the same result. Across 10 images at widths from 256px to 1920px, 46 cases
+      in all, micro-image&apos;s AVIF needs 0.98–1.04× the bytes of next/image&apos;s for the same
+      score, and 1.00× at the median. Photos, screenshots and diagrams with text all fall in that
+      range. Against next/image&apos;s WebP, micro-image needs 0.72× the bytes at the median, or
+      scores 7.3 points higher at the same size. A second metric, butteraugli, agrees on the AVIF
+      (0.99×) and gives micro-image a smaller lead over the WebP (0.77×).
     </P>
     <P>
-      With the default settings, micro-image's files score higher than next/image's AVIF in 28 of
-      the 46 cases, by 1.2 points at the median, and are 2% smaller at the median. micro-image
-      encodes at quality 55 or 56, and next/image at quality 55. On the text diagram, micro-image
-      scores 0.5–5 points lower, with files 12–27% smaller. micro-image&apos;s default was quality
-      50 until 2026-12-31. It scored lower than next/image in 40 of the 46 cases then. A second
-      metric, butteraugli, rates micro-image less well: on the photo at 1920px, micro-image needs
-      0.93× the bytes of next/image's AVIF by butteraugli, and 0.80× by SSIMULACRA2.
+      With the default settings, micro-image trades bytes for quality. Its files score higher than
+      next/image&apos;s AVIF in all 46 cases, by 6.0 points at the median, and are 1.32× the size.
+      Against the WebP, they score higher in 40 cases, by 4.7 points at the median, and are 0.84×
+      the size. To get files about as small as next/image&apos;s AVIF,{" "}
+      <A href="/usage#quality">set a lower quality</A>.
     </P>
     <P>
-      On images with text, micro-image is about equal to next/image. micro-image uses
-      half-resolution color only for a JPEG that already stores its color that way, because it blurs
-      the colored edges of small letters. PNG screenshots and diagrams get full-resolution color at
-      quality 55. On a diagram with text, micro-image needs 1.02× the bytes of next/image's AVIF at
-      1200px, and 0.74× at 1920px. micro-image's worst case of the 46 is a light screenshot of an
-      app, where it needs 1.06× the bytes at both widths.
+      micro-image uses half-resolution color only for a JPEG that already stores its color that way,
+      because it blurs the colored edges of small letters. PNG screenshots and diagrams get
+      full-resolution color at quality 55.
     </P>
     <P>
-      At full width on the laptop, part of micro-image's saving comes from a file that is too
-      narrow. The box needs 2560px, and micro-image's widest file is 1900px without its build
-      plugin. next/image downloads 3840px. Everywhere else, micro-image picks a file at most 25%
-      wider than the box.
+      Except at full width on the laptop, micro-image picks a file at most 25% wider than the box
+      needs.
     </P>
     <P>
       On the phone, micro-image downloads a 500px file for the grid cell. @unpic/react downloads
@@ -265,30 +262,29 @@ const Comparison: PageWithLayout = () => (
       every screen and in every layout.
     </P>
     <P>
-      For six lazy images in a grid further down the page, micro-image downloads 81 KB on desktop,
-      or 83 KB with imgproxy. next/image downloads 152 KB as WebP and 134 KB as AVIF, a plain img
-      downloads 151 KB, and @unpic/react downloads 152 KB. All except @unpic/react use{" "}
-      <Code>sizes="auto"</Code> here.
+      For six lazy images in a grid further down the page, micro-image downloads 79 KB on desktop,
+      or 81 KB with imgproxy. next/image downloads 149 KB as WebP and 88 KB as AVIF, and a plain img
+      and @unpic/react download 149 KB. All except @unpic/react use <Code>sizes="auto"</Code> here.
     </P>
 
     <H2 id="javascript">{sections.javascript}</H2>
     <P>
-      micro-image adds 2.2 KB of JavaScript after gzip. next/image adds 6.5 KB, and @unpic/react
+      micro-image adds 2.1 KB of JavaScript after gzip. next/image adds 6.6 KB, and @unpic/react
       adds 7.8 KB. Each package was bundled with rolldown 1.2.1 from an app with one image, then
       minified, with React left out.
     </P>
     <Table
       head={["Package", "Minified", "gzip", "brotli"]}
       rows={[
-        ["@micro-image/image 0.0.7", "4.7 KB", "2.2 KB", "2.0 KB"],
-        ["next/image (Next.js 16.2.12)", "17.9 KB", "6.5 KB", "5.8 KB"],
+        ["@micro-image/image 0.0.14", "4.2 KB", "2.1 KB", "1.9 KB"],
+        ["next/image (Next.js 16.5.3)", "18.4 KB", "6.6 KB", "5.9 KB"],
         ["@unpic/react 1.0.2", "24.0 KB", "7.8 KB", "7.1 KB"],
       ]}
     />
     <P>
       next/image's number includes Next.js modules, such as its head manager, that a Next.js app may
       already load. Most of @unpic/react is code for the URLs of every CDN it supports. Its Next.js
-      entry, which the tables above use, is 9.1 KB after gzip because it includes next/image.
+      entry, which the tables above use, is 9.3 KB after gzip because it includes next/image.
     </P>
 
     <H2 id="cpu">{sections.cpu}</H2>
@@ -401,10 +397,11 @@ const Comparison: PageWithLayout = () => (
       />
     </Fold>
     <P>
-      The files differ in size too. next/image encodes AVIF at quality 55 with full-resolution
-      color, and its files are up to 14% larger than micro-image's at quality 56. next/image and ipx
-      reduce a PNG to 256 colors, which takes more CPU and makes files 3.3–5.5× smaller. micro-image
-      and imgproxy keep every color.
+      The files differ in size too. Next.js 16.2.12, which these CPU numbers are for, encodes AVIF
+      at quality 55 with full-resolution color, and its files are up to 14% larger than
+      micro-image's at quality 56. Next.js 16.5.3 makes smaller ones, at quality 47. next/image and
+      ipx reduce a PNG to 256 colors, which takes more CPU and makes files 3.3–5.5× smaller.
+      micro-image and imgproxy keep every color.
     </P>
     <P>
       All servers ran on the same three cores, with 3 requests at a time, and each number is the
@@ -434,23 +431,22 @@ const Comparison: PageWithLayout = () => (
       <li>
         Machine: one Intel i9-13900KS, running Docker on WSL2 (Linux 6.18) and Node 24.
         micro-image's proxy is its container, built from <Code>apps/cache-rust/Dockerfile</Code>.
-        The load times are for version 0.0.6 of the component, and the JavaScript sizes for 0.0.7.
+        The load times are for version 0.0.13 of the component, and the JavaScript sizes for 0.0.14.
+        next/image is the one in Next.js 16.5.3, except in the proxy numbers.
       </li>
       <li>
-        Dates: the load times, the photo sizes and the scores at the default settings are from
-        2026-12-31, with AVIF at quality 56. The proxy numbers are from 2026-12-27, at commit{" "}
-        <Code>6d40af1</Code>, and the scores at equal size are from 2026-12-24, at commit{" "}
-        <Code>e09a91a</Code>. On 2026-12-31, the container made the same 46 AVIF files at quality 56
-        as on 2026-12-24, so those scores still hold.
+        Dates: the load times, the photo sizes, the scores and the JavaScript sizes are from
+        2027-01-01, with AVIF at quality 56. The proxy numbers are from 2026-12-27, at commit{" "}
+        <Code>6d40af1</Code>.
       </li>
       <li>
         Browser numbers: Chromium 141 (Playwright 1.56.1), in a container limited to 16 hardware
-        threads that both proxies share. Each number is the median of 9 loads after a warm-up, at 10
-        Mbps with 40 ms of latency. The slow 4G and Wi-Fi numbers are the median of 5 loads. Another
-        program used half of the machine&apos;s 32 threads during these loads. The container from
-        before the change ran in the same session, and its 12 times came within 8 ms of the ones
-        from 2026-12-28. The pages loaded over HTTP/1.1. The page and every image server share one
-        address, so the browser opens the same number of connections for every tool.
+        threads that micro-image&apos;s proxy and imgproxy share. Each number is the median of 9
+        loads after a warm-up, at 10 Mbps with 40 ms of latency. The slow 4G and Wi-Fi numbers, and
+        the two repeats, are the median of 5 loads. The pages load over HTTP/2, from a server that
+        sends the files with the highest priority first. The page and every image server share one
+        address, so the browser opens one connection for every tool. In the phone&apos;s grid cell,
+        next/image with WebP took 123 ms here and 113 ms in both repeats.
       </li>
       <li>
         Proxy numbers: each server ran on three physical cores with their second hardware threads
@@ -461,19 +457,18 @@ const Comparison: PageWithLayout = () => (
       </li>
       <li>
         Quality numbers: 10 images at widths from 256px to 1920px, made by micro-image's container
-        and by next/image's own optimizer. Each file was scored with SSIMULACRA2 (ssimulacra2_rs
-        0.5.2) against a lossless resize. micro-image ran at qualities from 30 to 100, and its size
-        at next/image's score is interpolated between them.
+        and by next/image's own optimizer. Each file was scored with SSIMULACRA2 and butteraugli,
+        both from libjxl, against a lossless resize. micro-image ran at qualities from 30 to 100,
+        and its size at next/image's score is interpolated between them.
       </li>
       <li>
         To run the browser benchmark, use <Code>npm run build</Code>, then{" "}
-        <Code>npm run benchmark -w @micro-image/docs</Code>. It now loads the pages over HTTP/2, so
-        its times differ from the ones here. This starts the Node proxy. Set{" "}
-        <Code>BENCH_PROXY_RUNNING=1</Code> to measure a container instead. For the imgproxy row,
-        start an imgproxy, set <Code>BENCH_IMGPROXY_URL</Code> to its address and add{" "}
-        <Code>shipped-imgproxy+sizes</Code> to <Code>BENCH_STRATEGIES</Code>. The proxy scripts are
-        in <Code>docs/research/2026-12-27-comparison-faster-libraries</Code>, and the quality
-        scripts are in <Code>docs/research/2026-12-24-comparison-rust-proxy</Code>.
+        <Code>npm run benchmark -w @micro-image/docs</Code>. This starts the Node version of
+        micro-image&apos;s proxy. Set <Code>BENCH_PROXY_RUNNING=1</Code> to measure a container
+        instead. For the imgproxy row, start an imgproxy, set <Code>BENCH_IMGPROXY_URL</Code> to its
+        address and add <Code>shipped-imgproxy+sizes</Code> to <Code>BENCH_STRATEGIES</Code>. The
+        proxy scripts are in <Code>docs/research/2026-12-27-comparison-faster-libraries</Code>, and
+        the quality scripts are in <Code>docs/research/2027-01-01-comparison-http2</Code>.
       </li>
     </List>
 
