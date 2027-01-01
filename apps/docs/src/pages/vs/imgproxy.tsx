@@ -60,7 +60,8 @@ const Imgproxy: PageWithLayout = () => (
       On the laptop, micro-image&apos;s large photo is {own.kb()} and imgproxy&apos;s {rival.kb()}.
       Both are {own.width()} wide and AVIF, at quality 56 and 63. {aboutScores} micro-image&apos;s
       file scores {own.score()} and imgproxy&apos;s {rival.score()}. You can change the quality in
-      both. At the same quality, the files are about the same size, as the next tables show.
+      both. At the same quality, the AVIF and WebP files are about the same size, and
+      micro-image&apos;s JPEG files are smaller, as the next tables show.
     </P>
     <P>
       micro-image sends AVIF or WebP to every browser that supports it. imgproxy keeps the

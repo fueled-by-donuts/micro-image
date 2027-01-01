@@ -73,7 +73,7 @@ export const aboutScores =
  * The laptop's large photo at the quality that sharp, ipx and Astro default to. Recorded on
  * 2026-12-31, when 50 was the proxy's default too.
  */
-export const atQuality50 = "At quality 50, micro-image's file is 84 KB and scores 65.1.";
+export const atQuality50 = "At quality 50, micro-image's 1600px file is 84 KB and scores 65.1.";
 
 /** How the numbers were made. `children` is a list of the settings of this page's tools. */
 export function Method({

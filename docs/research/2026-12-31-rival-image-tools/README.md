@@ -2,6 +2,8 @@
 
 micro-image 0.0.10 is ahead of next/image on a laptop, level with unpic, vite-imagetools and Astro's `<Picture>`, and ahead of openimg on phones. Its proxy sends files as small as ipx's and imagor's, and makes a whole `srcset` with 58 to 93% less CPU than the four servers tested. It has fewer image operations than any of those servers, and three tools make a slightly better AVIF at its size.
 
+**Newer numbers.** Later on 2026-12-31 the proxy's default AVIF quality went from 50 to 56, and the pages on the site were measured again: [`apps/docs/versus/results/`](../../../apps/docs/versus/results). At 56, micro-image's large laptop photo is 107 KB and scores 69.7. It arrives after the one from unpic, vite-imagetools, Astro's `<Picture>`, ipx and imagor, and together with the one from next/image with AVIF. The numbers below are for quality 50.
+
 **Measured on.** 2026-12-31, `23f149d` with [PR #157](https://github.com/fueled-by-donuts/micro-image/pull/157) merged into it. 0.0.10 is the first release with that change. Intel i9-13900KS, Docker on WSL2, Node 24.24.0. Chromium 161, Firefox 162, WebKit 27.2. Tools: Next.js 16.5.3, Astro 7.5.5, `@unpic/react` 1.0.2, vite-imagetools 12.0.2, openimg 1.1.1, ipx 4.1.0, imgproxy 4.0.28, imagor 1.11.1, thumbor 7.8.0. micro-image's proxy is the published container.
 
 ## What each tool does well

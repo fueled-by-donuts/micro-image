@@ -76,7 +76,7 @@ For the 19 widths, micro-image uses 0.41× imgproxy's CPU with both at quality 5
 - The old container's 12 load times came within 8 ms of the ones published on 2026-12-28.
 - Another container used about 16 of the machine's 32 threads during every run. The other servers took 1.48× the CPU time of 2026-12-27, so `raw/cpu.tsv` is good for ratios only, and the docs keep the older times.
 - imgproxy encodes each photo again for every load, so the busy machine slowed its row to 287–1,264 ms, from 221–868 ms. The docs keep its older times. Its file sizes are new.
-- The pages against one tool each (`apps/docs/src/pages/vs/`) still show recordings at quality 50, and say so.
+- The pages against one tool each (`apps/docs/src/pages/vs/`) showed recordings at quality 50 when this was written. They were recorded and measured again at 56 later the same day.
 - One metric. Butteraugli was not measured again.
 - Chromium only.
 

@@ -62,7 +62,8 @@ const Unpic: PageWithLayout = () => (
     <P>
       On the laptop, micro-image&apos;s large photo is {own.kb()} and unpic&apos;s, made by ipx, is{" "}
       {unpic.kb()}. {aboutScores} micro-image&apos;s file scores {own.score()} and ipx&apos;s{" "}
-      {unpic.score()}. Both are AVIF, at quality 56 and 50. {atQuality50}
+      {unpic.score()}. Both are AVIF, at quality 56 and 50, and {own.width()} and {unpic.width()}{" "}
+      wide. {atQuality50}
     </P>
     <P>
       On the phone, all four photos are {own.all("Phone")} with micro-image and {unpic.all("Phone")}{" "}
