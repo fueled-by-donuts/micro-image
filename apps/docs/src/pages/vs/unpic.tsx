@@ -4,7 +4,7 @@ import { A, Code, H2, List, P, PageHeader } from "../../components/prose.compone
 import VersusFigure from "../../figures/versus-figure";
 import VersusLiveFigure from "../../figures/versus-live-figure";
 import docsLayout, { type Sections } from "../../layouts/docs";
-import { aboutScores, EveryNumber, Method } from "../../versus/parts";
+import { aboutScores, atQuality50, EveryNumber, Method } from "../../versus/parts";
 import { wordsOf, type Tool } from "../../versus/results";
 
 const tools: readonly Tool[] = [
@@ -17,7 +17,7 @@ const unpic = wordsOf("unpic-ipx");
 const sections = {
   live: "Load Both Pages Yourself",
   difference: "micro-image Comes With Its Own Server",
-  size: "The Photos Are About the Same Size",
+  size: "ipx Sends Smaller Files by Default",
   code: "What You Write",
   choose: "When to Use unpic",
   method: "How This Was Measured",
@@ -27,8 +27,9 @@ const Unpic: PageWithLayout = () => (
   <>
     <PageHeader title="micro-image vs unpic">
       <p>
-        micro-image and unpic load a photo equally fast. On a laptop, micro-image takes {own.ms()}{" "}
-        and unpic {unpic.ms()}, and on a phone {own.ms("Phone")} and {unpic.ms("Phone")}.
+        On a laptop, micro-image loads a photo in {own.ms()} and unpic in {unpic.ms()}. On a phone,
+        they take {own.ms("Phone")} and {unpic.ms("Phone")}. unpic&apos;s photos come from ipx here,
+        whose default quality is lower, so its files are smaller.
       </p>
       <p>
         micro-image is a component and the server that makes the photos. unpic is a component for an
@@ -61,12 +62,12 @@ const Unpic: PageWithLayout = () => (
     <P>
       On the laptop, micro-image&apos;s large photo is {own.kb()} and unpic&apos;s, made by ipx, is{" "}
       {unpic.kb()}. {aboutScores} micro-image&apos;s file scores {own.score()} and ipx&apos;s{" "}
-      {unpic.score()}, so ipx makes the slightly better file here.
+      {unpic.score()}. Both are AVIF, at quality 56 and 50. {atQuality50}
     </P>
     <P>
-      On the phone, micro-image downloads less for all four photos, {own.all("Phone")} against{" "}
-      {unpic.all("Phone")}. micro-image has a file every 100px, so the small photos get one close to
-      their box.
+      On the phone, all four photos are {own.all("Phone")} with micro-image and {unpic.all("Phone")}{" "}
+      with unpic. micro-image has a file every 100px, so the small photos get one close to their
+      box.
     </P>
     <P>
       The whole page downloads {own.js} of JavaScript with micro-image and {unpic.js} with unpic.
@@ -107,8 +108,7 @@ const Unpic: PageWithLayout = () => (
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
-        the proxy&apos;s defaults at the time, AVIF at quality 50. The large photo is{" "}
+        micro-image: 0.0.12 with the proxy&apos;s defaults, AVIF at quality 56. The large photo is{" "}
         <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>

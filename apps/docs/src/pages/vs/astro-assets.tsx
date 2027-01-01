@@ -4,7 +4,7 @@ import { A, Code, H2, List, P, PageHeader } from "../../components/prose.compone
 import VersusFigure from "../../figures/versus-figure";
 import VersusLiveFigure from "../../figures/versus-live-figure";
 import docsLayout, { type Sections } from "../../layouts/docs";
-import { aboutScores, EveryNumber, Method } from "../../versus/parts";
+import { aboutScores, atQuality50, EveryNumber, Method } from "../../versus/parts";
 import { wordsOf, type Tool } from "../../versus/results";
 
 const tools: readonly Tool[] = [
@@ -29,10 +29,11 @@ const AstroAssets: PageWithLayout = () => (
   <>
     <PageHeader title="micro-image vs astro:assets">
       <p>
-        micro-image loads a photo as fast as Astro&apos;s <Code>{`<Picture>`}</Code> set to AVIF,
-        and faster than Astro&apos;s <Code>{`<Image>`}</Code>, which makes WebP. On a laptop,
-        micro-image takes {own.ms()}, <Code>{`<Picture>`}</Code> {picture.ms()} and{" "}
-        <Code>{`<Image>`}</Code> {image.ms()}.
+        Astro&apos;s <Code>{`<Picture>`}</Code> set to AVIF loads a photo slightly sooner than
+        micro-image, because its default quality is lower and its file smaller. Astro&apos;s{" "}
+        <Code>{`<Image>`}</Code>, which makes WebP, is slower than both. On a laptop, micro-image
+        takes {own.ms()}, <Code>{`<Picture>`}</Code> {picture.ms()} and <Code>{`<Image>`}</Code>{" "}
+        {image.ms()}.
       </p>
       <p>
         micro-image is for a site with many photos, or with photos from another site, because it
@@ -58,9 +59,9 @@ const AstroAssets: PageWithLayout = () => (
     </P>
     <P>
       {aboutScores} micro-image&apos;s file scores {own.score()} and the <Code>{`<Picture>`}</Code>{" "}
-      file {picture.score()}, so Astro&apos;s is the slightly better file on this photo. Both are
-      AVIF at quality 50. On the phone, micro-image downloads less for the four photos together,{" "}
-      {own.all("Phone")} against {picture.all("Phone")}, because it has a file every 100px.
+      file {picture.score()}. Both are AVIF, at quality 56 and 50. {atQuality50} On the phone, the
+      four photos together are {own.all("Phone")} with micro-image and {picture.all("Phone")} with{" "}
+      <Code>{`<Picture>`}</Code>.
     </P>
 
     <H2 id="build">{sections.build}</H2>
@@ -117,8 +118,7 @@ import towers from "./towers.jpg";
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
-        the proxy&apos;s defaults at the time, AVIF at quality 50. The large photo is{" "}
+        micro-image: 0.0.12 with the proxy&apos;s defaults, AVIF at quality 56. The large photo is{" "}
         <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>

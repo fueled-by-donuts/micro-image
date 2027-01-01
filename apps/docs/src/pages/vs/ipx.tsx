@@ -6,6 +6,7 @@ import VersusLiveFigure from "../../figures/versus-live-figure";
 import docsLayout, { type Sections } from "../../layouts/docs";
 import {
   aboutScores,
+  atQuality50,
   EveryNumber,
   Method,
   ServerCosts,
@@ -23,7 +24,7 @@ const rival = wordsOf("ipx");
 
 const sections = {
   live: "Load Both Pages Yourself",
-  size: "The Photos Are About the Same Size",
+  size: "ipx Sends Smaller Files by Default",
   cpu: "micro-image Uses Less CPU for a Whole srcset",
   cache: "micro-image Caches Its Results",
   together: "Use Both Together",
@@ -35,10 +36,10 @@ const Ipx: PageWithLayout = () => (
   <>
     <PageHeader title="micro-image vs ipx">
       <p>
-        micro-image&apos;s proxy and ipx make photos that load equally fast, once they are made. On
-        a laptop, a photo from micro-image takes {own.ms()} and one from ipx {rival.ms()}. To make
-        that photo in 19 widths as AVIF, ipx uses {times("ipx", "srcset avif")} micro-image&apos;s
-        CPU.
+        Once the photos are made, ipx&apos;s load slightly sooner than micro-image&apos;s, because
+        its default quality is lower and its files smaller. On a laptop, a photo from micro-image
+        takes {own.ms()} and one from ipx {rival.ms()}. To make that photo in 19 widths as AVIF, ipx
+        uses {times("ipx", "srcset avif")} micro-image&apos;s CPU.
       </p>
       <p>
         micro-image&apos;s proxy is a container that caches its results. ipx is a Node package that
@@ -58,9 +59,8 @@ const Ipx: PageWithLayout = () => (
     <H2 id="size">{sections.size}</H2>
     <P>
       On the laptop, micro-image&apos;s large photo is {own.kb()} and ipx&apos;s is {rival.kb()}.
-      Both are {own.width()} wide and AVIF at quality 50. {aboutScores} micro-image&apos;s file
-      scores {own.score()} and ipx&apos;s {rival.score()}, so ipx makes the slightly better file on
-      this photo.
+      Both are {own.width()} wide and AVIF, at quality 56 and 50. {aboutScores} micro-image&apos;s
+      file scores {own.score()} and ipx&apos;s {rival.score()}. {atQuality50}
     </P>
 
     <H2 id="cpu">{sections.cpu}</H2>
@@ -109,9 +109,7 @@ import { ipx } from "@micro-image/image/providers";
     </List>
 
     <Method id="method" title={sections.method}>
-      <li>
-        micro-image: the proxy&apos;s container with its defaults at the time, AVIF at quality 50.
-      </li>
+      <li>micro-image: the proxy&apos;s container with its defaults, AVIF at quality 56.</li>
       <li>
         ipx: 4.1.0, run with <Code>ipx serve</Code> and its defaults. The URLs ask for{" "}
         <Code>f_auto</Code>, which sends AVIF to a browser that supports it.

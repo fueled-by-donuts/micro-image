@@ -22,7 +22,7 @@ const rival = wordsOf("imagor");
 
 const sections = {
   live: "Load Both Pages Yourself",
-  size: "micro-image Sends Slightly Smaller Files",
+  size: "imagor Sends Smaller Files by Default",
   cpu: "micro-image Uses Less CPU for a Whole srcset",
   component: "micro-image Comes With a Component",
   choose: "When to Use imagor",
@@ -34,8 +34,9 @@ const Imagor: PageWithLayout = () => (
     <PageHeader title="micro-image vs imagor">
       <p>
         On a laptop, a photo from micro-image&apos;s proxy loads in {own.ms()}, and one from imagor
-        in {rival.ms()}. To make a photo in 19 widths as AVIF, imagor uses{" "}
-        {times("imagor", "srcset avif")} micro-image&apos;s CPU.
+        in {rival.ms()}. imagor&apos;s file is smaller and further from the original. To make a
+        photo in 19 widths as AVIF, imagor uses {times("imagor", "srcset avif")} micro-image&apos;s
+        CPU.
       </p>
       <p>
         micro-image is an image component and a proxy that resizes and caches. imagor is a server
@@ -56,7 +57,9 @@ const Imagor: PageWithLayout = () => (
     <P>
       On the laptop, micro-image&apos;s large photo is {own.kb()} and imagor&apos;s is {rival.kb()}.
       Both are {own.width()} wide and AVIF, with each server&apos;s default settings. {aboutScores}{" "}
-      micro-image&apos;s file scores {own.score()} and imagor&apos;s {rival.score()}.
+      micro-image&apos;s file scores {own.score()} and imagor&apos;s {rival.score()}. You can change
+      the quality in both. At the same quality, the files are about the same size, as the next
+      tables show.
     </P>
     <P>
       micro-image sends AVIF or WebP to every browser that supports it. imagor keeps the
@@ -103,9 +106,7 @@ const Imagor: PageWithLayout = () => (
     </List>
 
     <Method id="method" title={sections.method}>
-      <li>
-        micro-image: the proxy&apos;s container with its defaults at the time, AVIF at quality 50.
-      </li>
+      <li>micro-image: the proxy&apos;s container with its defaults, AVIF at quality 56.</li>
       <li>
         imagor: 1.11.1 with its defaults, plus <Code>IMAGOR_AUTO_AVIF</Code> and{" "}
         <Code>IMAGOR_AUTO_WEBP</Code>.

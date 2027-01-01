@@ -62,8 +62,8 @@ const Thumbor: PageWithLayout = () => (
     </P>
     <P>
       {aboutScores} On the laptop, micro-image&apos;s file scores {own.score()} and thumbor&apos;s{" "}
-      {rival.score()}, so thumbor&apos;s larger file is also closer to the original. At the same
-      quality and in the same format, the files are about the same size, as the next tables show.
+      {rival.score()}, so they look about equally close to the original. At the same quality and in
+      the same format, the files are about the same size, as the next tables show.
     </P>
 
     <H2 id="cpu">{sections.cpu}</H2>
@@ -104,9 +104,7 @@ const Thumbor: PageWithLayout = () => (
     </List>
 
     <Method id="method" title={sections.method}>
-      <li>
-        micro-image: the proxy&apos;s container with its defaults at the time, AVIF at quality 50.
-      </li>
+      <li>micro-image: the proxy&apos;s container with its defaults, AVIF at quality 56.</li>
       <li>
         thumbor: 7.8.0 on Python 3.13 with its defaults, plus <Code>AUTO_AVIF</Code>,{" "}
         <Code>AUTO_WEBP</Code> and the package <Code>pillow-avif-plugin</Code> 1.6.0.

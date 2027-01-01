@@ -34,7 +34,8 @@ const encoded = encodeURIComponent;
 const servers = {
   "micro-image": {
     find: "pgrep -x micro-image-cac",
-    url: (src, w, f) => `:7201/cache?image=${encoded(src)}&width=${w}&format=${f}`,
+    url: (src, w, f) =>
+      `:7201/cache?image=${encoded(src)}&width=${w}&format=${f}&quality=${quality[f]}`,
   },
   imgproxy: {
     find: "pgrep -x imgproxy",

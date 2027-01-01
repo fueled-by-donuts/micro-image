@@ -32,8 +32,8 @@ const NextImage: PageWithLayout = () => (
         On a laptop, micro-image loads the large photo of a page in {own.ms()}, against {webp.ms()}{" "}
         for next/image with its default settings and {avif.ms()} with AVIF turned on. On a phone,
         micro-image takes {own.ms("Phone")}, against {webp.ms("Phone")} and {avif.ms("Phone")}. So
-        with AVIF on, next/image is slightly faster on the phone, and it is in Firefox and WebKit
-        too.
+        with AVIF on, next/image is as fast on the laptop and faster on the phone. Firefox and
+        WebKit show the same.
       </p>
       <p>
         micro-image needs a second server, the proxy that makes the photos. next/image runs inside
@@ -58,10 +58,10 @@ const NextImage: PageWithLayout = () => (
       WebP. You can change that list with <Code>deviceSizes</Code> in your Next.js config.
     </P>
     <P>
-      micro-image&apos;s file also looks closer to the original here. {aboutScores} micro-image
-      scores {own.score()}, next/image {avif.score()} as AVIF and {webp.score()} as WebP. On the
-      phone, micro-image&apos;s photo is larger than next/image&apos;s AVIF, {own.kb("Phone")}{" "}
-      against {avif.kb("Phone")}, and scores {own.score("Phone")} against {avif.score("Phone")}.
+      micro-image&apos;s file looks closer to the original here. {aboutScores} micro-image scores{" "}
+      {own.score()}, next/image {avif.score()} as AVIF and {webp.score()} as WebP. On the phone,
+      micro-image&apos;s photo is larger than next/image&apos;s AVIF, {own.kb("Phone")} against{" "}
+      {avif.kb("Phone")}, and scores {own.score("Phone")} against {avif.score("Phone")}.
     </P>
     <P>
       The whole page downloads {own.js} of JavaScript with micro-image and {avif.js} with
@@ -135,8 +135,7 @@ import towers from "./towers.jpg";
 
     <Method id="method" title={sections.method}>
       <li>
-        micro-image: a build from just before 0.0.10, which loads the large photo the same way, with
-        the proxy&apos;s defaults at the time, AVIF at quality 50. The large photo is{" "}
+        micro-image: 0.0.12 with the proxy&apos;s defaults, AVIF at quality 56. The large photo is{" "}
         <Code>loading=&quot;eager&quot;</Code>.
       </li>
       <li>

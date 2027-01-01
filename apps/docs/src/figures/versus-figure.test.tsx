@@ -24,17 +24,17 @@ it("shows the recorded numbers for the screen and browser the reader picks", () 
     />
   );
   expect(lists()).toEqual([
-    ["156 ms", "174 ms"],
-    ["84 KB", "107 KB"],
+    ["174 ms", "175 ms"],
+    ["107 KB", "107 KB"],
     ["136 KB", "139 KB"],
   ]);
 
   pick("Screen", "Phone");
-  expect(lists()[0]).toEqual(["121 ms", "118 ms"]);
-  expect(lists()[1]).toEqual(["43 KB", "38 KB"]);
+  expect(lists()[0]).toEqual(["132 ms", "118 ms"]);
+  expect(lists()[1]).toEqual(["54 KB", "38 KB"]);
 
   pick("Browser", "Firefox");
-  expect(lists()[0]).not.toEqual(["121 ms", "118 ms"]);
+  expect(lists()[0]).not.toEqual(["132 ms", "118 ms"]);
 });
 
 it("shows all four photos in place of JavaScript when no page has any", () => {
@@ -48,5 +48,5 @@ it("shows all four photos in place of JavaScript when no page has any", () => {
   );
   expect(screen.queryByText("JavaScript")).toBeNull();
   expect(screen.getByText("All four photos")).toBeDefined();
-  expect(lists()[2]).toEqual(["118 KB", "197 KB"]);
+  expect(lists()[2]).toEqual(["150 KB", "197 KB"]);
 });
