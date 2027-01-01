@@ -1,5 +1,7 @@
 # Which widths should `srcset` offer above 1900px?
 
+The scores of the enlarged 1900px file are superseded by [2026-12-31-paper-tree](../2026-12-31-paper-tree/README.md): sharp's enlargement cost them 10 to 25 points. The wider files still score higher.
+
 2000 to 3600px every 200px, and 3840px, when the source's size is known. An image of unknown size should still stop at 1900px.
 
 **Measured on.** 2026-12-31, commit `c7aa7f5`. The proxy was the published Rust image (`ghcr.io/fueled-by-donuts/micro-image-cache:latest`, AVIF quality 56) on Linux, an i9-13900KS with 32 threads, otherwise idle. Scores were computed on macOS with sharp 0.35.6 and `ssimulacra2`.

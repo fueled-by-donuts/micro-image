@@ -1,0 +1,1327 @@
+{
+  "topic": "choosing widths and quality for web images",
+  "root": "W4408361490",
+  "source": "OpenAlex single-work records, citing papers from OpenCitations",
+  "fetched": "2026-12-31",
+  "relation": "how the parent relates to the paper: 'cites' = the parent cites it, 'cited_by' = the parent is cited by it",
+  "papers": [
+    {
+      "id": "W4408361490",
+      "doi": "https://doi.org/10.1145/3723006",
+      "title": "Convex Hull Prediction Methods for Bitrate Ladder Construction: Design, Evaluation, and Comparison",
+      "year": 2025,
+      "authors": [
+        "Ahmed Telili",
+        "Wassim Hamidouche",
+        "Hadi Amirpour",
+        "Sid Ahmed Fezza",
+        "Christian Timmerer",
+        "Luce Morin"
+      ],
+      "layer": 0,
+      "parent": null,
+      "relation": null,
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2517598826",
+      "doi": "https://doi.org/10.1109/icip.2016.7532605",
+      "title": "Complexity-based consistent-quality encoding in the cloud",
+      "year": 2016,
+      "authors": ["Jan De Cock", "Zhi Li", "Megha Manohara", "Anne Aaron"],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2892042861",
+      "doi": "https://doi.org/10.1109/icip.2018.8451307",
+      "title": "Optimized Transcoding for Large Scale Adaptive Streaming Using Playback Statistics",
+      "year": 2018,
+      "authors": ["Chao Chen", "Yao-Chung Lin", "Steve Benting", "Anil C. Kokaram"],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2989759504",
+      "doi": "https://doi.org/10.1109/pcs48520.2019.8954529",
+      "title": "Content-gnostic Bitrate Ladder Prediction for Adaptive Video Streaming",
+      "year": 2019,
+      "authors": ["Angeliki V. Katsenou", "Joel Solé", "David R. Bull"],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2021757921",
+      "doi": "https://doi.org/10.1145/2700294",
+      "title": "Optimal Selection of Adaptive Streaming Representations",
+      "year": 2015,
+      "authors": [
+        "Laura Toni",
+        "Ramón Aparicio-Pardo",
+        "Karine Pires",
+        "Gwendal Simon",
+        "Alberto Blanc",
+        "Pascal Frossard"
+      ],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4316661079",
+      "doi": "https://doi.org/10.1109/tmm.2023.3237168",
+      "title": "Quitting Ratio-Based Bitrate Ladder Selection Mechanism for Adaptive Bitrate Video Streaming",
+      "year": 2023,
+      "authors": ["Pierre Lebreton", "Kazuhisa Yamagishi"],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2809370577",
+      "doi": "https://doi.org/10.1145/3210424.3210436",
+      "title": "Optimal Design of Encoding Profiles for ABR Streaming",
+      "year": 2018,
+      "authors": [
+        "Yuriy A. Reznik",
+        "Karl O. Lillevold",
+        "Abhijith Jagannath",
+        "Justin Greer",
+        "Jon Corley"
+      ],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W3137932550",
+      "doi": "https://doi.org/10.1109/pcs50896.2021.9477469",
+      "title": "VMAF-based Bitrate Ladder Estimation for Adaptive Streaming",
+      "year": 2021,
+      "authors": [
+        "Angeliki V. Katsenou",
+        "Fan Zhang",
+        "Kyle Swanson",
+        "Mariana Afonso",
+        "Joel Solé",
+        "David R. Bull"
+      ],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4293795025",
+      "doi": "https://doi.org/10.1109/icme52920.2022.9859744",
+      "title": "Perceptually-Aware Per-Title Encoding for Adaptive Video Streaming",
+      "year": 2022,
+      "authors": ["Vignesh V Menon", "Hadi Amirpour", "Mohammad Ghanbari", "Christian Timmerer"],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4317555328",
+      "doi": "https://doi.org/10.1109/pcs56426.2022.10018038",
+      "title": "Benchmarking Learning-based Bitrate Ladder Prediction Methods for Adaptive Video Streaming",
+      "year": 2022,
+      "authors": ["Ahmed Telili", "Wassim Hamidouche", "Sid Ahmed Fezza", "Luce Morin"],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2890640783",
+      "doi": "https://doi.org/10.1109/pcs.2018.8456297",
+      "title": "Perceptual Quality Driven Adaptive Video Coding Using JND Estimation",
+      "year": 2018,
+      "authors": [
+        "Masaru Takeuchi",
+        "Shintaro Saika",
+        "Yusuke Sakamoto",
+        "Tatsuya Nagashima",
+        "Zhengxue Cheng",
+        "Kenji Kanai",
+        "Jiro Katto",
+        "Kaijin Wei",
+        "Zengwei Ju",
+        "Wei Xu"
+      ],
+      "layer": 1,
+      "parent": "W4408361490",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W3114594297",
+      "doi": "https://doi.org/10.1109/mmsp48831.2020.9287143",
+      "title": "Translation of Perceived Video Quality Across Displays",
+      "year": 2020,
+      "authors": ["Jessie Lin", "Neil Birkbeck", "Balu Adsumilli"],
+      "layer": 2,
+      "parent": "W2892042861",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4413756539",
+      "doi": "https://doi.org/10.1145/3718958.3750500",
+      "title": "TLadder: QoE-Centric Video Ladder Optimization with Playback Feedback at Billion Scale",
+      "year": 2025,
+      "authors": [
+        "Zhuqi Li",
+        "He Liu",
+        "Shenglan Huang",
+        "Baojin Geng",
+        "Jack Chen",
+        "Jialin Chen",
+        "Liyang Sun",
+        "Qianyun Ma",
+        "Peizhe Liu",
+        "Junjun Zhao",
+        "Yi-Ting Liao",
+        "J.C Chen",
+        "Qian Ma",
+        "Qiang Ma",
+        "Feng Qian"
+      ],
+      "layer": 2,
+      "parent": "W2517598826",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4308097380",
+      "doi": "https://doi.org/10.1109/euvip53989.2022.9922693",
+      "title": "Parametric Quality Models for Multiscreen Video Systems",
+      "year": 2022,
+      "authors": ["Nabajeet Barman", "Rahul Vanam", "Yuriy A. Reznik"],
+      "layer": 2,
+      "parent": "W2892042861",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W3000271802",
+      "doi": "https://doi.org/10.1109/tip.2020.2965994",
+      "title": "Satisfied-User-Ratio Modeling for Compressed Video",
+      "year": 2020,
+      "authors": ["Xinfeng Zhang", "Chao Yang", "Haiqiang Wang", "Wei Xu", "C.‐C. Jay Kuo"],
+      "layer": 2,
+      "parent": "W2021757921",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W3200407602",
+      "doi": "https://doi.org/10.2352/issn.2470-1173.2021.3.mobmu-075",
+      "title": "Perceptually Optimized ABR Ladder Generation for Web Streaming",
+      "year": 2021,
+      "authors": ["Yuriy A. Reznik", "Karl O. Lillevold", "Rahul Vanam"],
+      "layer": 2,
+      "parent": "W2892042861",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4386172477",
+      "doi": "https://doi.org/10.1109/icme55011.2023.00288",
+      "title": "Just Noticeable Difference-Aware Per-Scene Bitrate-Laddering for Adaptive Video Streaming",
+      "year": 2023,
+      "authors": [
+        "Vignesh V Menon",
+        "Jingwen Zhu",
+        "Prajit T Rajendran",
+        "Hadi Amirpour",
+        "Patrick Le Callet",
+        "Christian Timmerer"
+      ],
+      "layer": 2,
+      "parent": "W2517598826",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2402349059",
+      "doi": "https://doi.org/10.1145/2910642.2910647",
+      "title": "A comparative study of DASH representation sets using real user characteristics",
+      "year": 2016,
+      "authors": [
+        "Christian Kreuzberger",
+        "Benjamin Rainer",
+        "Hermann Hellwagner",
+        "Laura Toni",
+        "Pascal Frossard"
+      ],
+      "layer": 2,
+      "parent": "W2892042861",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4301184934",
+      "doi": "https://doi.org/10.1109/qomex55416.2022.9900896",
+      "title": "Between Two and Six? Towards Correct Estimation of JND Step Sizes for VMAF-based Bitrate Laddering",
+      "year": 2022,
+      "authors": ["Hadi Amirpour", "Raimund Schatz", "Christian Timmerer"],
+      "layer": 2,
+      "parent": "W2517598826",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4407196708",
+      "doi": "https://doi.org/10.1016/j.image.2025.117277",
+      "title": "Estimating the resize parameter in end-to-end learned image compression",
+      "year": 2025,
+      "authors": [
+        "Li–Heng Chen",
+        "Christos George Bampis",
+        "Zhi Li",
+        "Lukáš Krasula",
+        "Alan Conrad Bovik"
+      ],
+      "layer": 2,
+      "parent": "W2892042861",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "title only"
+    },
+    {
+      "id": "W3159864357",
+      "doi": "https://doi.org/10.1109/icip42928.2021.9506310",
+      "title": "Combining Video Quality Metrics To Select Perceptually Accurate Resolution In A Wide Quality Range: A Case Study",
+      "year": 2021,
+      "authors": ["Madhukar Bhat", "Jean-Marc Thiesse", "Patrick Le Callet"],
+      "layer": 2,
+      "parent": "W4316661079",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2053157787",
+      "doi": "https://doi.org/10.1109/tmm.2013.2247583",
+      "title": "QoE-Driven Cache Management for HTTP Adaptive Bit Rate Streaming Over Wireless Networks",
+      "year": 2013,
+      "authors": ["Weiwen Zhang", "Yonggang Wen", "Zhenzhong Chen", "Ashish J. Khisti"],
+      "layer": 2,
+      "parent": "W2021757921",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4310608690",
+      "doi": "https://doi.org/10.23919/cnsm55787.2022.9964669",
+      "title": "CADLAD: Device-aware Bitrate Ladder Construction for HTTP Adaptive Streaming",
+      "year": 2022,
+      "authors": [
+        "Minh Nguyen",
+        "Babak Taraghi",
+        "Abdelhak Bentaleb",
+        "Roger Zimmermann",
+        "Christian Timmerer"
+      ],
+      "layer": 2,
+      "parent": "W2517598826",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2581531361",
+      "doi": "https://doi.org/10.2352/issn.2470-1173.2016.13.iqsp-222",
+      "title": "Statistical Study on Perceived JPEG Image Quality via MCL-JCI Dataset Construction and Analysis",
+      "year": 2016,
+      "authors": [
+        "Lina Jin",
+        "Joe Yuchieh Lin",
+        "Sudeng Hu",
+        "Haiqiang Wang",
+        "Ping Wang",
+        "Ioannis X. Katsavounidis",
+        "Anne Aaron",
+        "C.‐C. Jay Kuo"
+      ],
+      "layer": 3,
+      "parent": "W3000271802",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W3000627927",
+      "doi": "https://doi.org/10.1007/s41233-020-00034-1",
+      "title": "SUR-FeatNet: Predicting the satisfied user ratio curve for image compression with deep feature learning",
+      "year": 2020,
+      "authors": [
+        "Hanhe Lin",
+        "Vlad Hosu",
+        "Chunling Fan",
+        "Yun Zhang",
+        "Yuchen Mu",
+        "Raouf Hamzaoui",
+        "Dietmar Saupe"
+      ],
+      "layer": 3,
+      "parent": "W3000271802",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "title only"
+    },
+    {
+      "id": "W2968674715",
+      "doi": "https://doi.org/10.1109/tip.2019.2933743",
+      "title": "Deep Learning-Based Picture-Wise Just Noticeable Distortion Prediction Model for Image Compression",
+      "year": 2019,
+      "authors": [
+        "Huanhua Liu",
+        "Yun Zhang",
+        "Huan Zhang",
+        "Chunling Fan",
+        "Sam Tak Wu Kwong",
+        "C.‐C. Jay Kuo",
+        "Xiaoping Fan"
+      ],
+      "layer": 3,
+      "parent": "W3000271802",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W3204216211",
+      "doi": "https://doi.org/10.12700/aph.18.8.2021.8.11",
+      "title": "Efficient Prediction of the First Just Noticeable Difference Point for JPEG Compressed Images",
+      "year": 2021,
+      "authors": [
+        "Boban P. Bondžulić",
+        "Nenad Stojanović",
+        "Vladimir S. Petrovic",
+        "Boban Z. Pavlovic",
+        "Zoran M. Milicevic"
+      ],
+      "layer": 3,
+      "parent": "W3000271802",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "full text"
+    },
+    {
+      "id": "W4384703222",
+      "doi": "https://doi.org/10.1109/qomex58391.2023.10178645",
+      "title": "A Subjective Dataset for Multi-Screen Video Streaming Applications",
+      "year": 2023,
+      "authors": ["Nabajeet Barman", "Yuriy A. Reznik", "Maria G. Martini"],
+      "layer": 3,
+      "parent": "W3114594297",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2934068622",
+      "doi": "https://doi.org/10.1109/qomex.2019.8743204",
+      "title": "SUR-Net: Predicting the Satisfied User Ratio Curve for Image Compression with Deep Learning",
+      "year": 2019,
+      "authors": [
+        "Chunling Fan",
+        "Hanhe Lin",
+        "Vlad Hosu",
+        "Yun Zhang",
+        "Qingshan Jiang",
+        "Raouf Hamzaoui",
+        "Dietmar Saupe"
+      ],
+      "layer": 3,
+      "parent": "W3000271802",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2311463391",
+      "doi": "https://doi.org/10.1155/2016/9621925",
+      "title": "Perceived Image Quality on Mobile Phones with Different Screen Resolution",
+      "year": 2016,
+      "authors": ["Wenjie Zou", "Jiarun Song", "Fuzheng Yang"],
+      "layer": 3,
+      "parent": "W3114594297",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4401980141",
+      "doi": "https://doi.org/10.1109/tbc.2024.3443544",
+      "title": "Enhancing QoE for Multi-Device Video Delivery: A Novel Dataset and Model Perspective",
+      "year": 2024,
+      "authors": ["Hao Yang", "Tao Lin", "Yuan Zhang", "Yin Xu", "Zhe Chen", "Jinyao Yan"],
+      "layer": 3,
+      "parent": "W3114594297",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2071915972",
+      "doi": "https://doi.org/10.1109/qomex.2012.6263834",
+      "title": "Impact of mobile devices and usage location on perceived multimedia quality",
+      "year": 2012,
+      "authors": ["Andrew A. Catellier", "Margaret Pinson", "William Ingram", "Arthur A. Webster"],
+      "layer": 3,
+      "parent": "W3114594297",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W1545192369",
+      "doi": "https://doi.org/10.1109/tbc.2015.2459851",
+      "title": "Quality Assessment Considering Viewing Distance and Image Resolution",
+      "year": 2015,
+      "authors": ["Ke Gu", "Min Liu", "Guangtao Zhai", "Xiaokang Yang", "Wenjun Zhang"],
+      "layer": 3,
+      "parent": "W3114594297",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2942937231",
+      "doi": "https://doi.org/10.1109/lsp.2019.2911189",
+      "title": "Perceptually Equivalent Resolution in Handheld Devices for Streaming Bandwidth Saving",
+      "year": 2019,
+      "authors": ["Mateo Cámara", "César Díaz", "Juan Casal", "Jorge Ruano", "Narciso N. Garcia"],
+      "layer": 3,
+      "parent": "W3114594297",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2890849582",
+      "doi": "https://doi.org/10.1109/pcs.2018.8456304",
+      "title": "Quantifying the Influence of Devices on Quality of Experience for Video Streaming",
+      "year": 2018,
+      "authors": ["Jing Li", "Lukáš Krasula", "Patrick Le Callet", "Zhi Li", "Yoann Baveye"],
+      "layer": 3,
+      "parent": "W3114594297",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2152818797",
+      "doi": "https://doi.org/10.1109/tip.2006.877415",
+      "title": "Adaptive downsampling to improve image compression at low bit rates",
+      "year": 2006,
+      "authors": ["Weisi Lin", "Li Dong"],
+      "layer": 3,
+      "parent": "W4407196708",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4409869624",
+      "doi": "https://doi.org/10.3390/math13091445",
+      "title": "Compression Ratio as Picture-Wise Just Noticeable Difference Predictor",
+      "year": 2025,
+      "authors": [
+        "Nenad Stojanović",
+        "Boban P. Bondžulić",
+        "Владимир Васильевич Лукин",
+        "Dimitrije M. Bujaković",
+        "Sergii Kryvenko",
+        "Олег Єремеєв"
+      ],
+      "layer": 4,
+      "parent": "W2581531361",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4403051708",
+      "doi": "https://doi.org/10.5937/vojtehg72-50300",
+      "title": "JPEG and BPG visually lossless image compression via KonJND-1k database",
+      "year": 2024,
+      "authors": [
+        "Boban P. Bondžulić",
+        "Nenad Stojanović",
+        "Владимир Васильевич Лукин",
+        "Sergii Kryvenko"
+      ],
+      "layer": 4,
+      "parent": "W2581531361",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4226173907",
+      "doi": "https://doi.org/10.1109/tcsvt.2022.3163860",
+      "title": "Large-Scale Crowdsourced Subjective Assessment of Picturewise Just Noticeable Difference",
+      "year": 2022,
+      "authors": [
+        "Hanhe Lin",
+        "Guangan Chen",
+        "Mohsen Jenadeleh",
+        "Vlad Hosu",
+        "Ulf‐Dietrich Reips",
+        "Raouf Hamzaoui",
+        "Dietmar Saupe"
+      ],
+      "layer": 4,
+      "parent": "W2581531361",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W3200902516",
+      "doi": "https://doi.org/10.2352/issn.2470-1173.2021.11.hvei-152",
+      "title": "The effect of display brightness and viewing distance: a dataset for visually lossless image compression",
+      "year": 2021,
+      "authors": ["Aliaksei Mikhailiuk", "Nanyang Ye", "Rafał Mantiuk"],
+      "layer": 4,
+      "parent": "W2581531361",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "full text"
+    },
+    {
+      "id": "W4206319250",
+      "doi": "https://doi.org/10.5937/vojtehg70-34739",
+      "title": "Picture-wise just noticeable difference prediction model for JPEG image quality assessment",
+      "year": 2022,
+      "authors": [
+        "Boban P. Bondžulić",
+        "Boban Z. Pavlovic",
+        "Nenad Stojanović",
+        "Vladimir S. Petrovic"
+      ],
+      "layer": 4,
+      "parent": "W2581531361",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4384703303",
+      "doi": "https://doi.org/10.1109/qomex58391.2023.10178554",
+      "title": "JPEG AIC-3 Dataset: Towards Defining the High Quality to Nearly Visually Lossless Quality Range",
+      "year": 2023,
+      "authors": [
+        "Michela Testolina",
+        "Vlad Hosu",
+        "Mohsen Jenadeleh",
+        "Davi Nachtigall Lazzarotto",
+        "Dietmar Saupe",
+        "Touradj Ebrahimi"
+      ],
+      "layer": 4,
+      "parent": "W2581531361",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4389474503",
+      "doi": "https://doi.org/10.1109/mmsp59012.2023.10337748",
+      "title": "Comparison of Metrics for Predicting Image and Video Quality at Varying Viewing Distances",
+      "year": 2023,
+      "authors": [
+        "Dounia Hammou",
+        "Lukáš Krasula",
+        "Christos George Bampis",
+        "Zhi Li",
+        "Rafał Mantiuk"
+      ],
+      "layer": 4,
+      "parent": "W1545192369",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "full text"
+    },
+    {
+      "id": "W4206834522",
+      "doi": "https://doi.org/10.1109/vcip53242.2021.9675431",
+      "title": "On the Impact of Viewing Distance on Perceived Video Quality",
+      "year": 2021,
+      "authors": ["Hadi Amirpour", "Raimund Schatz", "Christian Timmerer", "Mohammad Ghanbari"],
+      "layer": 4,
+      "parent": "W4384703222",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4383897877",
+      "doi": "https://doi.org/10.1109/zinc58345.2023.10174090",
+      "title": "On Visually Lossless JPEG Image Compression",
+      "year": 2023,
+      "authors": [
+        "Boban P. Bondžulić",
+        "Владимир Васильевич Лукин",
+        "Dimitrije M. Bujaković",
+        "Fangfang Li",
+        "Sergii Kryvenko",
+        "Boban Z. Pavlovic"
+      ],
+      "layer": 4,
+      "parent": "W2581531361",
+      "relation": "cited_by",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2943887298",
+      "doi": "https://doi.org/10.1109/cvpr.2019.00558",
+      "title": "Predicting Visible Image Differences Under Varying Display Brightness and Viewing Distance",
+      "year": 2019,
+      "authors": ["Nanyang Ye", "Krzysztof Wolski", "Rafał Mantiuk"],
+      "layer": 5,
+      "parent": "W4206834522",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W4317738232",
+      "doi": "https://doi.org/10.3390/s23031297",
+      "title": "Subjective Assessment of Objective Image Quality Metrics Range Guaranteeing Visually Lossless Compression",
+      "year": 2023,
+      "authors": [
+        "Afnan Afnan",
+        "Faiz Ullah",
+        "Yaseen Yaseen",
+        "Jinhee Lee",
+        "Sonain Jamil",
+        "Oh‐Jin Kwon"
+      ],
+      "layer": 5,
+      "parent": "W4409869624",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W3014856200",
+      "doi": "https://doi.org/10.1117/12.2556264",
+      "title": "Benchmarking JPEG XL image compression",
+      "year": 2020,
+      "authors": [
+        "Jyrki Alakuijala",
+        "Sami Boukortt",
+        "Touradj Ebrahimi",
+        "Evgenii Kliuchnikov",
+        "Jon Sneyers",
+        "Evgeniy Upenik",
+        "Lode Vandevenne",
+        "Luca Versari",
+        "Jan Wassenberg"
+      ],
+      "layer": 5,
+      "parent": "W4403051708",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    },
+    {
+      "id": "W2999429119",
+      "doi": "https://doi.org/10.1109/pcs48520.2019.8954560",
+      "title": "Visibility Metric for Visually Lossless Image Compression",
+      "year": 2019,
+      "authors": ["Nanyang Ye", "María Pérez‐Ortiz", "Rafał Mantiuk"],
+      "layer": 5,
+      "parent": "W4409869624",
+      "relation": "cites",
+      "retracted": false,
+      "read": "abstract"
+    }
+  ],
+  "links": [
+    {
+      "source": "W2021757921",
+      "target": "W2053157787"
+    },
+    {
+      "source": "W2402349059",
+      "target": "W2021757921"
+    },
+    {
+      "source": "W2402349059",
+      "target": "W2053157787"
+    },
+    {
+      "source": "W2890640783",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W2890849582",
+      "target": "W2071915972"
+    },
+    {
+      "source": "W2892042861",
+      "target": "W2021757921"
+    },
+    {
+      "source": "W2892042861",
+      "target": "W2402349059"
+    },
+    {
+      "source": "W2892042861",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W2934068622",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W2942937231",
+      "target": "W2311463391"
+    },
+    {
+      "source": "W2968674715",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W2989759504",
+      "target": "W2021757921"
+    },
+    {
+      "source": "W2989759504",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W2989759504",
+      "target": "W2892042861"
+    },
+    {
+      "source": "W3000271802",
+      "target": "W2021757921"
+    },
+    {
+      "source": "W3000271802",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W3000271802",
+      "target": "W2934068622"
+    },
+    {
+      "source": "W3000271802",
+      "target": "W2968674715"
+    },
+    {
+      "source": "W3000627927",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W3000627927",
+      "target": "W2934068622"
+    },
+    {
+      "source": "W3000627927",
+      "target": "W2968674715"
+    },
+    {
+      "source": "W3000627927",
+      "target": "W3000271802"
+    },
+    {
+      "source": "W3114594297",
+      "target": "W1545192369"
+    },
+    {
+      "source": "W3114594297",
+      "target": "W2071915972"
+    },
+    {
+      "source": "W3114594297",
+      "target": "W2311463391"
+    },
+    {
+      "source": "W3114594297",
+      "target": "W2890849582"
+    },
+    {
+      "source": "W3114594297",
+      "target": "W2892042861"
+    },
+    {
+      "source": "W3114594297",
+      "target": "W2942937231"
+    },
+    {
+      "source": "W3137932550",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W3137932550",
+      "target": "W2809370577"
+    },
+    {
+      "source": "W3137932550",
+      "target": "W2989759504"
+    },
+    {
+      "source": "W3200407602",
+      "target": "W2809370577"
+    },
+    {
+      "source": "W3200407602",
+      "target": "W2892042861"
+    },
+    {
+      "source": "W3200902516",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W3200902516",
+      "target": "W2934068622"
+    },
+    {
+      "source": "W3200902516",
+      "target": "W2943887298"
+    },
+    {
+      "source": "W3200902516",
+      "target": "W2968674715"
+    },
+    {
+      "source": "W3200902516",
+      "target": "W3000627927"
+    },
+    {
+      "source": "W3204216211",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W3204216211",
+      "target": "W2934068622"
+    },
+    {
+      "source": "W3204216211",
+      "target": "W2968674715"
+    },
+    {
+      "source": "W3204216211",
+      "target": "W3000271802"
+    },
+    {
+      "source": "W3204216211",
+      "target": "W3000627927"
+    },
+    {
+      "source": "W4206319250",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W4206319250",
+      "target": "W2934068622"
+    },
+    {
+      "source": "W4206319250",
+      "target": "W2968674715"
+    },
+    {
+      "source": "W4206319250",
+      "target": "W3000627927"
+    },
+    {
+      "source": "W4206319250",
+      "target": "W3204216211"
+    },
+    {
+      "source": "W4206834522",
+      "target": "W1545192369"
+    },
+    {
+      "source": "W4206834522",
+      "target": "W2943887298"
+    },
+    {
+      "source": "W4226173907",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W4226173907",
+      "target": "W2968674715"
+    },
+    {
+      "source": "W4226173907",
+      "target": "W3000627927"
+    },
+    {
+      "source": "W4293795025",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W4293795025",
+      "target": "W2989759504"
+    },
+    {
+      "source": "W4293795025",
+      "target": "W3159864357"
+    },
+    {
+      "source": "W4301184934",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W4301184934",
+      "target": "W2809370577"
+    },
+    {
+      "source": "W4301184934",
+      "target": "W3137932550"
+    },
+    {
+      "source": "W4308097380",
+      "target": "W2071915972"
+    },
+    {
+      "source": "W4308097380",
+      "target": "W2809370577"
+    },
+    {
+      "source": "W4308097380",
+      "target": "W2892042861"
+    },
+    {
+      "source": "W4308097380",
+      "target": "W3200407602"
+    },
+    {
+      "source": "W4310608690",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W4316661079",
+      "target": "W2021757921"
+    },
+    {
+      "source": "W4316661079",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W4316661079",
+      "target": "W2809370577"
+    },
+    {
+      "source": "W4316661079",
+      "target": "W2892042861"
+    },
+    {
+      "source": "W4316661079",
+      "target": "W2989759504"
+    },
+    {
+      "source": "W4316661079",
+      "target": "W3159864357"
+    },
+    {
+      "source": "W4317555328",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W4317555328",
+      "target": "W2890640783"
+    },
+    {
+      "source": "W4317555328",
+      "target": "W2989759504"
+    },
+    {
+      "source": "W4317738232",
+      "target": "W4226173907"
+    },
+    {
+      "source": "W4383897877",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W4383897877",
+      "target": "W3000627927"
+    },
+    {
+      "source": "W4383897877",
+      "target": "W4206319250"
+    },
+    {
+      "source": "W4383897877",
+      "target": "W4226173907"
+    },
+    {
+      "source": "W4384703222",
+      "target": "W2071915972"
+    },
+    {
+      "source": "W4384703222",
+      "target": "W2311463391"
+    },
+    {
+      "source": "W4384703222",
+      "target": "W3114594297"
+    },
+    {
+      "source": "W4384703222",
+      "target": "W3200407602"
+    },
+    {
+      "source": "W4384703222",
+      "target": "W4206834522"
+    },
+    {
+      "source": "W4384703222",
+      "target": "W4308097380"
+    },
+    {
+      "source": "W4384703303",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W4384703303",
+      "target": "W3014856200"
+    },
+    {
+      "source": "W4384703303",
+      "target": "W4226173907"
+    },
+    {
+      "source": "W4386172477",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W4386172477",
+      "target": "W2989759504"
+    },
+    {
+      "source": "W4386172477",
+      "target": "W3159864357"
+    },
+    {
+      "source": "W4386172477",
+      "target": "W4293795025"
+    },
+    {
+      "source": "W4389474503",
+      "target": "W1545192369"
+    },
+    {
+      "source": "W4389474503",
+      "target": "W2943887298"
+    },
+    {
+      "source": "W4389474503",
+      "target": "W3200902516"
+    },
+    {
+      "source": "W4389474503",
+      "target": "W4206834522"
+    },
+    {
+      "source": "W4401980141",
+      "target": "W2311463391"
+    },
+    {
+      "source": "W4401980141",
+      "target": "W3114594297"
+    },
+    {
+      "source": "W4401980141",
+      "target": "W4308097380"
+    },
+    {
+      "source": "W4401980141",
+      "target": "W4384703222"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W2934068622"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W2968674715"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W3000627927"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W3014856200"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W3200902516"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W3204216211"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W4226173907"
+    },
+    {
+      "source": "W4403051708",
+      "target": "W4384703303"
+    },
+    {
+      "source": "W4407196708",
+      "target": "W2021757921"
+    },
+    {
+      "source": "W4407196708",
+      "target": "W2152818797"
+    },
+    {
+      "source": "W4407196708",
+      "target": "W2892042861"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W2021757921"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W2809370577"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W2890640783"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W2892042861"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W2989759504"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W3137932550"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W4293795025"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W4316661079"
+    },
+    {
+      "source": "W4408361490",
+      "target": "W4317555328"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W2581531361"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W2968674715"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W2999429119"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W3000627927"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W3200902516"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W3204216211"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W4226173907"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W4317738232"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W4384703303"
+    },
+    {
+      "source": "W4409869624",
+      "target": "W4403051708"
+    },
+    {
+      "source": "W4413756539",
+      "target": "W2517598826"
+    },
+    {
+      "source": "W4413756539",
+      "target": "W2809370577"
+    },
+    {
+      "source": "W4413756539",
+      "target": "W2892042861"
+    },
+    {
+      "source": "W4413756539",
+      "target": "W2989759504"
+    },
+    {
+      "source": "W4413756539",
+      "target": "W3137932550"
+    },
+    {
+      "source": "W4413756539",
+      "target": "W4316661079"
+    }
+  ]
+}
