@@ -1,0 +1,16 @@
+{
+  "description": "micro-image test address: cache images, one copy per format",
+  "expression": "(http.host eq \"images-cache-test.sirois.xyz\" and http.request.uri.path eq \"/cache\")",
+  "action": "set_cache_settings",
+  "action_parameters": {
+    "cache": true,
+    "edge_ttl": { "mode": "respect_origin" },
+    "browser_ttl": { "mode": "respect_origin" },
+    "vary": {
+      "default": { "action": "bypass" },
+      "headers": {
+        "accept": { "action": "normalize", "media_types": ["image/avif", "image/webp"] }
+      }
+    }
+  }
+}

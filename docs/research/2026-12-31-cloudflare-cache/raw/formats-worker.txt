@@ -1,0 +1,107 @@
+## Every order, each on its own URL, three rounds
+ok   avif>webp>jpeg round 1 avif: 200 avif MISS
+ok   avif>webp>jpeg round 1 webp: 200 webp MISS
+ok   avif>webp>jpeg round 1 jpeg: 200 jpeg MISS
+ok   avif>webp>jpeg round 2 avif: 200 avif HIT
+ok   avif>webp>jpeg round 2 webp: 200 webp HIT
+ok   avif>webp>jpeg round 2 jpeg: 200 jpeg HIT
+ok   avif>webp>jpeg round 3 avif: 200 avif HIT
+ok   avif>webp>jpeg round 3 webp: 200 webp HIT
+ok   avif>webp>jpeg round 3 jpeg: 200 jpeg HIT
+ok   avif>jpeg>webp round 1 avif: 200 avif MISS
+ok   avif>jpeg>webp round 1 jpeg: 200 jpeg MISS
+ok   avif>jpeg>webp round 1 webp: 200 webp MISS
+ok   avif>jpeg>webp round 2 avif: 200 avif HIT
+ok   avif>jpeg>webp round 2 jpeg: 200 jpeg HIT
+ok   avif>jpeg>webp round 2 webp: 200 webp HIT
+ok   avif>jpeg>webp round 3 avif: 200 avif HIT
+ok   avif>jpeg>webp round 3 jpeg: 200 jpeg HIT
+ok   avif>jpeg>webp round 3 webp: 200 webp HIT
+ok   webp>avif>jpeg round 1 webp: 200 webp MISS
+ok   webp>avif>jpeg round 1 avif: 200 avif MISS
+ok   webp>avif>jpeg round 1 jpeg: 200 jpeg MISS
+ok   webp>avif>jpeg round 2 webp: 200 webp HIT
+ok   webp>avif>jpeg round 2 avif: 200 avif HIT
+ok   webp>avif>jpeg round 2 jpeg: 200 jpeg HIT
+ok   webp>avif>jpeg round 3 webp: 200 webp HIT
+ok   webp>avif>jpeg round 3 avif: 200 avif HIT
+ok   webp>avif>jpeg round 3 jpeg: 200 jpeg HIT
+ok   webp>jpeg>avif round 1 webp: 200 webp MISS
+ok   webp>jpeg>avif round 1 jpeg: 200 jpeg MISS
+ok   webp>jpeg>avif round 1 avif: 200 avif MISS
+ok   webp>jpeg>avif round 2 webp: 200 webp HIT
+ok   webp>jpeg>avif round 2 jpeg: 200 jpeg HIT
+ok   webp>jpeg>avif round 2 avif: 200 avif HIT
+ok   webp>jpeg>avif round 3 webp: 200 webp HIT
+ok   webp>jpeg>avif round 3 jpeg: 200 jpeg HIT
+ok   webp>jpeg>avif round 3 avif: 200 avif HIT
+ok   jpeg>avif>webp round 1 jpeg: 200 jpeg MISS
+ok   jpeg>avif>webp round 1 avif: 200 avif MISS
+ok   jpeg>avif>webp round 1 webp: 200 webp MISS
+ok   jpeg>avif>webp round 2 jpeg: 200 jpeg HIT
+ok   jpeg>avif>webp round 2 avif: 200 avif HIT
+ok   jpeg>avif>webp round 2 webp: 200 webp HIT
+ok   jpeg>avif>webp round 3 jpeg: 200 jpeg HIT
+ok   jpeg>avif>webp round 3 avif: 200 avif HIT
+ok   jpeg>avif>webp round 3 webp: 200 webp HIT
+ok   jpeg>webp>avif round 1 jpeg: 200 jpeg MISS
+ok   jpeg>webp>avif round 1 webp: 200 webp MISS
+ok   jpeg>webp>avif round 1 avif: 200 avif MISS
+ok   jpeg>webp>avif round 2 jpeg: 200 jpeg HIT
+ok   jpeg>webp>avif round 2 webp: 200 webp HIT
+ok   jpeg>webp>avif round 2 avif: 200 avif HIT
+ok   jpeg>webp>avif round 3 jpeg: 200 jpeg HIT
+ok   jpeg>webp>avif round 3 webp: 200 webp HIT
+ok   jpeg>webp>avif round 3 avif: 200 avif HIT
+## All three at once, 20 requests each, on a URL nobody has asked for
+ok   0 of 60 wrong, {"MISS":3,"HIT":57}
+## Unusual Accept headers on one warm URL (can = formats the client accepts)
+ok   round 1 null: jpeg MISS
+ok   round 2 null: jpeg HIT
+ok   round 1 */*: jpeg HIT
+ok   round 2 */*: jpeg HIT
+ok   round 1 image/*: jpeg HIT
+ok   round 2 image/*: jpeg HIT
+ok   round 1 image/webp,image/avif: avif HIT
+ok   round 2 image/webp,image/avif: avif HIT
+ok   round 1 IMAGE/WEBP: webp HIT
+ok   round 2 IMAGE/WEBP: webp HIT
+ok   round 1 image/avif;q=0,image/webp: webp HIT
+ok   round 2 image/avif;q=0,image/webp: webp HIT
+ok   round 1 image/webp;q=0,image/avif;q=0,*/*: jpeg HIT
+ok   round 2 image/webp;q=0,image/avif;q=0,*/*: jpeg HIT
+ok   round 1 image/avif;q=0.1,image/webp;q=0.9: avif MISS
+ok   round 2 image/avif;q=0.1,image/webp;q=0.9: avif HIT
+ok   round 1 image/avif-sequence: jpeg HIT
+ok   round 2 image/avif-sequence: jpeg HIT
+ok   round 1 image/avif;q=0.0,image/webp;q=0.000,*/*: jpeg HIT
+ok   round 2 image/avif;q=0.0,image/webp;q=0.000,*/*: jpeg HIT
+## Everything that isn't a photo
+refused source #1: 403 json BYPASS age=- cache-control=none
+refused source #2: 403 json BYPASS age=- cache-control=none
+refused source #3: 403 json BYPASS age=- cache-control=none
+source answers 404 #1: 502 other undefined age=- cache-control=private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+source answers 404 #2: 502 other undefined age=- cache-control=private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+source answers 404 #3: 502 other undefined age=- cache-control=private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+source isn't an image #1: 200 other MISS age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+source isn't an image #2: 200 other HIT age=0 cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+source isn't an image #3: 200 other HIT age=0 cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+unknown format #1: 400 json BYPASS age=- cache-control=none
+unknown format #2: 400 json BYPASS age=- cache-control=none
+unknown format #3: 400 json BYPASS age=- cache-control=none
+meta #1: 200 json MISS age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+meta #2: 200 json HIT age=0 cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+meta #3: 200 json HIT age=0 cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+meta, refused source #1: 403 json BYPASS age=- cache-control=none
+meta, refused source #2: 403 json BYPASS age=- cache-control=none
+meta, refused source #3: 403 json BYPASS age=- cache-control=none
+format=webp, JPEG client #1: 200 webp MISS age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+format=webp, JPEG client #2: 200 webp HIT age=0 cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+format=webp, JPEG client #3: 200 webp HIT age=0 cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+unknown path #1: 404 json MISS age=- cache-control=max-age=14400
+unknown path #2: 404 json HIT age=0 cache-control=max-age=14400
+unknown path #3: 404 json HIT age=0 cache-control=max-age=14400
+## Revalidation
+ok   If-None-Match: 304 HIT
+ok   the AVIF's ETag from a WebP client: 200 webp
+all checks passed

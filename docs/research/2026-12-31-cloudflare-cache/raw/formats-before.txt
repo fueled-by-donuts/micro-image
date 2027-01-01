@@ -1,0 +1,107 @@
+## Every order, each on its own URL, three rounds
+ok   avif>webp>jpeg round 1 avif: 200 avif DYNAMIC
+ok   avif>webp>jpeg round 1 webp: 200 webp DYNAMIC
+ok   avif>webp>jpeg round 1 jpeg: 200 jpeg DYNAMIC
+ok   avif>webp>jpeg round 2 avif: 200 avif DYNAMIC
+ok   avif>webp>jpeg round 2 webp: 200 webp DYNAMIC
+ok   avif>webp>jpeg round 2 jpeg: 200 jpeg DYNAMIC
+ok   avif>webp>jpeg round 3 avif: 200 avif DYNAMIC
+ok   avif>webp>jpeg round 3 webp: 200 webp DYNAMIC
+ok   avif>webp>jpeg round 3 jpeg: 200 jpeg DYNAMIC
+ok   avif>jpeg>webp round 1 avif: 200 avif DYNAMIC
+ok   avif>jpeg>webp round 1 jpeg: 200 jpeg DYNAMIC
+ok   avif>jpeg>webp round 1 webp: 200 webp DYNAMIC
+ok   avif>jpeg>webp round 2 avif: 200 avif DYNAMIC
+ok   avif>jpeg>webp round 2 jpeg: 200 jpeg DYNAMIC
+ok   avif>jpeg>webp round 2 webp: 200 webp DYNAMIC
+ok   avif>jpeg>webp round 3 avif: 200 avif DYNAMIC
+ok   avif>jpeg>webp round 3 jpeg: 200 jpeg DYNAMIC
+ok   avif>jpeg>webp round 3 webp: 200 webp DYNAMIC
+ok   webp>avif>jpeg round 1 webp: 200 webp DYNAMIC
+ok   webp>avif>jpeg round 1 avif: 200 avif DYNAMIC
+ok   webp>avif>jpeg round 1 jpeg: 200 jpeg DYNAMIC
+ok   webp>avif>jpeg round 2 webp: 200 webp DYNAMIC
+ok   webp>avif>jpeg round 2 avif: 200 avif DYNAMIC
+ok   webp>avif>jpeg round 2 jpeg: 200 jpeg DYNAMIC
+ok   webp>avif>jpeg round 3 webp: 200 webp DYNAMIC
+ok   webp>avif>jpeg round 3 avif: 200 avif DYNAMIC
+ok   webp>avif>jpeg round 3 jpeg: 200 jpeg DYNAMIC
+ok   webp>jpeg>avif round 1 webp: 200 webp DYNAMIC
+ok   webp>jpeg>avif round 1 jpeg: 200 jpeg DYNAMIC
+ok   webp>jpeg>avif round 1 avif: 200 avif DYNAMIC
+ok   webp>jpeg>avif round 2 webp: 200 webp DYNAMIC
+ok   webp>jpeg>avif round 2 jpeg: 200 jpeg DYNAMIC
+ok   webp>jpeg>avif round 2 avif: 200 avif DYNAMIC
+ok   webp>jpeg>avif round 3 webp: 200 webp DYNAMIC
+ok   webp>jpeg>avif round 3 jpeg: 200 jpeg DYNAMIC
+ok   webp>jpeg>avif round 3 avif: 200 avif DYNAMIC
+ok   jpeg>avif>webp round 1 jpeg: 200 jpeg DYNAMIC
+ok   jpeg>avif>webp round 1 avif: 200 avif DYNAMIC
+ok   jpeg>avif>webp round 1 webp: 200 webp DYNAMIC
+ok   jpeg>avif>webp round 2 jpeg: 200 jpeg DYNAMIC
+ok   jpeg>avif>webp round 2 avif: 200 avif DYNAMIC
+ok   jpeg>avif>webp round 2 webp: 200 webp DYNAMIC
+ok   jpeg>avif>webp round 3 jpeg: 200 jpeg DYNAMIC
+ok   jpeg>avif>webp round 3 avif: 200 avif DYNAMIC
+ok   jpeg>avif>webp round 3 webp: 200 webp DYNAMIC
+ok   jpeg>webp>avif round 1 jpeg: 200 jpeg DYNAMIC
+ok   jpeg>webp>avif round 1 webp: 200 webp DYNAMIC
+ok   jpeg>webp>avif round 1 avif: 200 avif DYNAMIC
+ok   jpeg>webp>avif round 2 jpeg: 200 jpeg DYNAMIC
+ok   jpeg>webp>avif round 2 webp: 200 webp DYNAMIC
+ok   jpeg>webp>avif round 2 avif: 200 avif DYNAMIC
+ok   jpeg>webp>avif round 3 jpeg: 200 jpeg DYNAMIC
+ok   jpeg>webp>avif round 3 webp: 200 webp DYNAMIC
+ok   jpeg>webp>avif round 3 avif: 200 avif DYNAMIC
+## All three at once, 20 requests each, on a URL nobody has asked for
+ok   0 of 60 wrong, {"DYNAMIC":60}
+## Unusual Accept headers on one warm URL (can = formats the client accepts)
+ok   round 1 null: jpeg DYNAMIC
+ok   round 2 null: jpeg DYNAMIC
+ok   round 1 */*: jpeg DYNAMIC
+ok   round 2 */*: jpeg DYNAMIC
+ok   round 1 image/*: jpeg DYNAMIC
+ok   round 2 image/*: jpeg DYNAMIC
+ok   round 1 image/webp,image/avif: avif DYNAMIC
+ok   round 2 image/webp,image/avif: avif DYNAMIC
+ok   round 1 IMAGE/WEBP: webp DYNAMIC
+ok   round 2 IMAGE/WEBP: webp DYNAMIC
+ok   round 1 image/avif;q=0,image/webp: webp DYNAMIC
+ok   round 2 image/avif;q=0,image/webp: webp DYNAMIC
+ok   round 1 image/webp;q=0,image/avif;q=0,*/*: jpeg DYNAMIC
+ok   round 2 image/webp;q=0,image/avif;q=0,*/*: jpeg DYNAMIC
+ok   round 1 image/avif;q=0.1,image/webp;q=0.9: webp DYNAMIC
+ok   round 2 image/avif;q=0.1,image/webp;q=0.9: webp DYNAMIC
+ok   round 1 image/avif-sequence: jpeg DYNAMIC
+ok   round 2 image/avif-sequence: jpeg DYNAMIC
+ok   round 1 image/avif;q=0.0,image/webp;q=0.000,*/*: jpeg DYNAMIC
+ok   round 2 image/avif;q=0.0,image/webp;q=0.000,*/*: jpeg DYNAMIC
+## Everything that isn't a photo
+refused source #1: 403 json DYNAMIC age=- cache-control=none
+refused source #2: 403 json DYNAMIC age=- cache-control=none
+refused source #3: 403 json DYNAMIC age=- cache-control=none
+source answers 404 #1: 502 other undefined age=- cache-control=private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+source answers 404 #2: 502 other undefined age=- cache-control=private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+source answers 404 #3: 502 other undefined age=- cache-control=private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+source isn't an image #1: 200 other DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+source isn't an image #2: 200 other DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+source isn't an image #3: 200 other DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+unknown format #1: 400 json DYNAMIC age=- cache-control=none
+unknown format #2: 400 json DYNAMIC age=- cache-control=none
+unknown format #3: 400 json DYNAMIC age=- cache-control=none
+meta #1: 200 json DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+meta #2: 200 json DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+meta #3: 200 json DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+meta, refused source #1: 403 json DYNAMIC age=- cache-control=none
+meta, refused source #2: 403 json DYNAMIC age=- cache-control=none
+meta, refused source #3: 403 json DYNAMIC age=- cache-control=none
+format=webp, JPEG client #1: 200 webp DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+format=webp, JPEG client #2: 200 webp DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+format=webp, JPEG client #3: 200 webp DYNAMIC age=- cache-control=public, max-age=2592000, stale-while-revalidate=60, stale-if-error=43200, immutable
+unknown path #1: 404 json DYNAMIC age=- cache-control=none
+unknown path #2: 404 json DYNAMIC age=- cache-control=none
+unknown path #3: 404 json DYNAMIC age=- cache-control=none
+## Revalidation
+ok   If-None-Match: 304 DYNAMIC
+ok   the AVIF's ETag from a WebP client: 200 webp
+all checks passed

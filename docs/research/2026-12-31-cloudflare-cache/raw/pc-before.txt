@@ -1,0 +1,7 @@
+images-cache-test.sirois.xyz YUL new n=20 first byte p50 641 p90 804 ms, whole file p50 648 p90 836 ms, {"DYNAMIC":20}, not 200: 0
+images-cache-test.sirois.xyz YUL edge-new n=20 first byte p50 49 p90 63 ms, whole file p50 56 p90 70 ms, {"DYNAMIC":20}, not 200: 0
+images-cache-test.sirois.xyz YUL repeat n=60 first byte p50 50 p90 57 ms, whole file p50 56 p90 62 ms, {"DYNAMIC":60}, not 200: 0
+images-cache-test.sirois.xyz chromium 161.0.8219.4: first p50 186 ms (n=10), repeat p50 54 p90 64 ms (n=30), {"first: image/avif DYNAMIC":10,"repeat: image/avif DYNAMIC":30}
+images-cache-test.sirois.xyz firefox 162.0.1: first p50 180 ms (n=10), repeat p50 55 p90 66 ms (n=30), {"first: image/avif DYNAMIC":10,"repeat: image/avif DYNAMIC":30}
+images-cache-test.sirois.xyz webkit 27.2: first p50 181 ms (n=10), repeat p50 55 p90 66 ms (n=30), {"first: image/avif DYNAMIC":10,"repeat: image/avif DYNAMIC":30}
+every image decoded

@@ -1,0 +1,7 @@
+images-cache-test.sirois.xyz YUL new n=20 first byte p50 113 p90 211 ms, whole file p50 114 p90 212 ms, {"MISS":20}, not 200: 0
+images-cache-test.sirois.xyz YUL edge-new n=20 first byte p50 107 p90 120 ms, whole file p50 108 p90 120 ms, {"MISS":20}, not 200: 0
+images-cache-test.sirois.xyz YUL repeat n=60 first byte p50 26 p90 35 ms, whole file p50 27 p90 36 ms, {"HIT":60}, not 200: 0
+images-cache-test.sirois.xyz chromium 161.0.8219.4: first p50 362 ms (n=10), repeat p50 35 p90 41 ms (n=30), {"first: image/avif MISS":10,"repeat: image/avif HIT":30}
+images-cache-test.sirois.xyz firefox 162.0.1: first p50 388 ms (n=10), repeat p50 33 p90 50 ms (n=30), {"first: image/avif MISS":10,"repeat: image/avif HIT":30}
+images-cache-test.sirois.xyz webkit 27.2: first p50 383 ms (n=10), repeat p50 36 p90 44 ms (n=30), {"first: image/avif MISS":10,"repeat: image/avif HIT":30}
+every image decoded
