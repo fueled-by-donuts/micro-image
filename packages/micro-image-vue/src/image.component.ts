@@ -64,7 +64,9 @@ const Image = defineComponent(
         quality: quality.value,
         blur: radius,
       });
-    const srcset = computed(() => generateSrcSet(intrinsicWidth.value, urlBuilder(blur.value)));
+    const srcset = computed(() =>
+      generateSrcSet(intrinsicWidth.value, props._micro?.height, urlBuilder(blur.value))
+    );
     const fallbackSrc = computed(() => urlBuilder(5)(500));
 
     const loading = computed(() => props.loading ?? "lazy");

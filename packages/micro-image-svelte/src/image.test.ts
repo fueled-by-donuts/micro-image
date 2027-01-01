@@ -53,6 +53,12 @@ describe("the server's HTML", () => {
     expect(() => html({ _micro: undefined, src: "./hero.jpg" })).toThrow("the build did not read");
   });
 
+  it("offers files above 1900px, up to where the proxy would narrow a tall photo", () => {
+    const body = html({ _micro: { src: "x", width: 4000, height: 6000 } });
+
+    expect(attribute(body, "srcset")).toMatch(/ 2600w, \S+ 2730w$/);
+  });
+
   it("does not cap the srcset at a written width, which only sets the ratio", () => {
     const body = html({ _micro: undefined, src: "x", width: 183, height: 90 });
 

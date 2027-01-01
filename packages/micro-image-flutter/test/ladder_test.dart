@@ -30,9 +30,14 @@ void main() {
       expect(ladderRung(1600, 1500), 1500);
     });
 
-    test('stops at the ceiling', () {
+    test('stops at 1900 for a source of unknown width', () {
       expect(ladderRung(2400, null), 1900);
-      expect(ladderRung(2400, 5272), 1900);
+    });
+
+    test('takes wider steps above 1900 for a source known to be wider', () {
+      expect(ladderRung(2300, 5272), 2400);
+      expect(ladderRung(2420, 2446), 2446);
+      expect(ladderRung(5000, 5272), 3840);
     });
 
     test('never asks for less than the first rung', () {

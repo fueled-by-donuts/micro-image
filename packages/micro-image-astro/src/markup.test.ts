@@ -23,6 +23,12 @@ describe("imageMarkup", () => {
     expect(image.fetchpriority).toBeUndefined();
   });
 
+  it("offers files above 1900px, up to where the proxy would narrow a tall photo", () => {
+    const { image } = imageMarkup({ _micro: { ..._micro, width: 4000, height: 6000 } }, config);
+
+    expect(image.srcset).toMatch(/ 2600w, \S+ 2730w$/);
+  });
+
   it("gives an eager image a sizes that needs no JavaScript", () => {
     const { image } = imageMarkup({ _micro, loading: "eager" }, config);
 

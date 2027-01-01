@@ -73,7 +73,7 @@ export default function Image<GeneratorOptions extends IProviderOptions = IProvi
   };
   const waiting = () => measured() && measuredWidth() === 0;
   const srcset = createMemo(() =>
-    waiting() ? undefined : generateSrcSet(intrinsicWidth(), urlForWidth())
+    waiting() ? undefined : generateSrcSet(intrinsicWidth(), props._micro?.height, urlForWidth())
   );
   const sizes = () => {
     if (waiting()) return undefined;

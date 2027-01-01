@@ -356,7 +356,7 @@ for (const [index, image] of images.entries()) {
     `${image.alt}: no file at ${source}`
   );
   expect(
-    candidates.at(-1).endsWith(` ${Math.min(width, 1900)}w`),
+    candidates.at(-1).endsWith(` ${width}w`),
     `${image.alt}: the srcset ends at ${candidates.at(-1)}`
   );
   expect(image.sizes?.includes(`(max-width: ${width}px) 100vw, ${width}px`), `${image.alt}: sizes`);

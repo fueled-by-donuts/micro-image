@@ -69,6 +69,12 @@ const frame = () => container.firstElementChild as HTMLElement;
 const micro = (width = 850) => ({ src: HERO, width, height: 425, placeholder: PLACEHOLDER });
 
 describe("in the browser", () => {
+  it("offers files above 1900px, up to where the proxy would narrow a tall photo", () => {
+    mount(() => <Image _micro={{ src: HERO, width: 4000, height: 6000 }} />);
+
+    expect(widths().slice(-2)).toEqual(["2600w", "2730w"]);
+  });
+
   it("gives a lazy image its srcset, sizes and box at once, and measures nothing", () => {
     mount(() => <Image _micro={micro()} alt="a hero" objectFit="cover" />);
 

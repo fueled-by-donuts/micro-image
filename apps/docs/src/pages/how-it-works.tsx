@@ -56,8 +56,16 @@ const HowItWorks: PageWithLayout = () => (
       the first one that is wide enough. With fewer widths, that file is often much wider than the
       image, and the extra pixels are wasted.
     </P>
+    <P>
+      When micro-image knows a photo is wider than 1900 pixels, because the build plugin read it or
+      the proxy was asked, it adds up to 10 wider files, up to 3840 pixels, for wide images on sharp
+      screens.
+    </P>
     <RulerFigure />
-    <P>On a page with twelve images, the longer list adds 27 KB of HTML, or 1.1 KB after gzip.</P>
+    <P>
+      On a page with twelve images, the longer list adds 27 KB of HTML, or 1.1 KB after gzip. The 10
+      wider files add 1.2 KB per image, or about 60 bytes after gzip.
+    </P>
 
     <H2 id="html">{sections.html}</H2>
     <P>

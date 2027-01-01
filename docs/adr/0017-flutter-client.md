@@ -33,8 +33,8 @@ Three facts shape the package:
 Ship `packages/micro-image-flutter` (pub name `micro_image`) with a `MicroImage` widget:
 
 - It reads its box width from layout, multiplies by the device pixel ratio, rounds up to the web
-  component's ladder (100 px steps, capped at 1900 px and at the intrinsic width), and requests one
-  WebP from the micro-image proxy.
+  component's ladder (100 px steps to 1900 px, then wider ones to 3840 px when the intrinsic width
+  is known), and requests one WebP from the micro-image proxy.
 - **`aspectRatio` is required.** When the proxy gains a size endpoint, the ratio can become
   optional, with the lookup as a fallback. The lookup will cost a round trip: about 170 ms on the
   4G link, enough that a 164 KB source took 388 ms against 340 ms for plain `Image.network`. That

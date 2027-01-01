@@ -108,6 +108,12 @@ describe("a lazy image", () => {
     expect(img().getAttribute("sizes")).toBe("auto, (max-width: 850px) 100vw, 850px");
   });
 
+  it("offers files above 1900px, up to where the proxy would narrow a tall photo", async () => {
+    await show(<Image _micro={{ src: SRC, width: 4000, height: 6000 }} />);
+
+    expect(widths().slice(-2)).toEqual(["2600w", "2730w"]);
+  });
+
   it("takes what is written over _micro", async () => {
     await show(<Image _micro={eagerMicro} src={OTHER} width={800} height={400} />);
 

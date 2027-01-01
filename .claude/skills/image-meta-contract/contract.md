@@ -63,8 +63,9 @@ merges under any prop written by hand.
 
 ## Today's gap
 
-The component does not implement all of this yet. It generates its own srcset (100px steps,
-capped at `_micro.width` when the build supplies it, and at 1900w) rather than consuming one.
+The component does not implement all of this yet. It generates its own srcset (100px steps
+to 1900w, then wider ones to 3840w when the build supplies `_micro`, never wider than
+`_micro.width`) rather than consuming one.
 It has no build-time `sizes`: a lazy image uses `sizes="auto"`, an eager image with a written
 `sizes` ships it in the first paint, and an eager image without one gets the viewport in the
 server's HTML (ADR `0015`). An eager image without one that the browser renders itself measures its

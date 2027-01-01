@@ -48,6 +48,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   // Only the build knows the source's real width. A written `width` is often the
   // display size, so capping at it would serve a blurry image.
   const intrinsicWidth = props._micro?.width;
+  const intrinsicHeight = props._micro?.height;
 
   const loading = props.loading ?? "lazy";
 
@@ -162,6 +163,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
   return useMemo(() => {
     const srcset = generateSrcSet(
       intrinsicWidth,
+      intrinsicHeight,
       urlBuilder({ url: cacheProxyUrl, src, format, quality, blur })
     );
 
@@ -229,6 +231,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     cacheProxyUrl,
     failed,
     format,
+    intrinsicHeight,
     intrinsicWidth,
     loading,
     measured,
