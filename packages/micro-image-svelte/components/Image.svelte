@@ -79,7 +79,7 @@
   });
 </script>
 
-<div style={cssText(frameStyle(resolved.width / resolved.height))}>
+<div class={props.class} style={cssText(frameStyle(resolved.width / resolved.height))}>
   <div style={cssText(boxStyle, placeholder && placeholderStyle(placeholder, props.objectFit))}>
     {#if failedSrc !== src}
       <img

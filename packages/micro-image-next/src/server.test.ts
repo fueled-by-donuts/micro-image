@@ -32,6 +32,10 @@ describe("<Image> in a server component", () => {
     expect(init).toMatchObject({ next: { revalidate: 86400 }, signal: expect.any(AbortSignal) });
   });
 
+  it("keeps the class through the size lookup", async () => {
+    expect((await Image({ src, className: "hero" })).props).toMatchObject({ className: "hero" });
+  });
+
   it("asks nobody when the size is written, and needs no proxy for it", async () => {
     vi.stubEnv("MICRO_IMAGE_PROXY_URL", "");
 

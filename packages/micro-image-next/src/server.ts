@@ -10,7 +10,14 @@ import {
 import { unstable_rethrow } from "next/navigation";
 import { cache, createElement, type ReactElement } from "react";
 
-export type ImageProps = SharedImageProps & ServerSourceProps;
+export type ImageProps = SharedImageProps &
+  ServerSourceProps & {
+    /**
+     * Goes on the outer element. That element's inline styles win over the class: `position`,
+     * `width`, `height` and `padding-bottom`, which reserve the space.
+     */
+    className?: string;
+  };
 
 /**
  * Seconds Next keeps an answer. A static page is rendered again after the same time, which

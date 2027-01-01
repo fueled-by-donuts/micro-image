@@ -34,6 +34,10 @@ Note: The image will always take 100% of the width of the parent, that's intende
 
 `objectFit`: "cover" | "contain" | "none", optional, defaults to "none".
 
+`className`: optional, goes on the `<div>` around the `<img>`. It can't change `position`, `width`,
+`height` or `padding-bottom` there, or `width`, `height` and `object-fit` on the `<img>`: inline styles
+set them, to keep the photo's space while it loads.
+
 `alt`: optional, defaults to empty string if not provided.
 
 `generatorOptions`: optional, passed through to the provider when it builds each URL.

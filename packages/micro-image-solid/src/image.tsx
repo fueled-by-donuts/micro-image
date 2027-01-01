@@ -22,7 +22,14 @@ export type { MicroImage } from "@micro-image/markup";
  * them: a relative `src` becomes `_micro`, and a `?micro` import is `_micro`.
  */
 export type ImageProps<GeneratorOptions extends IProviderOptions = IProviderOptions> =
-  SharedImageProps<GeneratorOptions> & SourceProps;
+  SharedImageProps<GeneratorOptions> &
+    SourceProps & {
+      /**
+       * Goes on the outer element. That element's inline styles win over the class: `position`,
+       * `width`, `height` and `padding-bottom`, which reserve the space.
+       */
+      class?: string;
+    };
 
 /** Solid hands a style's names to the browser as written, so they have to be CSS names. */
 const css = (style: Record<string, string | number>) =>
@@ -154,7 +161,7 @@ export default function Image<GeneratorOptions extends IProviderOptions = IProvi
   };
 
   return (
-    <div style={css(frameStyle(image().width / image().height))}>
+    <div class={props.class} style={css(frameStyle(image().width / image().height))}>
       <div style={boxWithPlaceholder()}>
         <Show when={failedSrc() !== image().src}>{picture()}</Show>
       </div>

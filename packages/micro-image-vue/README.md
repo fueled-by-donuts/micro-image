@@ -80,7 +80,9 @@ before any JavaScript runs.
 | `generator-options` | `quality`, `format` and `blur` for the proxy.                                                                                    |
 
 `class` and `style` go on the box around the image. Any other attribute or listener, such as
-`fetchpriority` or `@load`, goes on the `<img>`.
+`fetchpriority` or `@load`, goes on the `<img>`. A class can't change `position`, `width`, `height` or
+`padding-bottom` on the box, or `width`, `height` and `object-fit` on the `<img>`: inline styles set
+them, to keep the photo's space while it loads.
 
 The image fills the width of its parent. To make it narrower, put it in a narrower element.
 

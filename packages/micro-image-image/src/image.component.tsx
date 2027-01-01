@@ -21,7 +21,14 @@ export type { MicroImage } from "@micro-image/markup";
  * them: a relative `src` becomes `_micro`, and a `?micro` import is `_micro`.
  */
 export type IImageProps<GeneratorOptions extends IProviderOptions> =
-  SharedImageProps<GeneratorOptions> & SourceProps;
+  SharedImageProps<GeneratorOptions> &
+    SourceProps & {
+      /**
+       * Goes on the outer element. That element's inline styles win over the class: `position`,
+       * `width`, `height` and `padding-bottom`, which reserve the space.
+       */
+      className?: string;
+    };
 
 const neverChanges = () => () => {};
 
@@ -46,7 +53,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
 ): React.JSX.Element {
   const { cacheProxyUrl, defaultGeneratorOptions, urlBuilder } = useImageCacheConfig();
   const { src, width, height } = resolveImage(props);
-  const { alt, objectFit, sizes } = props;
+  const { alt, className, objectFit, sizes } = props;
   // Compared by value below: callers write `generatorOptions` inline, so the
   // object itself is new on every render.
   const { format, quality, blur } = { ...defaultGeneratorOptions, ...props.generatorOptions };
@@ -176,7 +183,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     }
 
     return (
-      <div style={frameStyle(ratio) as React.CSSProperties}>
+      <div className={className} style={frameStyle(ratio) as React.CSSProperties}>
         <div
           style={{
             ...boxStyle,
@@ -218,6 +225,7 @@ function Image<GeneratorOptions extends IProviderOptions = IProviderOptions>(
     alt,
     blur,
     cacheProxyUrl,
+    className,
     failed,
     format,
     intrinsicHeight,

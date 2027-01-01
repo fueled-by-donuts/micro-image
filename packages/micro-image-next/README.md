@@ -60,9 +60,14 @@ full `srcset`, `sizes`, and a box with the photo's own shape, so nothing moves w
 | `loading`          | `lazy` by default. Pass `eager` for the image above the fold, which also loads before the page's scripts.                                 |
 | `sizes`            | Needed only for an eager image that is narrower than the window. Without it, the browser picks a file for the full window width.          |
 | `objectFit`        | `cover`, `contain` or `none` (the default).                                                                                               |
+| `className`        | A class for the outer element. See below.                                                                                                 |
 | `generatorOptions` | `quality`, `format` and `blur` for the proxy.                                                                                             |
 
 The image fills the width of its parent. To make it narrower, put it in a narrower element.
+
+`className` goes on the `<div>` around the `<img>`. It can't change `position`, `width`, `height` or
+`padding-bottom` there, or `width`, `height` and `object-fit` on the `<img>`: inline styles set them, to
+keep the photo's space while it loads.
 
 ## When the URL is only known at runtime
 

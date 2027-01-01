@@ -7,6 +7,7 @@ import docsLayout, { type Sections } from "../layouts/docs";
 const sections = {
   src: "A File or a URL",
   size: "Set the Width in CSS",
+  class: "Style It with a Class",
   first: "Load the First Photo Early",
   crop: "Crop or Fit",
   quality: "Change the Quality, the Format or the Blur",
@@ -20,7 +21,8 @@ const Usage: PageWithLayout = () => (
         Every image needs a <Code>src</Code> and an <Code>alt</Code>. The other props are optional,
         and are the same in every framework. In a Vue template, write <Code>objectFit</Code> as{" "}
         <Code>object-fit</Code>, and <Code>generatorOptions</Code> as <Code>generator-options</Code>
-        .
+        . The class is <Code>className</Code> in React and Next.js, <Code>class</Code> in Astro,
+        Vue, Svelte and Solid, and either in Preact.
       </p>
     </PageHeader>
     <PropsFigure />
@@ -67,6 +69,35 @@ const Usage: PageWithLayout = () => (
   <Image src="./towers.jpg" alt="Sandstone towers" />
 </div>`}
     </CodeBlock>
+
+    <H2 id="class">{sections.class}</H2>
+    <P>
+      The class goes on the outer element of the image, a <Code>div</Code> around the{" "}
+      <Code>img</Code>:
+    </P>
+    <CodeBlock title="page.tsx" language="tsx">
+      {`<Image src="./towers.jpg" alt="Sandstone towers" className="photo" />`}
+    </CodeBlock>
+    <P>
+      To round the corners, give <Code>.photo</Code> a <Code>border-radius</Code> and{" "}
+      <Code>overflow: hidden</Code>. That also rounds the placeholder.
+    </P>
+    <P>
+      A class can't change <Code>position</Code>, <Code>width</Code>, <Code>height</Code> or{" "}
+      <Code>padding-bottom</Code> on that element. On the <Code>img</Code>, it can't change{" "}
+      <Code>width</Code>, <Code>height</Code> or <Code>object-fit</Code>. micro-image sets them in
+      inline styles to keep the photo's space while it loads, and inline styles override a class.
+    </P>
+    <P>
+      Don't set <Code>max-width</Code> in the class. It makes the box narrower but leaves it just as
+      tall, so it loses the photo's proportions.{" "}
+      <A href="#size">Set the width on the element around it</A>.
+    </P>
+    <P>
+      The class also works with the scoped styles of Astro and Vue. In Svelte, write{" "}
+      <Code>:global(.photo)</Code>. To reach the <Code>img</Code>, write{" "}
+      <Code>.photo :global(img)</Code> in Astro and <Code>.photo :deep(img)</Code> in Vue.
+    </P>
 
     <H2 id="first">{sections.first}</H2>
     <P>
@@ -157,6 +188,11 @@ const Usage: PageWithLayout = () => (
           "`objectFit`",
           "`none`, `cover` or `contain`",
           "How the photo fits a box with other proportions. The default is `none`.",
+        ],
+        [
+          "`className` or `class`",
+          "string",
+          "A class for the outer element. Inline styles there keep the photo's space, and override it.",
         ],
         [
           "`loading`",

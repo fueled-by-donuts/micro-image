@@ -63,9 +63,14 @@ nothing in the browser, and `maxWidth: "480px"` works.
 | `loading`          | `lazy` by default. Pass `eager` for the image above the fold, which also loads before the page's scripts.                        |
 | `sizes`            | Needed only for an eager image that is narrower than the window. Without it, the browser picks a file for the full window width. |
 | `objectFit`        | `cover`, `contain` or `none` (the default).                                                                                      |
+| `class`            | A class for the outer element. See below.                                                                                        |
 | `generatorOptions` | `quality`, `format` and `blur` for the proxy.                                                                                    |
 
 The image fills the width of its parent. To make it narrower, put it in a narrower element.
+
+`class` goes on the `<div>` around the `<img>`. `className` works too. It can't change `position`, `width`, `height` or
+`padding-bottom` there, or `width`, `height` and `object-fit` on the `<img>`: inline styles set them, to
+keep the photo's space while it loads.
 
 ## Options
 

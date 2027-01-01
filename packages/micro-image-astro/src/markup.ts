@@ -17,7 +17,14 @@ import {
 
 export type { ImageCacheConfig, MicroImage } from "@micro-image/markup";
 
-export type ImageProps = SharedImageProps & ServerSourceProps;
+export type ImageProps = SharedImageProps &
+  ServerSourceProps & {
+    /**
+     * Goes on the outer element. That element's inline styles win over the class: `position`,
+     * `width`, `height` and `padding-bottom`, which reserve the space.
+     */
+    class?: string | null;
+  };
 
 /** What `Image.astro` reads from the integration's options. */
 export interface ComponentConfig extends ImageCacheConfig {
@@ -41,6 +48,16 @@ export async function sizeProps(props: ImageProps, config: ComponentConfig, prer
       prerender,
     })
   );
+}
+
+/**
+ * The caller's class, for the outer element. Astro passes the attribute that its scoped styles
+ * look for as a prop, and the class needs it to match a page's own `<style>`.
+ */
+export function frameAttributes(props: ImageProps) {
+  if (!props.class) return {};
+  const scope = Object.entries(props).filter(([name]) => name.startsWith("data-astro-cid-"));
+  return { class: props.class, ...Object.fromEntries(scope) };
 }
 
 /** The attributes `Image.astro` writes. The page may ship no JavaScript, so nothing here waits for any. */
