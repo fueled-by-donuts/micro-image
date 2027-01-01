@@ -1,0 +1,16 @@
+time (ubuntu-latest, 3)	Run node -v	2027-01-01T03:50:12.7749999Z images-cache-test.sirois.xyz MSP new n=20 first byte p50 264 p90 1251 ms, whole file p50 264 p90 1252 ms, {"DYNAMIC":20}, not 200: 0
+time (ubuntu-latest, 3)	Run node -v	2027-01-01T03:50:12.7752972Z images-cache-test.sirois.xyz MSP edge-new n=20 first byte p50 45 p90 80 ms, whole file p50 45 p90 80 ms, {"DYNAMIC":20}, not 200: 0
+time (ubuntu-latest, 3)	Run node -v	2027-01-01T03:50:12.7755141Z images-cache-test.sirois.xyz MSP repeat n=60 first byte p50 44 p90 62 ms, whole file p50 44 p90 62 ms, {"DYNAMIC":60}, not 200: 0
+time (ubuntu-latest, 3)	Run node -v	2027-01-01T03:50:19.3079306Z all checks passed
+time (ubuntu-latest, 1)	Run node -v	2027-01-01T03:50:17.3257814Z images-cache-test.sirois.xyz DFW new n=20 first byte p50 594 p90 1426 ms, whole file p50 601 p90 1432 ms, {"DYNAMIC":20}, not 200: 0
+time (ubuntu-latest, 1)	Run node -v	2027-01-01T03:50:17.3260424Z images-cache-test.sirois.xyz DFW edge-new n=20 first byte p50 60 p90 70 ms, whole file p50 65 p90 77 ms, {"DYNAMIC":20}, not 200: 0
+time (ubuntu-latest, 1)	Run node -v	2027-01-01T03:50:17.3264944Z images-cache-test.sirois.xyz DFW repeat n=60 first byte p50 59 p90 70 ms, whole file p50 65 p90 76 ms, {"DYNAMIC":60}, not 200: 0
+time (ubuntu-latest, 1)	Run node -v	2027-01-01T03:50:26.8691229Z all checks passed
+time (ubuntu-latest, 2)	Run node -v	2027-01-01T03:50:22.1651963Z images-cache-test.sirois.xyz SEA new n=20 first byte p50 704 p90 1855 ms, whole file p50 772 p90 1857 ms, {"DYNAMIC":20}, not 200: 0
+time (ubuntu-latest, 2)	Run node -v	2027-01-01T03:50:22.1654499Z images-cache-test.sirois.xyz SEA edge-new n=20 first byte p50 84 p90 103 ms, whole file p50 86 p90 107 ms, {"DYNAMIC":20}, not 200: 0
+time (ubuntu-latest, 2)	Run node -v	2027-01-01T03:50:22.1655665Z images-cache-test.sirois.xyz SEA repeat n=60 first byte p50 85 p90 98 ms, whole file p50 86 p90 99 ms, {"DYNAMIC":60}, not 200: 0
+time (ubuntu-latest, 2)	Run node -v	2027-01-01T03:50:34.7374773Z all checks passed
+time (macos-latest, 1)	Run node -v	2027-01-01T03:50:16.4756650Z images-cache-test.sirois.xyz SJC new n=20 first byte p50 341 p90 956 ms, whole file p50 341 p90 956 ms, {"DYNAMIC":20}, not 200: 0
+time (macos-latest, 1)	Run node -v	2027-01-01T03:50:16.4761870Z images-cache-test.sirois.xyz SJC edge-new n=20 first byte p50 85 p90 106 ms, whole file p50 86 p90 106 ms, {"DYNAMIC":20}, not 200: 0
+time (macos-latest, 1)	Run node -v	2027-01-01T03:50:16.4764810Z images-cache-test.sirois.xyz SJC repeat n=60 first byte p50 83 p90 96 ms, whole file p50 83 p90 101 ms, {"DYNAMIC":60}, not 200: 0
+time (macos-latest, 1)	Run node -v	2027-01-01T03:50:29.0418760Z all checks passed

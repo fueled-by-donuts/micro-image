@@ -1,0 +1,6 @@
+images.sirois.xyz YUL new n=40 first byte p50 500 p90 615 ms, whole file p50 502 p90 619 ms, {"DYNAMIC":40}, not 200: 0
+images.sirois.xyz YUL edge-new n=40 first byte p50 49 p90 54 ms, whole file p50 54 p90 62 ms, {"DYNAMIC":40}, not 200: 0
+images.sirois.xyz YUL repeat n=120 first byte p50 49 p90 54 ms, whole file p50 53 p90 61 ms, {"DYNAMIC":120}, not 200: 0
+images-cache-test.sirois.xyz YUL new n=40 first byte p50 489 p90 587 ms, whole file p50 516 p90 610 ms, {"MISS":40}, not 200: 0
+images-cache-test.sirois.xyz YUL edge-new n=40 first byte p50 80 p90 120 ms, whole file p50 93 p90 148 ms, {"MISS":40}, not 200: 0
+images-cache-test.sirois.xyz YUL repeat n=120 first byte p50 25 p90 34 ms, whole file p50 31 p90 42 ms, {"HIT":120}, not 200: 0
