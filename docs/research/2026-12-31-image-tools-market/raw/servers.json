@@ -1,0 +1,432 @@
+{
+  "date": "2026-12-31",
+  "rounds": 5,
+  "cpu": {
+    "srcset avif": {
+      "micro-image": {
+        "ms": 369.4,
+        "min": 291.6,
+        "max": 519.9,
+        "times": 1,
+        "kb": 44.3
+      },
+      "imgproxy": {
+        "ms": 667,
+        "min": 595.4,
+        "max": 1187.8,
+        "times": 1.81,
+        "kb": 44
+      },
+      "weserv": {
+        "ms": 1348.2,
+        "min": 1222.2,
+        "max": 1515,
+        "times": 3.65,
+        "kb": 42.4
+      },
+      "flyimg": {
+        "ms": 1565.7,
+        "min": 1477,
+        "max": 2042.7,
+        "times": 4.24,
+        "kb": 47.2
+      },
+      "image-optimize": {
+        "ms": 5864.2,
+        "min": 5792.7,
+        "max": 7304.2,
+        "times": 15.87,
+        "kb": 45.8
+      },
+      "webp-server-go": {
+        "ms": 2895.1,
+        "min": 2699.3,
+        "max": 3422.7,
+        "times": 7.84,
+        "kb": 38.6
+      }
+    },
+    "srcset webp": {
+      "micro-image": {
+        "ms": 161.3,
+        "min": 122.1,
+        "max": 249,
+        "times": 1,
+        "kb": 65.4
+      },
+      "imgproxy": {
+        "ms": 479,
+        "min": 336.1,
+        "max": 573.8,
+        "times": 2.97,
+        "kb": 64.6
+      },
+      "weserv": {
+        "ms": 487,
+        "min": 352,
+        "max": 611.5,
+        "times": 3.02,
+        "kb": 65.4
+      },
+      "flyimg": {
+        "ms": 1344.2,
+        "min": 1268.8,
+        "max": 2191.9,
+        "times": 8.34,
+        "kb": 66.3
+      },
+      "image-optimize": {
+        "ms": 734.3,
+        "min": 404.2,
+        "max": 841.9,
+        "times": 4.55,
+        "kb": 65.4
+      },
+      "webp-server-go": {
+        "ms": 592.4,
+        "min": 464.3,
+        "max": 805.8,
+        "times": 3.67,
+        "kb": 83.3
+      },
+      "imaginary": {
+        "ms": 437.4,
+        "min": 337.8,
+        "max": 600.8,
+        "times": 2.71,
+        "kb": 67
+      }
+    },
+    "srcset jpeg": {
+      "micro-image": {
+        "ms": 139.4,
+        "min": 86.6,
+        "max": 166.6,
+        "times": 1,
+        "kb": 79.6
+      },
+      "imgproxy": {
+        "ms": 390.1,
+        "min": 259.3,
+        "max": 567.7,
+        "times": 2.8,
+        "kb": 101
+      },
+      "weserv": {
+        "ms": 382.7,
+        "min": 349.1,
+        "max": 475,
+        "times": 2.75,
+        "kb": 101.8
+      },
+      "flyimg": {
+        "ms": 1787.3,
+        "min": 1599.7,
+        "max": 2367.5,
+        "times": 12.82,
+        "kb": 79
+      },
+      "image-optimize": {
+        "ms": 625.2,
+        "min": 458.7,
+        "max": 698,
+        "times": 4.49,
+        "kb": 101.8
+      },
+      "imaginary": {
+        "ms": 480.5,
+        "min": 335.9,
+        "max": 567.4,
+        "times": 3.45,
+        "kb": 104.2
+      }
+    },
+    "/camera.jpg 1200 avif": {
+      "micro-image": {
+        "ms": 479.5,
+        "min": 332.3,
+        "max": 678.2,
+        "times": 1,
+        "kb": 50.5
+      },
+      "imgproxy": {
+        "ms": 824.7,
+        "min": 570.6,
+        "max": 914.8,
+        "times": 1.72,
+        "kb": 48.8
+      },
+      "weserv": {
+        "ms": 1807.3,
+        "min": 1728.1,
+        "max": 1945.5,
+        "times": 3.77,
+        "kb": 48.6
+      },
+      "flyimg": {
+        "ms": 1919.3,
+        "min": 1267.6,
+        "max": 2265.6,
+        "times": 4,
+        "kb": 53.7
+      },
+      "image-optimize": {
+        "ms": 6341.1,
+        "min": 5658.2,
+        "max": 7587.4,
+        "times": 13.22,
+        "kb": 52.7
+      },
+      "webp-server-go": {
+        "ms": 3176.2,
+        "min": 2386.6,
+        "max": 3431.3,
+        "times": 6.62,
+        "kb": 43.5
+      }
+    },
+    "/camera.jpg 1200 webp": {
+      "micro-image": {
+        "ms": 297.5,
+        "min": 282.2,
+        "max": 372.8,
+        "times": 1,
+        "kb": 75
+      },
+      "imgproxy": {
+        "ms": 382.6,
+        "min": 306.9,
+        "max": 441.6,
+        "times": 1.29,
+        "kb": 71.2
+      },
+      "weserv": {
+        "ms": 369.3,
+        "min": 340.3,
+        "max": 445.4,
+        "times": 1.24,
+        "kb": 75
+      },
+      "flyimg": {
+        "ms": 1492.9,
+        "min": 1038.8,
+        "max": 1753,
+        "times": 5.02,
+        "kb": 74.5
+      },
+      "image-optimize": {
+        "ms": 562.5,
+        "min": 425.1,
+        "max": 645.3,
+        "times": 1.89,
+        "kb": 75
+      },
+      "webp-server-go": {
+        "ms": 751.9,
+        "min": 687.3,
+        "max": 861.9,
+        "times": 2.53,
+        "kb": 93.9
+      },
+      "imaginary": {
+        "ms": 484.2,
+        "min": 478.1,
+        "max": 564.8,
+        "times": 1.63,
+        "kb": 73.1
+      }
+    },
+    "/camera.jpg 1200 jpeg": {
+      "micro-image": {
+        "ms": 233.5,
+        "min": 197.4,
+        "max": 273,
+        "times": 1,
+        "kb": 90.5
+      },
+      "imgproxy": {
+        "ms": 309.6,
+        "min": 253.2,
+        "max": 360.3,
+        "times": 1.33,
+        "kb": 112
+      },
+      "weserv": {
+        "ms": 348.4,
+        "min": 264.4,
+        "max": 362.1,
+        "times": 1.49,
+        "kb": 114.9
+      },
+      "flyimg": {
+        "ms": 1674.4,
+        "min": 1089.2,
+        "max": 1701.3,
+        "times": 7.17,
+        "kb": 89.5
+      },
+      "image-optimize": {
+        "ms": 542.8,
+        "min": 488.9,
+        "max": 556.7,
+        "times": 2.32,
+        "kb": 114.9
+      },
+      "imaginary": {
+        "ms": 436.9,
+        "min": 401.1,
+        "max": 489.1,
+        "times": 1.87,
+        "kb": 114.9
+      }
+    },
+    "/small.jpg 400 avif": {
+      "micro-image": {
+        "ms": 84.6,
+        "min": 55.9,
+        "max": 100.4,
+        "times": 1,
+        "kb": 7.4
+      },
+      "imgproxy": {
+        "ms": 137.9,
+        "min": 83.1,
+        "max": 160.8,
+        "times": 1.63,
+        "kb": 7.7
+      },
+      "weserv": {
+        "ms": 302.3,
+        "min": 269.1,
+        "max": 326.9,
+        "times": 3.57,
+        "kb": 8.1
+      },
+      "flyimg": {
+        "ms": 275.4,
+        "min": 207.4,
+        "max": 303.1,
+        "times": 3.25,
+        "kb": 7.9
+      },
+      "image-optimize": {
+        "ms": 1013.6,
+        "min": 878.1,
+        "max": 1322.4,
+        "times": 11.98,
+        "kb": 7.9
+      },
+      "webp-server-go": {
+        "ms": 496.9,
+        "min": 314.9,
+        "max": 517,
+        "times": 5.87,
+        "kb": 7.3
+      }
+    },
+    "/small.jpg 400 webp": {
+      "micro-image": {
+        "ms": 25.9,
+        "min": 25.2,
+        "max": 26.1,
+        "times": 1,
+        "kb": 11.5
+      },
+      "imgproxy": {
+        "ms": 28.9,
+        "min": 28.4,
+        "max": 29.9,
+        "times": 1.12,
+        "kb": 11.8
+      },
+      "weserv": {
+        "ms": 25.4,
+        "min": 24.8,
+        "max": 25.7,
+        "times": 0.98,
+        "kb": 11.5
+      },
+      "flyimg": {
+        "ms": 164.5,
+        "min": 152.2,
+        "max": 169,
+        "times": 6.36,
+        "kb": 11.6
+      },
+      "image-optimize": {
+        "ms": 44.3,
+        "min": 41.1,
+        "max": 46.4,
+        "times": 1.71,
+        "kb": 11.5
+      },
+      "webp-server-go": {
+        "ms": 48,
+        "min": 44.5,
+        "max": 50.1,
+        "times": 1.86,
+        "kb": 16
+      },
+      "imaginary": {
+        "ms": 31.1,
+        "min": 30.3,
+        "max": 32.2,
+        "times": 1.2,
+        "kb": 11.5
+      }
+    },
+    "/small.jpg 400 jpeg": {
+      "micro-image": {
+        "ms": 18,
+        "min": 15.3,
+        "max": 20.3,
+        "times": 1,
+        "kb": 14.2
+      },
+      "imgproxy": {
+        "ms": 16.9,
+        "min": 14.5,
+        "max": 17.6,
+        "times": 0.94,
+        "kb": 16.9
+      },
+      "weserv": {
+        "ms": 14.5,
+        "min": 11.5,
+        "max": 15.4,
+        "times": 0.81,
+        "kb": 16.7
+      },
+      "flyimg": {
+        "ms": 157.6,
+        "min": 143.7,
+        "max": 168.7,
+        "times": 8.74,
+        "kb": 13.9
+      },
+      "image-optimize": {
+        "ms": 29.7,
+        "min": 23,
+        "max": 30.9,
+        "times": 1.65,
+        "kb": 16.7
+      },
+      "imaginary": {
+        "ms": 18.5,
+        "min": 16.6,
+        "max": 21.2,
+        "times": 1.02,
+        "kb": 16.8
+      }
+    }
+  },
+  "peakMb": {
+    "micro-image": 419,
+    "imgproxy": 459,
+    "weserv": 2879,
+    "flyimg": 1306,
+    "image-optimize": 786,
+    "webp-server-go": 2905,
+    "imaginary": 1515
+  }
+}
