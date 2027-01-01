@@ -449,8 +449,8 @@ const Comparison: PageWithLayout = () => (
         Mbps with 40 ms of latency. The slow 4G and Wi-Fi numbers are the median of 5 loads. Another
         program used half of the machine&apos;s 32 threads during these loads. The container from
         before the change ran in the same session, and its 12 times came within 8 ms of the ones
-        from 2026-12-28. The page and every image server share one address, so the browser opens the
-        same number of connections for every tool.
+        from 2026-12-28. The pages loaded over HTTP/1.1. The page and every image server share one
+        address, so the browser opens the same number of connections for every tool.
       </li>
       <li>
         Proxy numbers: each server ran on three physical cores with their second hardware threads
@@ -467,7 +467,8 @@ const Comparison: PageWithLayout = () => (
       </li>
       <li>
         To run the browser benchmark, use <Code>npm run build</Code>, then{" "}
-        <Code>npm run benchmark -w @micro-image/docs</Code>. This starts the Node proxy. Set{" "}
+        <Code>npm run benchmark -w @micro-image/docs</Code>. It now loads the pages over HTTP/2, so
+        its times differ from the ones here. This starts the Node proxy. Set{" "}
         <Code>BENCH_PROXY_RUNNING=1</Code> to measure a container instead. For the imgproxy row,
         start an imgproxy, set <Code>BENCH_IMGPROXY_URL</Code> to its address and add{" "}
         <Code>shipped-imgproxy+sizes</Code> to <Code>BENCH_STRATEGIES</Code>. The proxy scripts are

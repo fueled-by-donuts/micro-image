@@ -15,6 +15,7 @@ function fetch(overrides: Partial<BenchFetch> = {}): BenchFetch {
     placeholder: false,
     kb: 50,
     phase: "html",
+    priority: "High",
     cacheControl: true,
     ...overrides,
   };
@@ -105,6 +106,13 @@ describe("regressions", () => {
       "eager image starts later",
     ]);
     expect(regressions(withEager({ fetches: [fetch({ phase: "script" })] }), cell())).toEqual([]);
+  });
+
+  it("flags an eager image that lost its high priority, and not one that gained it", () => {
+    const low = withEager({ fetches: [fetch({ priority: "Low" })] });
+
+    expect(regressions(cell(), low)).toEqual(["eager image asked for at a lower priority"]);
+    expect(regressions(low, cell())).toEqual([]);
   });
 
   it("flags the proxy going upstream on a warm cache", () => {

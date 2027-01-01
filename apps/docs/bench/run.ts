@@ -11,6 +11,9 @@
  * depend on the machine, so they are a median and never compared across
  * machines. Chromium only: nothing here speaks for Safari or Firefox.
  *
+ * Pages load over HTTP/2, from a server that sends the most urgent answers first
+ * (`bench/front.ts`). Making its certificate takes `openssl` on the PATH.
+ *
  *   npm run build && npm run benchmark -w @micro-image/docs
  *
  * BENCH_LAYOUTS, BENCH_STRATEGIES and BENCH_VIEWPORTS take comma-separated names
@@ -32,7 +35,7 @@
  */
 import { spawn, type ChildProcess } from "child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
-import { Agent, createServer, request as httpRequest } from "http";
+import { createServer } from "http";
 import { join, resolve } from "path";
 import { chromium, type Browser, type Page } from "playwright-core";
 import {
@@ -48,7 +51,8 @@ import {
   parseImageFetch,
   strategyNames,
 } from "../src/bench/model";
-import type { BenchImage, BenchResults, Phase } from "../src/bench/compare";
+import type { BenchImage, BenchResults, Phase, Priority } from "../src/bench/compare";
+import { type Front, type Throttle, serveFront } from "./front";
 
 const APP = resolve(process.env.BENCH_APP_ROOT ?? join(__dirname, "..", "..", ".."));
 const DOCS = join(APP, "apps", "docs");
@@ -70,12 +74,11 @@ const FIXTURE_ORIGIN = `http://${HOST}:${PORT + 1}`;
 // the proxy binds `localhost` (apps/cache/src/index.ts)
 const PROXY_ROOT = `http://localhost:${PORT + 1000}`;
 /**
- * One address for the page and for every image server. Chromium opens six HTTP/1.1
- * connections to each address. With the proxy on its own, a `next/image` photo would
- * take one of the page's six and hold a script back, and every other row's photo would
- * share the bandwidth with six scripts: up to 20 ms, for the same bytes.
+ * One address for the page and for every image server, so that all of them share one
+ * HTTP/2 connection. With the proxy on its own, every row but `next/image` would open a
+ * second connection, and its photo would not wait behind the page's scripts.
  */
-const FRONT = `http://${HOST}:${PORT + 2}`;
+const FRONT = `https://${HOST}:${PORT + 2}`;
 const PROXY = `${FRONT}/cache`;
 /** The imgproxy the `shipped-imgproxy` rows go to, behind the front like the others. */
 const IMGPROXY_ROOT = process.env.BENCH_IMGPROXY_URL;
@@ -93,13 +96,12 @@ const LAZY = process.env.BENCH_LAZY !== "off";
  * timings. Unthrottled, an observer's correction lands after the first fetch has
  * finished instead of while it is in flight, which changes what it costs.
  */
-const THROTTLE =
+const THROTTLE: Throttle | null =
   process.env.BENCH_THROTTLE === "off"
-    ? undefined
+    ? null
     : {
         latency: Number(process.env.BENCH_LATENCY) || 40,
         downloadThroughput: (MBPS * 1024 * 1024) / 8,
-        uploadThroughput: (5 * 1024 * 1024) / 8,
       };
 
 interface Viewport {
@@ -138,8 +140,9 @@ async function main() {
   ) {
     throw new Error("build first: npm run build");
   }
-  // a server left on any of the ports would answer and be measured instead
-  for (const url of [ORIGIN, FIXTURE_ORIGIN, FRONT, ...(PROXY_RUNNING ? [] : [PROXY_ROOT])]) {
+  // a server left on any of these ports would answer and be measured instead; the
+  // front's own port is checked when it starts listening
+  for (const url of [ORIGIN, FIXTURE_ORIGIN, ...(PROXY_RUNNING ? [] : [PROXY_ROOT])]) {
     if (await isUp(url)) throw new Error(`${url} is already in use`);
   }
 
@@ -152,8 +155,12 @@ async function main() {
     copyFileSync(SOURCE, join(FIXTURES, `small-${index}.jpg`));
   }
 
+  const front = await serveFront(PORT + 2, HOST, (path) => {
+    if (path.startsWith("/cache")) return PROXY_ROOT;
+    if (IMGPROXY_ROOT && path.startsWith("/insecure/")) return IMGPROXY_ROOT;
+    return ORIGIN;
+  });
   const fixtureServer = serveFixtures();
-  const front = serveFront();
   const children = [
     start(
       "docs",
@@ -186,10 +193,11 @@ async function main() {
     await waitFor(PROXY_ROOT);
     await waitFor(ORIGIN);
     await cutSmallFixtures();
-    const { cells, failures, missing, retries } = await measureAll();
+    const { cells, failures, missing, retries } = await measureAll(front);
 
     mkdirSync(OUT, { recursive: true });
     const results: BenchResults = {
+      protocol: "h2",
       throttle: THROTTLE,
       runs: RUNS,
       retries,
@@ -231,33 +239,7 @@ function serveFixtures() {
   return server;
 }
 
-/** Hands each request to the server its path belongs to. */
-function serveFront() {
-  const agent = new Agent({ keepAlive: true });
-  const targetOf = (path: string) => {
-    if (path.startsWith("/cache")) return PROXY_ROOT;
-    if (IMGPROXY_ROOT && path.startsWith("/insecure/")) return IMGPROXY_ROOT;
-    return ORIGIN;
-  };
-  const server = createServer((request, response) => {
-    const { url = "/", method, headers } = request;
-    const upstream = httpRequest(
-      new URL(url, targetOf(url)),
-      { method, headers, agent },
-      (answer) => {
-        response.writeHead(answer.statusCode ?? 502, answer.headers);
-        answer.pipe(response);
-      }
-    );
-    upstream.on("error", () => response.destroy());
-    response.on("close", () => upstream.destroy());
-    request.pipe(upstream);
-  });
-  server.listen(PORT + 2, HOST);
-  return server;
-}
-
-async function measureAll() {
+async function measureAll(front: Front) {
   const browser = await chromium.launch({ executablePath: process.env.BENCH_CHROMIUM });
   const cells: Cell[] = [];
   const failures: string[] = [];
@@ -267,14 +249,14 @@ async function measureAll() {
   try {
     for (const layout of layoutsToRun) {
       // per layout, so a full run's warm variants aren't evicted before they're measured
-      const warmed = await warmUp(browser, layout);
+      const warmed = await warmUp(browser, front, layout);
       for (const strategy of strategiesToRun) {
         for (const viewport of viewportsToRun) {
           const name = `${layout} ${strategy} ${viewport.name}`;
           try {
             const warmUpError = warmed.get(`${strategy} ${viewport.name}`);
             if (warmUpError) throw warmUpError;
-            const measured = await measure(browser, layout, strategy, viewport);
+            const measured = await measure(browser, front, layout, strategy, viewport);
             retries += measured.retries;
             const cell = summarize(layout, strategy, viewport, measured.loads);
             cells.push(cell);
@@ -304,7 +286,13 @@ async function measureAll() {
  * error of a cell that didn't load. Most of a load is fixed waiting, so the cells
  * share the wait.
  */
-async function warmUp(browser: Browser, layout: LayoutName): Promise<Map<string, Error>> {
+async function warmUp(
+  browser: Browser,
+  front: Front,
+  layout: LayoutName
+): Promise<Map<string, Error>> {
+  // a cold 3840w encode takes long enough without a slow connection on top
+  front.setThrottle(null);
   const errors = new Map<string, Error>();
   const cells = strategiesToRun.flatMap((strategy) =>
     viewportsToRun.map((viewport) => ({ strategy, viewport }))
@@ -313,12 +301,7 @@ async function warmUp(browser: Browser, layout: LayoutName): Promise<Map<string,
     for (let cell = cells.shift(); cell; cell = cells.shift()) {
       const { strategy, viewport } = cell;
       try {
-        // Unthrottled: about one throttled load in 300 stalls for good, and a cold
-        // 3840w encode is slow enough that a stall can't be told from work.
-        await load(browser, pageUrl(layout, strategy), viewport, {
-          timeout: 180_000,
-          throttle: null,
-        });
+        await load(browser, pageUrl(layout, strategy), viewport, { timeout: 180_000 });
       } catch (error) {
         errors.set(`${strategy} ${viewport.name}`, error as Error);
       }
@@ -367,7 +350,7 @@ async function waitFor(url: string) {
 async function cutSmallFixtures() {
   const source = `${FIXTURE_ORIGIN}/bench/large-0.jpg`;
   const response = await fetch(
-    `${PROXY}?image=${encodeURIComponent(source)}&width=${fixtures.small.width}&format=jpeg&quality=90`
+    `${PROXY_ROOT}/cache?image=${encodeURIComponent(source)}&width=${fixtures.small.width}&format=jpeg&quality=90`
   );
   if (response.status === 403) {
     throw new Error(`the proxy refused ${FIXTURE_ORIGIN}; it has to be listed in TRUSTED_ORIGINS`);
@@ -386,6 +369,7 @@ async function cutSmallFixtures() {
 /** RUNS measured loads of a warmed cell, each retried once. */
 async function measure(
   browser: Browser,
+  front: Front,
   layout: LayoutName,
   strategy: StrategyName,
   viewport: Viewport
@@ -393,6 +377,7 @@ async function measure(
   const url = pageUrl(layout, strategy);
   const loads: Load[] = [];
   let retries = 0;
+  front.setThrottle(THROTTLE);
   for (let run = 0; run < RUNS; run++) {
     const har =
       HAR && run === 0 ? join(OUT, "har", `${layout}-${strategy}-${viewport.name}.har`) : undefined;
@@ -414,6 +399,8 @@ interface Fetch extends ImageFetch {
   /** ms from the document request until the response finished. */
   finishedMs: number | undefined;
   phase: Phase;
+  /** What the browser asked for it at, before layout could raise it. */
+  priority: Priority;
   /** The proxy's response carried a Cache-Control header. */
   cacheControl: boolean;
 }
@@ -427,15 +414,13 @@ interface Load {
 interface LoadOptions {
   timeout?: number;
   har?: string;
-  /** Null loads at full speed. */
-  throttle?: typeof THROTTLE | null;
 }
 
 async function load(
   browser: Browser,
   url: string,
   viewport: Viewport,
-  { timeout = 30_000, har, throttle = THROTTLE }: LoadOptions = {}
+  { timeout = 30_000, har }: LoadOptions = {}
 ): Promise<Load> {
   // a fresh context is a cold cache; Chromium otherwise reuses a wider cached candidate
   const context = await browser.newContext({
@@ -443,6 +428,7 @@ async function load(
     deviceScaleFactor: viewport.dpr,
     isMobile: viewport.mobile,
     hasTouch: viewport.mobile,
+    ignoreHTTPSErrors: true,
     recordHar: har ? { path: har, content: "omit" } : undefined,
   });
   const page = await context.newPage();
@@ -450,9 +436,6 @@ async function load(
 
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
-  if (throttle) {
-    await cdp.send("Network.emulateNetworkConditions", { offline: false, ...throttle });
-  }
   // CDP timestamps are monotonic seconds; the document request is time zero
   let navigationStart = 0;
   let scrolled = false;
@@ -474,6 +457,7 @@ async function load(
       bytes: 0,
       finishedMs: undefined,
       phase,
+      priority: request.initialPriority,
       cacheControl: false,
     });
   });
@@ -656,6 +640,7 @@ function summarize(
         placeholder: f.placeholder,
         kb: f.bytes / 1024,
         phase: f.phase,
+        priority: f.priority,
         cacheControl: f.cacheControl,
       })),
     })),
@@ -675,7 +660,7 @@ function markdown(cells: Cell[], failures: string[]): string {
   const lines = [
     "# Browser benchmark",
     "",
-    `Chromium, ${RUNS} runs per cell after one warm-up, ${THROTTLE ? `throttled to ${MBPS} Mbps / ${THROTTLE.latency} ms` : "unthrottled"}.`,
+    `Chromium over HTTP/2, ${RUNS} runs per cell after one warm-up, ${THROTTLE ? `throttled to ${MBPS} Mbps / ${THROTTLE.latency} ms` : "unthrottled"}.`,
     "Fit = delivered width ÷ needed width (box CSS px × DPR); 1.00 is exact, above wastes bytes, below is blurry.",
     "Eager cell: fit · widths fetched (ph = blurred placeholder) · KB · ms until the last real fetch finished (LCP ms). Times are medians. ⚠ = fetches differed between runs.",
     "",

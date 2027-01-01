@@ -2,8 +2,8 @@ name: Browser benchmark
 
 # Loads the docs app's bench page in Chromium against the built proxy, once for
 # the base branch and once for the PR, and fails when the PR makes a page fetch
-# more bytes, more requests, a blurrier image, start the eager image later, or
-# go upstream more often. Every number it gates on depends on the markup, the
+# more bytes, more requests, a blurrier image, start the eager image later, ask
+# for it at a lower priority, or go upstream more often. Every number it gates on depends on the markup, the
 # proxy and the pinned Chromium and sharp, not on the runner. Timings are left
 # out for that reason; the proxy Benchmark workflow reports them.
 #

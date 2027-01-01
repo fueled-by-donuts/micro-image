@@ -13,6 +13,10 @@ export type Phase = "html" | "script" | "scroll";
 
 const phaseOrder: Record<Phase, number> = { html: 0, script: 1, scroll: 2 };
 
+/** Chromium's names for how urgent a request is, least urgent first. */
+const priorities = ["VeryLow", "Low", "Medium", "High", "VeryHigh"] as const;
+export type Priority = (typeof priorities)[number];
+
 export interface BenchFetch {
   /** The width the URL asked for, or undefined when it names none. */
   width: number | undefined;
@@ -20,6 +24,8 @@ export interface BenchFetch {
   placeholder: boolean;
   kb: number;
   phase: Phase;
+  /** What the browser asked for it at. Over HTTP/2 the server sends urgent answers first. */
+  priority: Priority;
   /** The proxy's response carried a Cache-Control header. */
   cacheControl: boolean;
 }
@@ -59,6 +65,8 @@ export interface CellSummary {
   eagerFit: number | undefined;
   /** Of the fetch left on screen. */
   eagerPhase: Phase | undefined;
+  /** Of the fetch left on screen. */
+  eagerPriority: Priority | undefined;
   lazyKb: number;
   requests: number;
   /** Bytes requested before the scroll, which all compete with the eager image. */
@@ -80,12 +88,14 @@ export function summarize(cell: BenchCell): CellSummary {
   const lazy = cell.images.filter((image) => image.index !== 0);
   const fetches = cell.images.flatMap((image) => image.fetches);
   const eagerFetches = eager?.fetches ?? [];
+  const eagerShown = eagerFetches.filter((f) => !f.placeholder).at(-1);
 
   return {
     eagerWidths: eagerFetches.map((f) => (f.placeholder ? "ph" : (f.width ?? "?"))).join("→"),
     eagerKb: sum(eagerFetches.map((f) => f.kb)),
     eagerFit: eager?.fit,
-    eagerPhase: eagerFetches.filter((f) => !f.placeholder).at(-1)?.phase,
+    eagerPhase: eagerShown?.phase,
+    eagerPriority: eagerShown?.priority,
     lazyKb: sum(lazy.flatMap((image) => image.fetches.map((f) => f.kb))),
     requests: fetches.length,
     beforeScrollKb: sum(fetches.filter((f) => f.phase !== "scroll").map((f) => f.kb)),
@@ -128,6 +138,13 @@ export function regressions(base: BenchCell, head: BenchCell): string[] {
   ) {
     found.push("eager image starts later");
   }
+  if (
+    b.eagerPriority !== undefined &&
+    h.eagerPriority !== undefined &&
+    priorities.indexOf(h.eagerPriority) < priorities.indexOf(b.eagerPriority)
+  ) {
+    found.push("eager image asked for at a lower priority");
+  }
   if (h.upstream > b.upstream) found.push("more upstream fetches");
   if (h.noCacheControl > b.noCacheControl) found.push("responses without Cache-Control");
   if (h.cls > b.cls + 0.001) found.push("more layout shift");
@@ -153,6 +170,7 @@ const columns: Array<[string, (s: CellSummary) => string]> = [
   ["eager KB", (s) => fmt(s.eagerKb, 0)],
   ["eager fit", (s) => fmt(s.eagerFit, 2)],
   ["eager starts", (s) => s.eagerPhase ?? "–"],
+  ["eager priority", (s) => s.eagerPriority ?? "–"],
   ["lazy KB", (s) => fmt(s.lazyKb, 0)],
   ["requests", (s) => String(s.requests)],
   ["KB before scroll", (s) => fmt(s.beforeScrollKb, 0)],
@@ -213,10 +231,11 @@ export function compare(base: BenchResults, head: BenchResults): Comparison {
       ? `**${regressed.length} cell(s) regressed or failed against the base branch.**`
       : "No cell regressed against the base branch.",
     "",
-    "Chromium, one load per cell after a warm-up load, throttled to 10 Mbps / 40 ms. " +
+    "Chromium over HTTP/2, one load per cell after a warm-up load, throttled to 10 Mbps / 40 ms. " +
       "Fit = delivered width ÷ needed width; below 1 is blurry. " +
       "Starts = when the shown image's request could start: html (found by the parser), " +
-      "script (set after hydration) or scroll. Upstream = fetches the proxy made to the " +
+      "script (set after hydration) or scroll. Priority = what the browser asked for the shown " +
+      "image at; the server sends urgent files first. Upstream = fetches the proxy made to the " +
       "origin on a warm cache. Changed values read base → **head**.",
     ""
   );
