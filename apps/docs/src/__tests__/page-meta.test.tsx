@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import photo from "../figures/data/photo-bytes.json";
 import { nav } from "../layouts/nav";
 import type { PageWithLayout } from "../pages/_app";
 import { resetBrowser, stubBrowser } from "../test-helpers";
@@ -56,4 +59,17 @@ it("gives a shared link a picture at the site's own address", async () => {
   await metaOf("/vs/unpic");
   expect(content("meta[property='og:image']")).toBe("https://docs.example.com/share.png");
   expect(content("meta[name='twitter:card']")).toBe("summary_large_image");
+});
+
+it("gives the measured file sizes in the shared picture and its alt text", async () => {
+  await metaOf("/");
+  const kB = (bytes: number) => `${Math.round(bytes / 1000).toLocaleString("en-US")} KB`;
+  const original = kB(photo.photo.bytes);
+  const served = kB(photo.bytes.avif[photo.widths.indexOf(600)]);
+  const card = readFileSync(join(import.meta.dirname, "../../share/card.html"), "utf8");
+  // a changed card also needs `node apps/docs/share/make.mjs`
+  for (const text of [card, content("meta[property='og:image:alt']")]) {
+    expect(text).toContain(original);
+    expect(text).toContain(served);
+  }
 });
