@@ -31,7 +31,7 @@ const NuxtImage: PageWithLayout = () => (
       <p>
         micro-image loads a photo as fast as Nuxt Image&apos;s <Code>{`<NuxtPicture>`}</Code> set to
         AVIF on a phone, in {own.ms("Phone")} and {picture.ms("Phone")}. On a laptop,{" "}
-        <Code>{`<NuxtPicture>`}</Code> is slightly faster, with {picture.ms()} against {own.ms()}.{" "}
+        <Code>{`<NuxtPicture>`}</Code> is faster, with {picture.ms()} against {own.ms()}.{" "}
         <Code>{`<NuxtImg>`}</Code> is slower than both, because it keeps a JPEG as a JPEG. It takes{" "}
         {image.ms("Phone")} on the phone and {image.ms()} on the laptop.
       </p>
@@ -58,8 +58,8 @@ const NuxtImage: PageWithLayout = () => (
     </P>
     <P>
       {aboutScores} micro-image&apos;s file scores {own.score()} and the{" "}
-      <Code>{`<NuxtPicture>`}</Code> file {picture.score()}. Both are AVIF, at quality 56 and 50.{" "}
-      {atQuality50}
+      <Code>{`<NuxtPicture>`}</Code> file {picture.score()}. Both are AVIF, at quality 56 and 50,
+      and {own.width()} and {picture.width()} wide. {atQuality50}
     </P>
     <P>
       The phone needs a photo 1029px wide. micro-image has a file every 100px, so it sends one of{" "}

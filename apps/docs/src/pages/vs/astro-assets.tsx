@@ -29,8 +29,8 @@ const AstroAssets: PageWithLayout = () => (
   <>
     <PageHeader title="micro-image vs astro:assets">
       <p>
-        Astro&apos;s <Code>{`<Picture>`}</Code> set to AVIF loads a photo slightly sooner than
-        micro-image, because its default quality is lower and its file smaller. Astro&apos;s{" "}
+        Astro&apos;s <Code>{`<Picture>`}</Code> set to AVIF loads a photo sooner than micro-image,
+        because its default quality is lower and its file smaller. Astro&apos;s{" "}
         <Code>{`<Image>`}</Code>, which makes WebP, is slower than both. On a laptop, micro-image
         takes {own.ms()}, <Code>{`<Picture>`}</Code> {picture.ms()} and <Code>{`<Image>`}</Code>{" "}
         {image.ms()}.
@@ -59,9 +59,10 @@ const AstroAssets: PageWithLayout = () => (
     </P>
     <P>
       {aboutScores} micro-image&apos;s file scores {own.score()} and the <Code>{`<Picture>`}</Code>{" "}
-      file {picture.score()}. Both are AVIF, at quality 56 and 50. {atQuality50} On the phone, the
-      four photos together are {own.all("Phone")} with micro-image and {picture.all("Phone")} with{" "}
-      <Code>{`<Picture>`}</Code>.
+      file {picture.score()}. Both are AVIF, at quality 56 and 50, and {own.width()} and{" "}
+      {picture.width()} wide. {atQuality50} On the phone, the four photos together are{" "}
+      {own.all("Phone")} with micro-image and {picture.all("Phone")} with <Code>{`<Picture>`}</Code>
+      .
     </P>
 
     <H2 id="build">{sections.build}</H2>

@@ -36,10 +36,10 @@ const Ipx: PageWithLayout = () => (
   <>
     <PageHeader title="micro-image vs ipx">
       <p>
-        Once the photos are made, ipx&apos;s load slightly sooner than micro-image&apos;s, because
-        its default quality is lower and its files smaller. On a laptop, a photo from micro-image
-        takes {own.ms()} and one from ipx {rival.ms()}. To make that photo in 19 widths as AVIF, ipx
-        uses {times("ipx", "srcset avif")} micro-image&apos;s CPU.
+        Once the photos are made, ipx&apos;s load sooner than micro-image&apos;s, because its
+        default quality is lower and its files smaller. On a laptop, a photo from micro-image takes{" "}
+        {own.ms()} and one from ipx {rival.ms()}. To make that photo in 19 widths as AVIF, ipx uses{" "}
+        {times("ipx", "srcset avif")} micro-image&apos;s CPU.
       </p>
       <p>
         micro-image&apos;s proxy is a container that caches its results. ipx is a Node package that

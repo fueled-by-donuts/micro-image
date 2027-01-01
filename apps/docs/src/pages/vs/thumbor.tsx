@@ -62,8 +62,9 @@ const Thumbor: PageWithLayout = () => (
     </P>
     <P>
       {aboutScores} On the laptop, micro-image&apos;s file scores {own.score()} and thumbor&apos;s{" "}
-      {rival.score()}, so they look about equally close to the original. At the same quality and in
-      the same format, the files are about the same size, as the next tables show.
+      {rival.score()}, so they look about equally close to the original. At the same quality, the
+      AVIF and WebP files are about the same size, and micro-image&apos;s JPEG files are smaller, as
+      the next tables show.
     </P>
 
     <H2 id="cpu">{sections.cpu}</H2>
